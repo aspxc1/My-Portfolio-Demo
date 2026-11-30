@@ -224,9 +224,9 @@ function computeTorus(A, B, bits, tones, zBuf) {
 }
 
 const MODES = [
+  { id: "torus", label: "--donut" },
   { id: "neural", label: "--lattice" },
   { id: "giza", label: "--giza" },
-  { id: "torus", label: "--donut" },
 ]
 
 /**
