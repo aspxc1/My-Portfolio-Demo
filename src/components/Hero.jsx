@@ -4,6 +4,7 @@ import { DEFAULT_THEME } from "../lib/terminalTheme.js"
 import { hero, profile } from "../content/site.js"
 import { TerminalTheme } from "./PortfolioSession.jsx"
 import TerminalArt from "./TerminalArt.jsx"
+import FocusTypewriter from "./FocusTypewriter.jsx"
 import TerminalCommand from "./TerminalCommand.jsx"
 import ContactIcon from "./ContactIcon.jsx"
 import "./Hero.css"
@@ -46,7 +47,11 @@ export default function Hero({ onReady }) {
             {hero.neofetch.map((row) => (
               <div key={row.key} className="hero__fact">
                 <dt>{row.key}</dt>
-                <dd>{row.value}</dd>
+                <dd>
+                  {row.key === "Focus" && hero.focusAreas.length > 1 && !run.reducedMotion
+                    ? <FocusTypewriter phrases={hero.focusAreas} active={run.finished && run.inView} />
+                    : row.value}
+                </dd>
               </div>
             ))}
           </dl>

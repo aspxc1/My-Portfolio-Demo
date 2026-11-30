@@ -64,6 +64,7 @@ export default function useTerminalRun(command, { enabled = true, immediate = fa
   return {
     ref,
     inView: inView && pageVisible && !reducedMotion,
+    reducedMotion,
     finished,
     stage: !enabled ? "queued" : finished ? "output" : stage,
     style: {

@@ -26,12 +26,14 @@ export const site = {
   description: `${profile.name}, ${profile.role} at ${profile.school}.`,
 }
 
-export const hero = {
+const focusAreas = ["Backend/Fullstack SWE", "Applied AI/ML", "Competitive Programming"]
 
+export const hero = {
+  focusAreas,
   neofetch: [
     { key: "OS", value: `Computer Engineering @ ${profile.school}` },
     { key: "Uptime", value: "2nd year, graduating May 2029" },
-    { key: "Focus", value: "Backend SWE, Applied AI/ML" },
+    { key: "Focus", value: focusAreas.join(", ") },
     { key: "Status", value: "Open to internships" },
     { key: "Location", value: profile.location },
   ],
