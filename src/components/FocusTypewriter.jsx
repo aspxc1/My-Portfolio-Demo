@@ -11,12 +11,12 @@ export default function FocusTypewriter({ phrases, active }) {
 
     let timer
     if (!erasing && length === phrase.length) {
-      timer = window.setTimeout(() => setErasing(true), 2000)
+      timer = window.setTimeout(() => setErasing(true), 1850)
     } else if (erasing && length === 0) {
       timer = window.setTimeout(() => {
         setIndex((current) => (current + 1) % phrases.length)
         setErasing(false)
-      }, 180)
+      }, 150)
     } else {
       timer = window.setTimeout(() => {
         setLength(length + (erasing ? -1 : 1))
