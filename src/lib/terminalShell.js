@@ -146,7 +146,7 @@ function buildVirtualFs(context = {}) {
     `# ${profile.name} (${profile.handle}@portfolio)`,
     `${profile.role} at ${profile.school} (${profile.location}).`,
     "",
-    "Focus: Backend SWE, Applied AI/ML",
+    "Focus: Backend SWE, Applied AI/ML, Competitive Programming",
     "Status: Open to internships",
     "",
     "Quick commands:",
@@ -161,7 +161,7 @@ function buildVirtualFs(context = {}) {
   const bioLines = [
     `${profile.name} — ${profile.role} at ${profile.school}.`,
     "2nd year (graduating May 2029), based in Cairo, Egypt.",
-    "Building backend systems, developer tools, and applied ML.",
+    "Building backend systems, developer tools, and applied ML, with an interest in competitive programming.",
   ]
 
   const contactVcf = [

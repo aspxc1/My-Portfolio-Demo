@@ -59,7 +59,7 @@ export default function About({ onReady }) {
           <p className="about__whoami">
             <span className="about__whoami-handle">{profile.handle}</span>
             <span aria-hidden="true" className="about__whoami-sep"> — </span>
-            {`${profile.role} at ${profile.school} (${profile.location}). Focused on Backend SWE and Applied AI/ML.`}
+            {`${profile.role} at ${profile.school} (${profile.location}). Focused on Backend SWE and Applied AI/ML, with an interest in competitive programming.`}
           </p>
         </div>
 
