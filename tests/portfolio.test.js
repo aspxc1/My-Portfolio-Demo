@@ -260,11 +260,11 @@ test("the menu is a queued script command following neofetch alongside the inlin
   assert.doesNotMatch(html, /navigation-jump/)
 })
 
-test("TerminalArt defaults to --lattice with --giza and --donut switchable", () => {
+test("TerminalArt defaults to --donut with --giza and --lattice switchable", () => {
   const html = render("/")
-  assert.match(html, /class="terminal-art__mode" aria-pressed="true">--lattice<\/button>/)
+  assert.match(html, /class="terminal-art__mode" aria-pressed="true">--donut<\/button>/)
   assert.match(html, /class="terminal-art__mode" aria-pressed="false">--giza<\/button>/)
-  assert.match(html, /class="terminal-art__mode" aria-pressed="false">--donut<\/button>/)
+  assert.match(html, /class="terminal-art__mode" aria-pressed="false">--lattice<\/button>/)
 })
 
 test("project context and overview precede the optional gallery, with clear return actions", () => {

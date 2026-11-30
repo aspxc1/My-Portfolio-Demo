@@ -235,7 +235,7 @@ const MODES = [
  * and caches dimensions via ResizeObserver so animation runs with zero layout reads or allocations.
  */
 export default function TerminalArt({ active }) {
-  const [mode, setMode] = useState("neural")
+  const [mode, setMode] = useState("torus")
   const [paused, setPaused] = useState(false)
   const canvasRef = useRef(null)
   const drawRef = useRef(null)
