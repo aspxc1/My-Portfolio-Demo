@@ -19,13 +19,19 @@
   /* Tight 2px radius for razor-clean TUI surfaces */
   --radius: 2px;
 
-  --page-max: 74rem;
+  --page-max: 96rem;
   --page-gutter: 1.125rem;
 }
 
 @media (min-width: 720px) {
   :root {
     --page-gutter: 1.75rem;
+  }
+}
+
+@media (min-width: 1040px) {
+  :root {
+    --page-gutter: 2.25rem;
   }
 }
 
