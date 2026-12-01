@@ -1,6 +1,5 @@
 .contact__columns {
   display: grid;
-  max-width: 72rem;
   gap: 2rem;
   align-items: start;
 }
@@ -21,7 +20,7 @@
 
 /* Pure JetBrains Mono so Contact shares the exact typographic plane of the rest of the TUI */
 .contact__blurb {
-  max-width: 50ch;
+  max-width: 54ch;
   font: 0.875rem/1.7 var(--font-mono);
   color: var(--foreground);
 }
@@ -253,7 +252,7 @@ a.contact__reply:focus-visible .contact__reply-label {
 
 @media (min-width: 1024px) {
   .contact__columns {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
-    gap: 2.25rem;
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.25fr);
+    gap: 2.5rem;
   }
 }

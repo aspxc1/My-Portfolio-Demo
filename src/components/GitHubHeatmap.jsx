@@ -43,13 +43,14 @@ export default function GitHubHeatmap({ weeks }) {
     <>
       <div className="htop__section-heading">
         <h3>Contribution history</h3>
-        <span>Last 13 weeks</span>
+        <span>{weeks.length === 1 ? "Last week" : `Last ${weeks.length} weeks`}</span>
       </div>
       <p id="htop-calendar-help" className="sr-only">
         Use the arrow keys to inspect days. Left and right move by week. Home and End move to the first and last day.
       </p>
       <div
         className="htop__calendar"
+        style={{ "--week-count": weeks.length }}
         tabIndex={0}
         role="group"
         data-keyboard-scope="calendar"

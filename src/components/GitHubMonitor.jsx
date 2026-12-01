@@ -45,7 +45,7 @@ function SourceStatus({ source, name, label, fallback }) {
   )
 }
 
-function AsciiMeter({ value, max, width = 10 }) {
+function AsciiMeter({ value, max, width = 16 }) {
   if (value == null || max <= 0) {
     return <span className="htop__meter" aria-hidden="true">{`[${"·".repeat(width)}]`}</span>
   }
@@ -123,7 +123,7 @@ export default function GitHubMonitor({ enabled }) {
 
         <section className="htop__pane" aria-label="Contribution history">
           {calendar ? (
-            <GitHubHeatmap weeks={calendar.weeks.slice(-13)} />
+            <GitHubHeatmap weeks={calendar.weeks.slice(-26)} />
           ) : (
             <SourceStatus source={contributions} name="contribution history" label="Contribution history" />
           )}

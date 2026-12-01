@@ -11,15 +11,14 @@
 .session-navigation__split {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  max-width: 76rem;
   gap: 1.5rem;
   align-items: start;
 }
 
 @media (min-width: 840px) {
   .session-navigation__split {
-    grid-template-columns: minmax(16rem, 22rem) minmax(0, 1fr);
-    gap: 2.25rem;
+    grid-template-columns: minmax(17rem, 24rem) minmax(0, 1fr);
+    gap: 2.5rem;
     align-items: start;
   }
 

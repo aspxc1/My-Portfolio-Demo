@@ -1,6 +1,6 @@
 .about__whoami {
   margin-top: 0.75rem;
-  max-width: 62ch;
+  max-width: 72ch;
   font-family: var(--font-mono);
   font-size: 0.875rem;
   line-height: 1.65;
@@ -38,7 +38,6 @@
 }
 
 .about__stack {
-  max-width: 68rem;
   padding: 1.15rem 1.125rem 0.95rem;
   font-size: 0.8125rem;
   line-height: 1.5;

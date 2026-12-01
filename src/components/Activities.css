@@ -98,7 +98,7 @@
 
 .activity__details {
   display: flex;
-  max-width: 52rem;
+  max-width: 64rem;
   flex-direction: column;
   gap: 0.55rem;
   margin-top: 0.2rem;

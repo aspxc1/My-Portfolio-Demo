@@ -3,7 +3,6 @@
 .projects__empty-frame {
   display: flex;
   flex-direction: column;
-  max-width: 76rem;
   gap: 0.35rem;
   padding: 1.25rem 1.125rem 1rem;
   font-family: var(--font-mono);
@@ -42,7 +41,6 @@
 .projects__controls {
   display: flex;
   flex-direction: column;
-  max-width: 76rem;
   gap: 0.75rem;
   padding-block: 0.75rem;
   border-top: 1px dashed var(--border);
@@ -88,7 +86,6 @@
 .projects__yazi {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  max-width: 76rem;
   gap: 1.25rem;
   align-items: start;
 }
@@ -100,7 +97,7 @@
 
 .projects__table-head {
   display: none;
-  grid-template-columns: 2.5rem 11rem minmax(0, 1fr) 10rem 3.5rem 1.25rem;
+  grid-template-columns: 2.5rem 12.5rem minmax(0, 1fr) 11rem 3.5rem 1.25rem;
   column-gap: 0.85rem;
   padding: 0.45rem 1rem;
   border-bottom: 1px solid var(--border);
@@ -193,7 +190,6 @@
 
 .projects__grid {
   display: grid;
-  max-width: 76rem;
   gap: 1rem;
 }
 
@@ -213,7 +209,7 @@
 
 @media (min-width: 1024px) {
   .projects__yazi {
-    grid-template-columns: minmax(0, 1.55fr) minmax(17rem, 0.9fr);
+    grid-template-columns: minmax(0, 1.45fr) minmax(20rem, 1fr);
   }
   .projects__preview {
     display: flex;

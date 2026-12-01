@@ -2,7 +2,6 @@
   display: grid;
   gap: 0.875rem;
   min-width: 0;
-  max-width: 68rem;
   padding: 0.875rem 1rem;
   border: 1px solid var(--border);
   border-radius: var(--radius);
@@ -111,10 +110,11 @@
 
 /* Heatmap with month header and weekday gutter */
 .htop__calendar {
-  --cell: 14px;
-  --cell-gap: 4px;
+  --cell: 0.85rem;
+  --cell-gap: 0.22rem;
   margin-block: 0.5rem;
   border-radius: 2px;
+  overflow-x: auto;
 }
 
 .htop__months {
@@ -128,7 +128,7 @@
 
 .htop__month-row {
   display: grid;
-  grid-template-columns: repeat(13, minmax(0, var(--cell)));
+  grid-template-columns: repeat(var(--week-count, 26), minmax(0, var(--cell)));
   gap: var(--cell-gap);
 }
 
@@ -150,7 +150,7 @@
 
 .htop__weeks {
   display: grid;
-  grid-template-columns: repeat(13, minmax(0, var(--cell)));
+  grid-template-columns: repeat(var(--week-count, 26), minmax(0, var(--cell)));
   gap: var(--cell-gap);
 }
 
@@ -332,15 +332,18 @@
   .htop {
     padding: 1rem 1.25rem;
   }
+}
+
+@media (min-width: 960px) {
   .htop__dashboard {
-    grid-template-columns: minmax(0, 1fr) minmax(22rem, 25rem);
+    grid-template-columns: minmax(21rem, 1fr) minmax(0, max-content);
   }
 }
 
 @media (max-width: 520px) {
   .htop__calendar {
-    --cell: 10px;
-    --cell-gap: 2px;
+    --cell: 0.58rem;
+    --cell-gap: 0.12rem;
   }
   .htop__table table { table-layout: fixed; font-size: 0.6875rem; }
   .htop__table th:nth-child(1) { width: 10ch; }
