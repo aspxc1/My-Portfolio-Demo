@@ -97,7 +97,7 @@
 
 .projects__table-head {
   display: none;
-  grid-template-columns: 2.5rem 12.5rem minmax(0, 1fr) 11rem 3.5rem 1.25rem;
+  grid-template-columns: 2.5rem 11rem minmax(0, 1fr) 10rem 3.5rem 1.25rem;
   column-gap: 0.85rem;
   padding: 0.45rem 1rem;
   border-bottom: 1px solid var(--border);
@@ -209,7 +209,7 @@
 
 @media (min-width: 1024px) {
   .projects__yazi {
-    grid-template-columns: minmax(0, 1.45fr) minmax(20rem, 1fr);
+    grid-template-columns: minmax(0, 1.55fr) minmax(17rem, 0.9fr);
   }
   .projects__preview {
     display: flex;

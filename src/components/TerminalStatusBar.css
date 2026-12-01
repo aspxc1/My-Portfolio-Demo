@@ -7,7 +7,7 @@
   justify-content: space-between;
   gap: 0.5rem 0.75rem;
   margin-top: auto;
-  padding: 0.35rem var(--page-gutter);
+  padding: 0.35rem 0.75rem;
   border-top: 1px solid var(--border);
   background: var(--mantle);
   font: 0.75rem/1.25 var(--font-mono);
@@ -235,7 +235,7 @@
 
 @media (min-width: 640px) {
   .tmux-bar {
-    padding: 0.35rem var(--page-gutter);
+    padding: 0.35rem 1.25rem;
   }
   .tmux-bar__meta {
     display: inline;

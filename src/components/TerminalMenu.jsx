@@ -50,13 +50,8 @@ export default function TerminalMenu({ current, enabled = true, request = 0 }) {
         insideMenu: menu.contains(target),
         menuVisible: links.some((link) => {
           const bounds = link.getBoundingClientRect()
-          const hostBounds = menu.closest(".session__screen")?.getBoundingClientRect()
-          const top = hostBounds ? Math.max(0, hostBounds.top) : 0
-          const bottom = hostBounds ? Math.min(window.innerHeight, hostBounds.bottom) : window.innerHeight
-          const left = hostBounds ? Math.max(0, hostBounds.left) : 0
-          const right = hostBounds ? Math.min(window.innerWidth, hostBounds.right) : window.innerWidth
-          return bounds.top >= top && bounds.bottom <= bottom
-            && bounds.left < right && bounds.right > left
+          return bounds.top >= 0 && bounds.bottom <= window.innerHeight
+            && bounds.left < window.innerWidth && bounds.right > 0
         }),
         editing: !!target?.closest('input, textarea, select, [contenteditable]:not([contenteditable="false"]), [role="textbox"]'),
         interactive: !!target?.closest('a, button, summary, [role="button"], [role="link"], [role="tab"], [data-keyboard-scope]'),

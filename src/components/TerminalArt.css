@@ -11,7 +11,7 @@
 .terminal-art__stage {
   position: relative;
   width: 100%;
-  max-width: 26rem;
+  max-width: 24rem;
   aspect-ratio: 16 / 11;
   cursor: grab;
   user-select: none;

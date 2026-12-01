@@ -74,7 +74,7 @@
 .hero__divider {
   display: block;
   width: 100%;
-  max-width: 38rem;
+  max-width: 28rem;
   height: 1px;
   margin-top: 0.35rem;
   border-top: 1px solid var(--border);
@@ -236,20 +236,20 @@
 
 @media (min-width: 760px) {
   .hero {
-    padding-top: 2rem;
-    padding-bottom: 1.5rem;
+    padding-top: 1.75rem;
+    padding-bottom: 1.25rem;
   }
 }
 
 @container (min-width: 680px) {
   .hero__neofetch {
-    grid-template-columns: minmax(18rem, 26rem) minmax(0, 1fr);
+    grid-template-columns: minmax(17.5rem, 23rem) minmax(0, 1fr);
     grid-template-areas:
       "art identity"
       "art facts"
       "art contacts"
       "art swatches";
-    column-gap: 2.75rem;
+    column-gap: 2.5rem;
     row-gap: 0.8rem;
     font-size: 0.875rem;
   }

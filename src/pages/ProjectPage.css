@@ -60,7 +60,7 @@
 }
 
 .project-page__tagline {
-  max-width: 68ch;
+  max-width: 62ch;
   font-size: 0.9375rem;
   line-height: 1.6;
   color: var(--muted-foreground);
