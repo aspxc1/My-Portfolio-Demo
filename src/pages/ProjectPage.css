@@ -1,6 +1,7 @@
 .project-page {
   display: flex;
   flex-direction: column;
+  max-width: 72rem;
   gap: 2rem;
   padding-block: 1.5rem 2.5rem;
 }

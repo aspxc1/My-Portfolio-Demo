@@ -1,5 +1,6 @@
 .contact__columns {
   display: grid;
+  max-width: 72rem;
   gap: 2rem;
   align-items: start;
 }
