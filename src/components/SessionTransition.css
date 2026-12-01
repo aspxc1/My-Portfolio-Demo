@@ -8,6 +8,45 @@
   overflow-x: clip;
 }
 
+.session--booting {
+  background: #000000;
+  padding: 0 !important;
+}
+
+.session--from-boot {
+  background: #000000;
+}
+
+.session--from-boot .session__backdrop {
+  animation: boot-backdrop-in 300ms ease-out both;
+}
+
+.session__window--from-boot {
+  transform-origin: center 54%;
+  animation: terminal-window-pop 340ms cubic-bezier(0.16, 1, 0.3, 1) 80ms both;
+  will-change: transform, opacity;
+}
+
+@keyframes boot-backdrop-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes terminal-window-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.955) translate3d(0, 14px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+}
+
 /* ---------- Terminal window surface (crisp & flat — zero neon glow) ---------- */
 
 .session__window {
@@ -469,6 +508,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .session--from-boot .session__backdrop,
+  .session__window--from-boot,
   .session__screen--leaving,
   .session__screen--entering,
   .session__screen--entering::after {
@@ -476,6 +517,7 @@
     transition: none;
     -webkit-clip-path: none;
     clip-path: none;
+    transform: none;
     will-change: auto;
     opacity: 1;
   }

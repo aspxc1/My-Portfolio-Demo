@@ -54,6 +54,7 @@ export default function SessionTransition({ children }) {
   const workspace = useContext(WorkspaceControl)
 
   const [starting, setStarting] = useState(() => shouldBoot(requested))
+  const [justBooted, setJustBooted] = useState(false)
   const [displayed, setDisplayed] = useState(requested)
   const [phase, setPhase] = useState("idle")
   const [cairoClock, setCairoClock] = useState("")
@@ -69,6 +70,7 @@ export default function SessionTransition({ children }) {
   const workspaceRef = useRef(null)
   const prefixTimer = useRef(0)
 
+  const showStartup = starting && !reducedMotion
   const surface = theme?.resolvedSurface || DEFAULT_THEME.surface
   const task = getSessionTask(displayed)
   const splitMode = workspace?.splitMode || "dock"
@@ -78,8 +80,15 @@ export default function SessionTransition({ children }) {
 
   const finishStartup = useCallback((shouldFocus = false) => {
     focusAfterStartup.current = shouldFocus
+    setJustBooted(true)
     setStarting(false)
   }, [])
+
+  useEffect(() => {
+    if (!justBooted) return undefined
+    const timer = window.setTimeout(() => setJustBooted(false), 520)
+    return () => window.clearTimeout(timer)
+  }, [justBooted])
 
   useEffect(() => {
     setIsMac(/mac|iphone|ipad/i.test(navigator.platform || navigator.userAgent || ""))
@@ -102,6 +111,7 @@ export default function SessionTransition({ children }) {
     }
 
     function onKeyDown(event) {
+      if (showStartup) return
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
         event.preventDefault()
         disarmPrefix()
@@ -167,7 +177,7 @@ export default function SessionTransition({ children }) {
       document.removeEventListener("keydown", onKeyDown)
       window.clearTimeout(prefixTimer.current)
     }
-  }, [palette, workspace, navigate, prefixArmed, activePane])
+  }, [palette, workspace, navigate, prefixArmed, activePane, showStartup])
 
   useEffect(() => {
     if (reducedMotion || requested.pathname !== "/" || (requested.hash && requested.hash !== "#home")) {
@@ -282,7 +292,18 @@ export default function SessionTransition({ children }) {
     }
   }
 
-  const showStartup = starting && !reducedMotion
+  if (showStartup) {
+    return (
+      <div
+        className="session session--booting"
+        data-theme={theme?.theme || DEFAULT_THEME.id}
+        data-surface={surface}
+      >
+        <TerminalStartup onComplete={finishStartup} />
+      </div>
+    )
+  }
+
   const isSplit = splitMode !== "dock"
   const splitStyle = isSplit ? { "--split-primary": `${(splitRatio * 100).toFixed(2)}%` } : undefined
   const hideMain = zoomed && isSplit && activePane === "shell"
@@ -290,7 +311,7 @@ export default function SessionTransition({ children }) {
 
   return (
     <div
-      className="session"
+      className={`session${justBooted ? " session--from-boot" : ""}`}
       data-theme={theme?.theme || DEFAULT_THEME.id}
       data-surface={surface}
     >
@@ -300,7 +321,14 @@ export default function SessionTransition({ children }) {
           accentId={theme?.accent || DEFAULT_THEME.accents[0].id}
         />
       ) : null}
-      <div className="session__window">
+      <div
+        className={`session__window${justBooted ? " session__window--from-boot" : ""}`}
+        onAnimationEnd={(event) => {
+          if (event.target === event.currentTarget && event.animationName === "terminal-window-pop") {
+            setJustBooted(false)
+          }
+        }}
+      >
         <header className="session__topbar" aria-label="Terminal session bar">
           <div className="session__topbar-left">
             <span className="session__topbar-host">{`${profile.handle}@portfolio`}</span>
@@ -366,9 +394,7 @@ export default function SessionTransition({ children }) {
                 if (event.target === event.currentTarget && phase === "entering") setPhase("idle")
               }}
             >
-              {showStartup
-                ? <TerminalStartup onComplete={finishStartup} />
-                : children(displayed)}
+              {children(displayed)}
             </div>
           ) : null}
 

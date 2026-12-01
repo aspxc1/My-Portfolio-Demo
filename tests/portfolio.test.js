@@ -53,10 +53,11 @@ test("normal-motion browser arrival boots only Home, before mounting its command
   try {
     for (const path of ["/", "/#home"]) {
       const html = render(path)
+      assert.match(html, /class="session session--booting"/)
       assert.match(html, /aria-label="Terminal startup"/)
       assert.match(html, /Skip startup/)
       assert.match(html, /<title>Aaser Mohamed \| CE Student<\/title>/)
-      assert.doesNotMatch(html, /id="hero-title"|terminal-run--typing|\.\/menu\.sh|aria-label="Interactive terminal shell"/)
+      assert.doesNotMatch(html, /session__window|session__backdrop-canvas|tmux-bar|id="hero-title"|terminal-run--typing|\.\/menu\.sh|aria-label="Interactive terminal shell"/)
     }
     for (const path of ["/#about", "/#projects", "/#contact", "/projects/with-images", "/missing"]) {
       assert.doesNotMatch(render(path), /aria-label="Terminal startup"/)

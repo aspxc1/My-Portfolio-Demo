@@ -1,13 +1,20 @@
 .terminal-startup {
   position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
   flex: 1;
-  padding-top: 2rem;
-  padding-bottom: 5rem;
+  width: 100%;
+  min-height: 100svh;
+  padding: clamp(1.25rem, 3vw, 2.5rem);
+  background: #000000;
+  color: #d4d4d8;
   font: 0.8125rem/1.8 var(--font-mono);
 }
 
 .terminal-startup__output {
-  padding-top: 0.5rem;
+  width: 100%;
+  padding-top: 0.25rem;
   animation-name: startup-clear;
   animation-duration: 180ms;
   animation-timing-function: cubic-bezier(0.4, 0, 1, 1);
@@ -24,28 +31,30 @@
   overflow-wrap: anywhere;
 }
 
-.terminal-startup__identity { color: var(--muted-foreground); margin-bottom: 1.5rem; }
+.terminal-startup__identity { color: #71717a; margin-bottom: 1.5rem; }
 .terminal-startup__line:nth-child(1) { animation-delay: 100ms; }
 .terminal-startup__line:nth-child(2) { animation-delay: 280ms; }
 .terminal-startup__line:nth-child(3) { animation-delay: 420ms; }
 .terminal-startup__line:nth-child(4) { animation-delay: 650ms; }
 .terminal-startup__line:nth-child(5) { animation-delay: 870ms; }
 .terminal-startup__line:nth-child(6) { animation-delay: 1010ms; }
-.terminal-startup__ok { color: var(--terminal-teal); margin-right: 0.5ch; }
-.terminal-startup__welcome { margin-top: 1.5rem; }
-.terminal-startup__prompt { display: flex; align-items: center; color: var(--primary); }
-.terminal-startup__path { color: var(--terminal-teal); white-space: pre; }
+.terminal-startup__ok { color: #4ade80; margin-right: 0.5ch; }
+.terminal-startup__welcome { color: #f4f4f5; margin-top: 1.5rem; }
+.terminal-startup__prompt { display: flex; align-items: center; color: #e4e4e7; }
+.terminal-startup__path { color: #4ade80; white-space: pre; }
+.terminal-startup__prompt .terminal-cursor { background: #e4e4e7; }
 .terminal-startup__skip {
   display: inline-flex;
   align-items: center;
   gap: 1rem;
   min-height: 2.75rem;
   margin-top: 2rem;
-  color: var(--muted-foreground);
+  color: #71717a;
   cursor: pointer;
 }
-.terminal-startup__skip:hover { color: var(--primary); }
-.terminal-startup__skip kbd { font: inherit; color: var(--terminal-teal); }
+.terminal-startup__skip:hover,
+.terminal-startup__skip:focus-visible { color: #e4e4e7; }
+.terminal-startup__skip kbd { font: inherit; color: #4ade80; }
 
 @keyframes startup-line {
   from { opacity: 0; }
@@ -64,7 +73,7 @@
 }
 
 @media (min-width: 700px) {
-  .terminal-startup { padding-top: 2.75rem; font-size: 0.875rem; }
+  .terminal-startup { font-size: 0.875rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {

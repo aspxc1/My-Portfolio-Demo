@@ -24,7 +24,7 @@ export default function TerminalStartup({ onComplete }) {
 
   return (
     <main
-      className="terminal-startup container"
+      className="terminal-startup"
       aria-label="Terminal startup"
       style={{
         "--startup-duration": `${startupDuration}ms`,
