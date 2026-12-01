@@ -62,5 +62,5 @@ export const stack = [
 
 export const contact = {
   blurb:
-    "I'm looking for internships and interesting problems, especially backend/fullstack and ML work. LinkedIn and email are the fastest ways to reach me, and I usually reply within a day.",
+    "I'm looking for internships and interesting problems, especially backend/fullstack and Applied AI/ML work. LinkedIn and email are the fastest ways to reach me, and I usually reply within a day.",
 }

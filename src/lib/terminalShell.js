@@ -146,7 +146,7 @@ function buildVirtualFs(context = {}) {
     `# ${profile.name} (${profile.handle}@portfolio)`,
     `${profile.role} at ${profile.school} (${profile.location}).`,
     "",
-    "Focus: Backend SWE, Applied AI/ML, Competitive Programming",
+    "Focus: Backend/Fullstack SWE, Applied AI/ML, Competitive Programming",
     "Status: Open to internships",
     "",
     "Quick commands:",
@@ -160,8 +160,8 @@ function buildVirtualFs(context = {}) {
 
   const bioLines = [
     `${profile.name} — ${profile.role} at ${profile.school}.`,
-    "2nd year (graduating May 2029), based in Cairo, Egypt.",
-    "Building backend systems, developer tools, and applied ML, with an interest in competitive programming.",
+    "2nd year (graduating May 2029).",
+    "Focused on Backend/Fullstack SWE and Applied AI/ML, with an interest in competitive programming.",
   ]
 
   const contactVcf = [
@@ -543,7 +543,7 @@ function executeSingleStage(tokens, stdinLines, context, fs) {
     return {
       lines: [
         { tone: "accent", text: `${profile.handle} (${profile.name})` },
-        { text: `${profile.role} @ ${profile.school} — ${profile.location}` },
+        { text: `${profile.role} @ ${profile.school}` },
       ],
     }
   }
