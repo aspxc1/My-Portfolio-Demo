@@ -9,11 +9,11 @@ export default function TerminalStartup({ onComplete }) {
   const skipRef = useRef(null)
 
   useEffect(() => {
-    const timer = window.setTimeout(() => onComplete(document.activeElement === skipRef.current), startupDuration)
+    const timer = window.setTimeout(() => onComplete(document.activeElement === skipRef.current, false), startupDuration)
     const onKeyDown = (event) => {
       if (event.key !== "Escape" || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
       event.preventDefault()
-      onComplete(true)
+      onComplete(true, true)
     }
     document.addEventListener("keydown", onKeyDown)
     return () => {
@@ -45,7 +45,7 @@ export default function TerminalStartup({ onComplete }) {
           <span className="terminal-cursor" />
         </p>
       </div>
-      <button ref={skipRef} type="button" className="terminal-startup__skip" onClick={() => onComplete(true)}>
+      <button ref={skipRef} type="button" className="terminal-startup__skip" onClick={() => onComplete(true, true)}>
         Skip startup <kbd>Esc</kbd>
       </button>
     </main>

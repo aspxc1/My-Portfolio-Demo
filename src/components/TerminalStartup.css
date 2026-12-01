@@ -5,6 +5,7 @@
   align-items: flex-start;
   flex: 1;
   width: 100%;
+  min-height: 100vh;
   min-height: 100svh;
   padding: clamp(1.25rem, 3vw, 2.5rem);
   background: #000000;

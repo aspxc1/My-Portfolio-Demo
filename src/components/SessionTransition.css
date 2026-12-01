@@ -14,18 +14,33 @@
   padding: 0 !important;
 }
 
-.session--from-boot {
-  background: #000000;
+.session--desktop-beat {
+  background: var(--backdrop);
+  animation: boot-surface-in 300ms ease-out both;
 }
 
-.session--from-boot .session__backdrop {
+.session--desktop-beat[data-surface="hybrid"] {
+  background: #000000;
+  animation: none;
+}
+
+.session--desktop-beat .session__backdrop {
   animation: boot-backdrop-in 300ms ease-out both;
 }
 
 .session__window--from-boot {
   transform-origin: center 54%;
-  animation: terminal-window-pop 340ms cubic-bezier(0.16, 1, 0.3, 1) 80ms both;
+  animation: terminal-window-pop 340ms cubic-bezier(0.16, 1, 0.3, 1) both;
   will-change: transform, opacity;
+}
+
+@keyframes boot-surface-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 @keyframes boot-backdrop-in {
@@ -565,6 +580,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .session--desktop-beat,
+  .session--desktop-beat .session__backdrop,
   .session--from-boot .session__backdrop,
   .session__window--from-boot,
   .session__screen--leaving,

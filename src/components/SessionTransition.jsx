@@ -14,6 +14,7 @@ import "./SessionTransition.css"
 
 const address = (location) => `${location.pathname}${location.hash}`
 const windowRoutes = ["/", "/#about", "/#projects", "/#activities", "/#contact"]
+const DESKTOP_BEAT_MS = 520
 
 function formatCairoClock() {
   try {
@@ -53,8 +54,7 @@ export default function SessionTransition({ children }) {
   const palette = useContext(PaletteControl)
   const workspace = useContext(WorkspaceControl)
 
-  const [starting, setStarting] = useState(() => shouldBoot(requested))
-  const [justBooted, setJustBooted] = useState(false)
+  const [bootPhase, setBootPhase] = useState(() => (shouldBoot(requested) ? "booting" : "ready"))
   const [displayed, setDisplayed] = useState(requested)
   const [phase, setPhase] = useState("idle")
   const [cairoClock, setCairoClock] = useState("")
@@ -70,7 +70,9 @@ export default function SessionTransition({ children }) {
   const workspaceRef = useRef(null)
   const prefixTimer = useRef(0)
 
-  const showStartup = starting && !reducedMotion
+  const isBooting = bootPhase === "booting" && !reducedMotion
+  const isDesktopBeat = bootPhase === "desktop" && !reducedMotion
+  const isOpening = bootPhase === "opening" && !reducedMotion
   const surface = theme?.resolvedSurface || DEFAULT_THEME.surface
   const task = getSessionTask(displayed)
   const splitMode = workspace?.splitMode || "dock"
@@ -78,17 +80,33 @@ export default function SessionTransition({ children }) {
   const zoomed = Boolean(workspace?.zoomed)
   const activePane = workspace?.activePane || "main"
 
-  const finishStartup = useCallback((shouldFocus = false) => {
+  const finishStartup = useCallback((shouldFocus = false, skipped = false) => {
     focusAfterStartup.current = shouldFocus
-    setJustBooted(true)
-    setStarting(false)
+    setBootPhase(skipped ? "opening" : "desktop")
   }, [])
 
   useEffect(() => {
-    if (!justBooted) return undefined
-    const timer = window.setTimeout(() => setJustBooted(false), 520)
+    if (bootPhase !== "desktop") return undefined
+    const timer = window.setTimeout(() => setBootPhase("opening"), DESKTOP_BEAT_MS)
+    const onSkipBeat = (event) => {
+      if (event.type === "keydown" && (event.key !== "Escape" || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey)) return
+      if (event.type === "keydown") event.preventDefault()
+      setBootPhase("opening")
+    }
+    document.addEventListener("keydown", onSkipBeat)
+    window.addEventListener("pointerdown", onSkipBeat, { once: true })
+    return () => {
+      window.clearTimeout(timer)
+      document.removeEventListener("keydown", onSkipBeat)
+      window.removeEventListener("pointerdown", onSkipBeat)
+    }
+  }, [bootPhase])
+
+  useEffect(() => {
+    if (bootPhase !== "opening") return undefined
+    const timer = window.setTimeout(() => setBootPhase("ready"), 460)
     return () => window.clearTimeout(timer)
-  }, [justBooted])
+  }, [bootPhase])
 
   useEffect(() => {
     setIsMac(/mac|iphone|ipad/i.test(navigator.platform || navigator.userAgent || ""))
@@ -111,7 +129,7 @@ export default function SessionTransition({ children }) {
     }
 
     function onKeyDown(event) {
-      if (showStartup) return
+      if (isBooting || isDesktopBeat) return
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
         event.preventDefault()
         disarmPrefix()
@@ -177,21 +195,21 @@ export default function SessionTransition({ children }) {
       document.removeEventListener("keydown", onKeyDown)
       window.clearTimeout(prefixTimer.current)
     }
-  }, [palette, workspace, navigate, prefixArmed, activePane, showStartup])
+  }, [palette, workspace, navigate, prefixArmed, activePane, isBooting, isDesktopBeat])
 
   useEffect(() => {
     if (reducedMotion || requested.pathname !== "/" || (requested.hash && requested.hash !== "#home")) {
-      setStarting(false)
+      setBootPhase("ready")
     }
   }, [reducedMotion, requested])
 
   useLayoutEffect(() => {
-    if (starting || !focusAfterStartup.current) return
+    if (isBooting || isDesktopBeat || !focusAfterStartup.current) return
     focusAfterStartup.current = false
     const target = screenRef.current?.querySelector("main")
     target?.setAttribute("tabindex", "-1")
     target?.focus({ preventScroll: true })
-  }, [starting])
+  }, [isBooting, isDesktopBeat])
 
   useEffect(() => {
     if (address(requested) === address(displayedRef.current) || reducedMotion) {
@@ -292,7 +310,7 @@ export default function SessionTransition({ children }) {
     }
   }
 
-  if (showStartup) {
+  if (isBooting) {
     return (
       <div
         className="session session--booting"
@@ -311,7 +329,7 @@ export default function SessionTransition({ children }) {
 
   return (
     <div
-      className={`session${justBooted ? " session--from-boot" : ""}`}
+      className={`session${isDesktopBeat ? " session--desktop-beat" : ""}${isOpening ? " session--from-boot" : ""}`}
       data-theme={theme?.theme || DEFAULT_THEME.id}
       data-surface={surface}
     >
@@ -321,14 +339,15 @@ export default function SessionTransition({ children }) {
           accentId={theme?.accent || DEFAULT_THEME.accents[0].id}
         />
       ) : null}
-      <div
-        className={`session__window${justBooted ? " session__window--from-boot" : ""}`}
-        onAnimationEnd={(event) => {
-          if (event.target === event.currentTarget && event.animationName === "terminal-window-pop") {
-            setJustBooted(false)
-          }
-        }}
-      >
+      {!isDesktopBeat ? (
+        <div
+          className={`session__window${isOpening ? " session__window--from-boot" : ""}`}
+          onAnimationEnd={(event) => {
+            if (event.target === event.currentTarget && event.animationName === "terminal-window-pop") {
+              setBootPhase("ready")
+            }
+          }}
+        >
         <header className="session__topbar" aria-label="Terminal session bar">
           <div className="session__topbar-left">
             <span className="session__topbar-host">{`${profile.handle}@portfolio`}</span>
@@ -425,9 +444,10 @@ export default function SessionTransition({ children }) {
         </div>
 
         <TerminalStatusBar location={displayed} prefixArmed={prefixArmed} />
-      </div>
+        </div>
+      ) : null}
 
-      {palette?.isOpen ? <CommandPalette open onClose={palette.close} isMac={isMac} /> : null}
+      {!isDesktopBeat && palette?.isOpen ? <CommandPalette open onClose={palette.close} isMac={isMac} /> : null}
     </div>
   )
 }
