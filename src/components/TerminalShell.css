@@ -134,7 +134,7 @@
   display: flex;
   align-items: center;
   gap: 0.55ch;
-  padding: 0.45rem 0.875rem;
+  padding: 0.45rem var(--page-gutter);
   min-width: 0;
   background: var(--mantle);
 }
@@ -229,7 +229,7 @@
 
 @media (min-width: 640px) {
   .terminal-shell__form {
-    padding: 0.45rem 1.25rem;
+    padding: 0.45rem var(--page-gutter);
   }
   .terminal-shell__key-hints {
     display: inline-flex;
