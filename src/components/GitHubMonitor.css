@@ -110,8 +110,8 @@
 
 /* Heatmap with month header and weekday gutter */
 .htop__calendar {
-  --cell: 0.85rem;
-  --cell-gap: 0.22rem;
+  --cell: 0.9375rem;
+  --cell-gap: 0.25rem;
   margin-block: 0.5rem;
   border-radius: 2px;
   overflow-x: auto;

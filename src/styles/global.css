@@ -44,7 +44,6 @@
 }
 
 html {
-  font-size: clamp(100%, calc(56% + 0.55vw), 122%);
   scroll-behavior: smooth;
   color: var(--foreground);
   font-family: var(--font-mono);
