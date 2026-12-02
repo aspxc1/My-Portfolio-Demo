@@ -370,7 +370,7 @@
   background: radial-gradient(
     115% 95% at 50% 18%,
     transparent 52%,
-    color-mix(in oklab, var(--backdrop) 10%, transparent) 100%
+    color-mix(in oklab, var(--backdrop) 6%, transparent) 100%
   );
 }
 
@@ -378,7 +378,7 @@
   background: radial-gradient(
     115% 95% at 50% 18%,
     transparent 52%,
-    color-mix(in oklab, var(--backdrop) 8%, transparent) 100%
+    color-mix(in oklab, var(--backdrop) 5%, transparent) 100%
   );
 }
 
@@ -438,9 +438,9 @@
 
   .session[data-surface="hybrid"] .session__window {
     background: var(--background);
-    background: color-mix(in oklab, var(--background) 66%, transparent);
-    -webkit-backdrop-filter: blur(8px) saturate(122%);
-    backdrop-filter: blur(8px) saturate(122%);
+    background: color-mix(in oklab, var(--background) 54%, transparent);
+    -webkit-backdrop-filter: blur(6px) saturate(126%);
+    backdrop-filter: blur(6px) saturate(126%);
     box-shadow:
       0 24px 56px -18px rgb(0 0 0 / 0.5),
       inset 0 1px 0 rgb(255 255 255 / 0.08);
@@ -448,7 +448,7 @@
 
   .session[data-theme="paper"][data-surface="hybrid"] .session__window {
     background: var(--background);
-    background: color-mix(in oklab, var(--background) 72%, transparent);
+    background: color-mix(in oklab, var(--background) 62%, transparent);
     box-shadow:
       0 24px 56px -18px rgb(0 0 0 / 0.16),
       inset 0 1px 0 rgb(255 255 255 / 0.45);
@@ -457,12 +457,12 @@
   .session[data-surface="hybrid"] .session__topbar,
   .session[data-surface="hybrid"] .tmux-bar {
     background: var(--mantle);
-    background: color-mix(in oklab, var(--mantle) 72%, transparent);
+    background: color-mix(in oklab, var(--mantle) 62%, transparent);
   }
 
   .session[data-surface="hybrid"] .terminal-shell {
     background: var(--mantle);
-    background: color-mix(in oklab, var(--mantle) 56%, transparent);
+    background: color-mix(in oklab, var(--mantle) 46%, transparent);
   }
 
   .session[data-surface="hybrid"] .terminal-shell__form {
@@ -471,24 +471,24 @@
 
   .session[data-surface="hybrid"] .tui-frame {
     background: var(--background);
-    background: color-mix(in oklab, var(--background) 42%, transparent);
+    background: color-mix(in oklab, var(--background) 34%, transparent);
   }
 
   .session[data-surface="hybrid"] .tui-frame__legend,
   .session[data-surface="hybrid"] .tui-frame__legend-right {
     background: var(--background);
-    background: color-mix(in oklab, var(--background) 82%, transparent);
+    background: color-mix(in oklab, var(--background) 76%, transparent);
     border-radius: 2px;
   }
 
   .session[data-surface="hybrid"] .htop {
     background: var(--mantle);
-    background: color-mix(in oklab, var(--mantle) 50%, transparent);
+    background: color-mix(in oklab, var(--mantle) 40%, transparent);
   }
 
   .session[data-surface="hybrid"] .htop__pane {
     background: var(--background);
-    background: color-mix(in oklab, var(--background) 40%, transparent);
+    background: color-mix(in oklab, var(--background) 32%, transparent);
   }
 
   .session[data-surface="hybrid"] .tmux-bar__settings:not([hidden]) {
