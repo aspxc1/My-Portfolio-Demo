@@ -310,18 +310,6 @@ export default function SessionTransition({ children }) {
     }
   }
 
-  if (isBooting) {
-    return (
-      <div
-        className="session session--booting"
-        data-theme={theme?.theme || DEFAULT_THEME.id}
-        data-surface={surface}
-      >
-        <TerminalStartup onComplete={finishStartup} />
-      </div>
-    )
-  }
-
   const isSplit = splitMode !== "dock"
   const splitStyle = isSplit ? { "--split-primary": `${(splitRatio * 100).toFixed(2)}%` } : undefined
   const hideMain = zoomed && isSplit && activePane === "shell"
@@ -329,125 +317,147 @@ export default function SessionTransition({ children }) {
 
   return (
     <div
-      className={`session${isDesktopBeat ? " session--desktop-beat" : ""}${isOpening ? " session--from-boot" : ""}`}
+      className={`session${isBooting ? " session--booting" : ""}${isDesktopBeat ? " session--desktop-beat" : ""}${isOpening ? " session--from-boot" : ""}`}
       data-theme={theme?.theme || DEFAULT_THEME.id}
       data-surface={surface}
     >
-      {surface === "hybrid" ? (
-        <SessionBackdrop
-          themeId={theme?.theme || DEFAULT_THEME.id}
-          accentId={theme?.accent || DEFAULT_THEME.accents[0].id}
-        />
-      ) : null}
-      {!isDesktopBeat ? (
-        <div
-          className={`session__window${isOpening ? " session__window--from-boot" : ""}`}
-          onAnimationEnd={(event) => {
-            if (event.target === event.currentTarget && event.animationName === "terminal-window-pop") {
-              setBootPhase("ready")
-            }
-          }}
-        >
-        <header className="session__topbar" aria-label="Terminal session bar">
-          <div className="session__topbar-left">
-            <span className="session__topbar-host">{`${profile.handle}@portfolio`}</span>
-            <span aria-hidden="true" className="session__topbar-sep">/</span>
-            <span className="session__topbar-cwd">{task.path}</span>
-            <button
-              type="button"
-              className="session__topbar-curl"
-              onClick={copyCurlCommand}
-              title="Copy curl command to view this portfolio in your terminal"
-            >
-              {curlCopied ? "copied curl" : "curl -sL"}
-            </button>
+      <div className="monitor">
+        <div className="monitor__bezel">
+          <div className="monitor__screen">
+            {isBooting ? (
+              <TerminalStartup onComplete={finishStartup} />
+            ) : (
+              <>
+                {surface === "hybrid" ? (
+                  <SessionBackdrop
+                    themeId={theme?.theme || DEFAULT_THEME.id}
+                    accentId={theme?.accent || DEFAULT_THEME.accents[0].id}
+                  />
+                ) : null}
+                {!isDesktopBeat ? (
+                  <div
+                    className={`session__window${isOpening ? " session__window--from-boot" : ""}`}
+                    onAnimationEnd={(event) => {
+                      if (event.target === event.currentTarget && event.animationName === "terminal-window-pop") {
+                        setBootPhase("ready")
+                      }
+                    }}
+                  >
+                    <header className="session__topbar" aria-label="Terminal session bar">
+                      <div className="session__topbar-left">
+                        <span className="session__topbar-host">{`${profile.handle}@portfolio`}</span>
+                        <span aria-hidden="true" className="session__topbar-sep">/</span>
+                        <span className="session__topbar-cwd">{task.path}</span>
+                        <button
+                          type="button"
+                          className="session__topbar-curl"
+                          onClick={copyCurlCommand}
+                          title="Copy curl command to view this portfolio in your terminal"
+                        >
+                          {curlCopied ? "copied curl" : "curl -sL"}
+                        </button>
+                      </div>
+
+                      <div className="session__topbar-right">
+                        {cairoClock ? (
+                          <span className="session__topbar-clock" title="Cairo, Egypt local time">
+                            {`CAI ${cairoClock}`}
+                          </span>
+                        ) : null}
+
+                        <button
+                          type="button"
+                          className="session__topbar-btn"
+                          aria-pressed={isSplit}
+                          onClick={() => {
+                            const next = splitMode === "dock" ? "vertical" : splitMode === "vertical" ? "horizontal" : "dock"
+                            workspace?.toggleSplit(next)
+                            if (next !== "dock") workspace?.focusShell()
+                          }}
+                          title='Cycle tmux split pane (Ctrl+B % vertical, Ctrl+B " horizontal)'
+                        >
+                          <span>{splitMode === "dock" ? "split" : splitMode === "vertical" ? "split:v" : "split:h"}</span>
+                        </button>
+
+                        {palette ? (
+                          <button
+                            type="button"
+                            className="session__topbar-btn session__topbar-palette"
+                            onClick={palette.open}
+                            aria-label="Open fuzzy command palette"
+                          >
+                            <span>fzf</span>
+                            <kbd className="tui-kbd">{isMac ? "⌘K" : "Ctrl+K"}</kbd>
+                          </button>
+                        ) : null}
+                      </div>
+                    </header>
+
+                    <div
+                      ref={workspaceRef}
+                      className={`session__workspace session__workspace--${splitMode}${zoomed ? " session__workspace--zoomed" : ""}`}
+                      style={splitStyle}
+                    >
+                      {!hideMain ? (
+                        <div
+                          ref={screenRef}
+                          className={`session__screen session__screen--${phase}${isSplit && activePane === "main" ? " session__pane--active" : ""}`}
+                          inert={phase === "leaving"}
+                          onPointerDown={() => workspace?.setActivePane("main")}
+                          onAnimationEnd={(event) => {
+                            if (event.target === event.currentTarget && phase === "entering") setPhase("idle")
+                          }}
+                        >
+                          {children(displayed)}
+                        </div>
+                      ) : null}
+
+                      {isSplit && !zoomed ? (
+                        <div
+                          role="separator"
+                          tabIndex={0}
+                          aria-orientation={splitMode === "vertical" ? "vertical" : "horizontal"}
+                          aria-label="Resize tmux panes"
+                          aria-valuenow={Math.round(splitRatio * 100)}
+                          aria-valuemin={28}
+                          aria-valuemax={76}
+                          className="session__divider"
+                          onPointerDown={onDividerPointerDown}
+                          onKeyDown={onDividerKeyDown}
+                        />
+                      ) : null}
+
+                      {!hideSplitShell ? (
+                        <TerminalShell
+                          path={workspace?.shellCwd || task.path}
+                          mode={splitMode}
+                          active={isSplit && activePane === "shell"}
+                          zoomed={zoomed}
+                          onActivate={() => workspace?.setActivePane("shell")}
+                        />
+                      ) : null}
+                    </div>
+
+                    <TerminalStatusBar location={displayed} prefixArmed={prefixArmed} />
+                  </div>
+                ) : null}
+              </>
+            )}
           </div>
-
-          <div className="session__topbar-right">
-            {cairoClock ? (
-              <span className="session__topbar-clock" title="Cairo, Egypt local time">
-                {`CAI ${cairoClock}`}
-              </span>
-            ) : null}
-
-            <button
-              type="button"
-              className="session__topbar-btn"
-              aria-pressed={isSplit}
-              onClick={() => {
-                const next = splitMode === "dock" ? "vertical" : splitMode === "vertical" ? "horizontal" : "dock"
-                workspace?.toggleSplit(next)
-                if (next !== "dock") workspace?.focusShell()
-              }}
-              title='Cycle tmux split pane (Ctrl+B % vertical, Ctrl+B " horizontal)'
-            >
-              <span>{splitMode === "dock" ? "split" : splitMode === "vertical" ? "split:v" : "split:h"}</span>
-            </button>
-
-            {palette ? (
-              <button
-                type="button"
-                className="session__topbar-btn session__topbar-palette"
-                onClick={palette.open}
-                aria-label="Open fuzzy command palette"
-              >
-                <span>fzf</span>
-                <kbd className="tui-kbd">{isMac ? "⌘K" : "Ctrl+K"}</kbd>
-              </button>
-            ) : null}
-          </div>
-        </header>
-
-        <div
-          ref={workspaceRef}
-          className={`session__workspace session__workspace--${splitMode}${zoomed ? " session__workspace--zoomed" : ""}`}
-          style={splitStyle}
-        >
-          {!hideMain ? (
-            <div
-              ref={screenRef}
-              className={`session__screen session__screen--${phase}${isSplit && activePane === "main" ? " session__pane--active" : ""}`}
-              inert={phase === "leaving"}
-              onPointerDown={() => workspace?.setActivePane("main")}
-              onAnimationEnd={(event) => {
-                if (event.target === event.currentTarget && phase === "entering") setPhase("idle")
-              }}
-            >
-              {children(displayed)}
-            </div>
-          ) : null}
-
-          {isSplit && !zoomed ? (
-            <div
-              role="separator"
-              tabIndex={0}
-              aria-orientation={splitMode === "vertical" ? "vertical" : "horizontal"}
-              aria-label="Resize tmux panes"
-              aria-valuenow={Math.round(splitRatio * 100)}
-              aria-valuemin={28}
-              aria-valuemax={76}
-              className="session__divider"
-              onPointerDown={onDividerPointerDown}
-              onKeyDown={onDividerKeyDown}
-            />
-          ) : null}
-
-          {!hideSplitShell ? (
-            <TerminalShell
-              path={workspace?.shellCwd || task.path}
-              mode={splitMode}
-              active={isSplit && activePane === "shell"}
-              zoomed={zoomed}
-              onActivate={() => workspace?.setActivePane("shell")}
-            />
-          ) : null}
+          <span
+            aria-hidden="true"
+            className={`monitor__led${isBooting ? " monitor__led--boot" : ""}`}
+          />
         </div>
-
-        <TerminalStatusBar location={displayed} prefixArmed={prefixArmed} />
+        <div aria-hidden="true" className="monitor__stand">
+          <div className="monitor__neck" />
+          <div className="monitor__foot" />
         </div>
+      </div>
+
+      {!isBooting && !isDesktopBeat && palette?.isOpen ? (
+        <CommandPalette open onClose={palette.close} isMac={isMac} />
       ) : null}
-
-      {!isDesktopBeat && palette?.isOpen ? <CommandPalette open onClose={palette.close} isMac={isMac} /> : null}
     </div>
   )
 }

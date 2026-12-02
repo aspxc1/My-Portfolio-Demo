@@ -11,7 +11,23 @@
 
 .session--booting {
   background: #000000;
-  padding: 0 !important;
+  padding: 0;
+}
+
+.monitor,
+.monitor__bezel,
+.monitor__screen {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+
+.monitor__led,
+.monitor__stand {
+  display: none;
 }
 
 .session--desktop-beat {
@@ -484,6 +500,196 @@
 
   .session[data-surface="crt"] .session__window {
     border-radius: 10px / 8px;
+  }
+}
+
+@media (min-width: 960px) {
+  .session,
+  .session[data-surface="hybrid"],
+  .session--booting,
+  .session--desktop-beat,
+  .session--desktop-beat[data-surface="hybrid"] {
+    height: 100vh;
+    height: 100svh;
+    overflow: hidden;
+    align-items: center;
+    justify-content: center;
+    padding: clamp(0.75rem, 2vh, 1.75rem) clamp(1rem, 2.5vw, 2.5rem) clamp(0.6rem, 1.5vh, 1.25rem);
+    background: radial-gradient(
+      120% 90% at 50% 15%,
+      color-mix(in oklab, var(--backdrop) 84%, #09090d),
+      color-mix(in oklab, var(--backdrop) 52%, #040407) 72%,
+      #050508 100%
+    );
+    animation: none;
+  }
+
+  .session[data-theme="paper"],
+  .session[data-theme="paper"].session--booting,
+  .session[data-theme="paper"].session--desktop-beat {
+    background: radial-gradient(
+      120% 90% at 50% 15%,
+      color-mix(in oklab, var(--backdrop) 92%, #efe6d5),
+      color-mix(in oklab, var(--backdrop) 82%, #bfb196) 100%
+    );
+  }
+
+  .monitor {
+    width: min(100%, 83rem);
+    height: 100%;
+    max-height: 56rem;
+    align-items: center;
+  }
+
+  .monitor__bezel {
+    position: relative;
+    flex: 1 1 0%;
+    min-height: 0;
+    width: 100%;
+    padding: 9px 9px 11px;
+    border-radius: 7px;
+    background: linear-gradient(165deg, #22242d 0%, #14161c 54%, #0d0e13 100%);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    box-shadow:
+      0 28px 64px -22px rgba(0, 0, 0, 0.78),
+      0 4px 12px -4px rgba(0, 0, 0, 0.5),
+      inset 0 1px 0 rgba(255, 255, 255, 0.1),
+      inset 0 -1px 0 rgba(0, 0, 0, 0.65);
+  }
+
+  .monitor__screen {
+    position: relative;
+    flex: 1 1 0%;
+    min-height: 0;
+    width: 100%;
+    overflow: hidden;
+    border-radius: 2px;
+    background: var(--backdrop);
+    padding: 1.5rem 1.25rem;
+  }
+
+  .session--booting .monitor__screen {
+    padding: 0;
+    background: #000000;
+  }
+
+  .session--desktop-beat[data-surface="hybrid"] .monitor__screen {
+    background: #000000;
+  }
+
+  .session[data-surface="crt"] .monitor__screen {
+    border-radius: 6px;
+  }
+
+  .monitor__led {
+    display: block;
+    position: absolute;
+    right: 16px;
+    bottom: 3.5px;
+    width: 4px;
+    height: 4px;
+    border-radius: 999px;
+    background: var(--success);
+    box-shadow: 0 0 6px color-mix(in oklab, var(--success) 65%, transparent);
+  }
+
+  .monitor__led--boot {
+    background: var(--terminal-yellow);
+    box-shadow: 0 0 6px color-mix(in oklab, var(--terminal-yellow) 70%, transparent);
+  }
+
+  .monitor__stand {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex-shrink: 0;
+    pointer-events: none;
+  }
+
+  .monitor__neck {
+    width: 4.5rem;
+    height: 1.15rem;
+    background: linear-gradient(to bottom, #0a0b0f 0%, #1d1f28 45%, #15171e 100%);
+    clip-path: polygon(10% 0%, 90% 0%, 100% 100%, 0% 100%);
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.75);
+  }
+
+  .monitor__foot {
+    width: 11.5rem;
+    height: 5px;
+    border-radius: 1px 1px 3px 3px;
+    background: linear-gradient(to bottom, #272a35 0%, #16181f 62%, #0e1015 100%);
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow:
+      0 8px 18px -2px rgba(0, 0, 0, 0.72),
+      0 2px 4px rgba(0, 0, 0, 0.5);
+  }
+
+  .session__backdrop {
+    position: absolute;
+    inset: 0;
+  }
+
+  .session__backdrop-datum--tl {
+    top: 0.42rem;
+    left: 0.75rem;
+  }
+
+  .session__backdrop-datum--br {
+    right: 0.75rem;
+    bottom: 0.42rem;
+  }
+
+  .session__window {
+    flex: 1 1 0%;
+    min-height: 0;
+    height: 100%;
+    max-height: 100%;
+    max-width: 78rem;
+    margin-inline: auto;
+  }
+
+  .session__topbar {
+    flex-shrink: 0;
+  }
+
+  .session__workspace {
+    flex: 1 1 0%;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .session__workspace--vertical,
+  .session__workspace--horizontal {
+    max-height: 100%;
+  }
+
+  .session__screen {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+  }
+
+  .session__screen::-webkit-scrollbar {
+    width: 8px;
+  }
+
+  .session__screen::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .session__screen::-webkit-scrollbar-thumb {
+    background: color-mix(in oklab, var(--border) 75%, transparent);
+    border-radius: 2px;
+    border: 2px solid transparent;
+    background-clip: content-box;
+  }
+
+  .session__screen::-webkit-scrollbar-thumb:hover {
+    background: color-mix(in oklab, var(--primary) 70%, var(--border));
+    border: 2px solid transparent;
+    background-clip: content-box;
   }
 }
 

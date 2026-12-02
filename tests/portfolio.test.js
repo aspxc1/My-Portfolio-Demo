@@ -71,6 +71,7 @@ test("a fresh session starts with Kanagawa Wave on a hybrid surface; appearance 
   for (const path of ["/", "/#about", "/projects/with-images"]) {
     const html = render(path)
     assert.match(html, /class="session"[^>]+data-theme="kanagawa"[^>]+data-surface="hybrid"/)
+    assert.match(html, /monitor__bezel[\s\S]*monitor__screen[\s\S]*monitor__stand/)
     assert.match(html, /session__backdrop-canvas/)
     assert.doesNotMatch(html, /terminal-starfield/)
     assert.match(html, /class="tmux-bar__control" aria-expanded="false" aria-controls="[^"]+"/)

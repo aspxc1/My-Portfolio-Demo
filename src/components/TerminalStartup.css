@@ -77,6 +77,13 @@
   .terminal-startup { font-size: 0.875rem; }
 }
 
+@media (min-width: 960px) {
+  .terminal-startup {
+    min-height: 100%;
+    height: 100%;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .terminal-startup__output, .terminal-startup__line {
     animation: none;
