@@ -50,10 +50,10 @@ function drawHybridBackdrop(canvas) {
   const ctx = canvas.getContext("2d")
   if (!ctx) return
 
-  const vw = window.innerWidth || 1280
-  const vh = window.innerHeight || 800
-  const w = Math.min(Math.max(320, Math.round(vw)), 1280)
-  const h = Math.min(Math.max(200, Math.round(vh)), 800)
+  const vw = window.innerWidth || 1024
+  const vh = window.innerHeight || 640
+  const w = Math.min(Math.max(320, Math.round(vw)), 1024)
+  const h = Math.min(Math.max(200, Math.round(vh)), 640)
 
   canvas.width = w
   canvas.height = h

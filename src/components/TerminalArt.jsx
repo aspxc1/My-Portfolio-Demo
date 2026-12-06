@@ -468,12 +468,19 @@ export default function TerminalArt({ active }) {
     }
 
     let rafId = 0
-    let lastNow = null
+    let lastDraw = null
+    const minAutoFrameMs = 33.3
 
     function step(now) {
-      const dt = lastNow === null ? 1 / 60 : Math.max(0, Math.min(0.05, (now - lastNow) / 1000))
-      lastNow = now
+      rafId = window.requestAnimationFrame(step)
+      if (typeof document !== "undefined" && document.hidden) {
+        lastDraw = now
+        return
+      }
       const s = stateRef.current
+      if (!s.dragging && lastDraw !== null && now - lastDraw < minAutoFrameMs) return
+      const dt = lastDraw === null ? 1 / 30 : Math.max(0, Math.min(0.08, (now - lastDraw) / 1000))
+      lastDraw = now
 
       if (!s.dragging) {
         const autoA = mode === "torus" ? 0.85 : mode === "neural" ? 0.42 : 0.25
@@ -486,7 +493,6 @@ export default function TerminalArt({ active }) {
       }
       s.tick += dt * 36
       drawFrame()
-      rafId = window.requestAnimationFrame(step)
     }
 
     rafId = window.requestAnimationFrame(step)

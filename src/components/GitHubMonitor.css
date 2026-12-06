@@ -8,6 +8,7 @@
   background: var(--mantle);
   font-family: var(--font-mono);
   font-size: 0.8125rem;
+  contain: layout style;
 }
 
 .htop__intro {

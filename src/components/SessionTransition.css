@@ -110,6 +110,7 @@
   background: var(--mantle);
   font: 0.75rem/1.25 var(--font-mono);
   color: var(--muted-foreground);
+  contain: layout style;
 }
 
 .session__topbar-left,
@@ -289,6 +290,8 @@
   z-index: 0;
   pointer-events: none;
   overflow: hidden;
+  contain: strict;
+  transform: translateZ(0);
 }
 
 .session__backdrop-canvas {
@@ -321,49 +324,6 @@
     right: 0.85rem;
     bottom: 0.6rem;
   }
-}
-
-.session[data-surface="hybrid"] .session__window::before,
-.session[data-surface="hybrid"] .session__window::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-}
-
-.session[data-surface="hybrid"] .session__window::before {
-  background-image: radial-gradient(
-    circle,
-    color-mix(in oklab, var(--muted-foreground) 9%, transparent) 0.9px,
-    transparent 0.9px
-  );
-  background-size: 9px 21px;
-  background-position: 4px 6px;
-}
-
-.session[data-theme="paper"][data-surface="hybrid"] .session__window::before {
-  background-image: radial-gradient(
-    circle,
-    color-mix(in oklab, var(--muted-foreground) 14%, transparent) 0.9px,
-    transparent 0.9px
-  );
-}
-
-.session[data-surface="hybrid"] .session__window::after {
-  background: radial-gradient(
-    115% 95% at 50% 18%,
-    transparent 52%,
-    color-mix(in oklab, var(--backdrop) 6%, transparent) 100%
-  );
-}
-
-.session[data-theme="paper"][data-surface="hybrid"] .session__window::after {
-  background: radial-gradient(
-    115% 95% at 50% 18%,
-    transparent 52%,
-    color-mix(in oklab, var(--backdrop) 5%, transparent) 100%
-  );
 }
 
 /* ---------- Authentic CRT surface physics (strictly for CRT mode/themes) ---------- */
@@ -421,26 +381,24 @@
 
   .session[data-surface="hybrid"] .session__window {
     background: var(--background);
-    background: color-mix(in oklab, var(--background) 54%, transparent);
-    -webkit-backdrop-filter: blur(6px) saturate(126%);
-    backdrop-filter: blur(6px) saturate(126%);
+    background: color-mix(in oklab, var(--background) 60%, transparent);
     box-shadow:
-      0 24px 56px -18px rgb(0 0 0 / 0.5),
+      0 16px 36px -14px rgb(0 0 0 / 0.45),
       inset 0 1px 0 rgb(255 255 255 / 0.08);
   }
 
   .session[data-theme="paper"][data-surface="hybrid"] .session__window {
     background: var(--background);
-    background: color-mix(in oklab, var(--background) 62%, transparent);
+    background: color-mix(in oklab, var(--background) 68%, transparent);
     box-shadow:
-      0 24px 56px -18px rgb(0 0 0 / 0.16),
+      0 16px 36px -14px rgb(0 0 0 / 0.16),
       inset 0 1px 0 rgb(255 255 255 / 0.45);
   }
 
   .session[data-surface="hybrid"] .session__topbar,
   .session[data-surface="hybrid"] .tmux-bar {
     background: var(--mantle);
-    background: color-mix(in oklab, var(--mantle) 62%, transparent);
+    background: color-mix(in oklab, var(--mantle) 68%, transparent);
   }
 
   .session[data-surface="hybrid"] .terminal-shell {
@@ -476,9 +434,7 @@
 
   .session[data-surface="hybrid"] .tmux-bar__settings:not([hidden]) {
     background: var(--mantle);
-    background: color-mix(in oklab, var(--mantle) 86%, transparent);
-    -webkit-backdrop-filter: blur(10px);
-    backdrop-filter: blur(10px);
+    background: color-mix(in oklab, var(--mantle) 94%, transparent);
   }
 
   .session[data-surface="crt"] .session__window {
@@ -534,8 +490,8 @@
     background: linear-gradient(165deg, #22242d 0%, #14161c 54%, #0d0e13 100%);
     border: 1px solid rgba(255, 255, 255, 0.09);
     box-shadow:
-      0 28px 64px -22px rgba(0, 0, 0, 0.78),
-      0 4px 12px -4px rgba(0, 0, 0, 0.5),
+      0 20px 44px -18px rgba(0, 0, 0, 0.72),
+      0 4px 10px -4px rgba(0, 0, 0, 0.45),
       inset 0 1px 0 rgba(255, 255, 255, 0.1),
       inset 0 -1px 0 rgba(0, 0, 0, 0.65);
   }
@@ -587,6 +543,7 @@
     align-items: center;
     flex-shrink: 0;
     pointer-events: none;
+    contain: layout style;
   }
 
   .monitor__neck {
@@ -650,6 +607,9 @@
   .session__screen {
     overflow-y: auto;
     overscroll-behavior: contain;
+    contain: layout paint style;
+    will-change: scroll-position;
+    transform: translateZ(0);
     scrollbar-width: thin;
     scrollbar-color: var(--border) transparent;
   }

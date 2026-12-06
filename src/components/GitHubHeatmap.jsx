@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react"
+import { memo, useMemo, useState } from "react"
 
 const dateFormatter = new Intl.DateTimeFormat("en", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" })
 const monthFormatter = new Intl.DateTimeFormat("en", { month: "short", timeZone: "UTC" })
@@ -6,7 +6,7 @@ const dateLabel = (date) => dateFormatter.format(new Date(date))
 const monthShort = (date) => monthFormatter.format(new Date(date))
 const daysByKey = { ArrowLeft: -7, ArrowRight: 7, ArrowUp: -1, ArrowDown: 1 }
 
-export default function GitHubHeatmap({ weeks }) {
+function GitHubHeatmap({ weeks }) {
   const [selectedDate, setSelectedDate] = useState(null)
 
   const { days, monthLabels, formattedLabels } = useMemo(() => {
@@ -108,3 +108,5 @@ export default function GitHubHeatmap({ weeks }) {
     </>
   )
 }
+
+export default memo(GitHubHeatmap)

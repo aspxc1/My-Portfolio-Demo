@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react"
+import { memo, useEffect, useMemo, useRef, useState } from "react"
 
 const columns = [
   { key: "id", label: "PID" },
@@ -19,12 +19,15 @@ function compare(a, b, key, descending) {
   return (descending ? -result : result) || a.name.localeCompare(b.name)
 }
 
-export default function GitHubProcesses({ snapshot }) {
+function GitHubProcesses({ snapshot }) {
   const [sort, setSort] = useState({ key: "pushedAt", descending: true })
   const [selectedId, setSelectedId] = useState(null)
   const tableBody = useRef(null)
   const focusPending = useRef(false)
-  const rows = [...snapshot.repos].sort((a, b) => compare(a, b, sort.key, sort.descending))
+  const rows = useMemo(
+    () => [...snapshot.repos].sort((a, b) => compare(a, b, sort.key, sort.descending)),
+    [snapshot.repos, sort.key, sort.descending],
+  )
   const index = Math.max(0, rows.findIndex(repo => repo.id === selectedId))
   const selected = rows[index]
   const pageStart = Math.floor(index / pageSize) * pageSize
@@ -106,3 +109,5 @@ export default function GitHubProcesses({ snapshot }) {
     </section>
   )
 }
+
+export default memo(GitHubProcesses)

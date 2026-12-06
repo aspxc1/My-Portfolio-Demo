@@ -41,6 +41,7 @@
   padding: 1.15rem 1.125rem 0.95rem;
   font-size: 0.8125rem;
   line-height: 1.5;
+  contain: layout style;
 }
 
 .about__stack-grid {
