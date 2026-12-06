@@ -51,22 +51,6 @@
   color: var(--primary);
 }
 
-.contact__btn--ghost {
-  background: transparent;
-}
-
-.contact__btn--primary {
-  border-color: var(--primary);
-  background: var(--primary);
-  color: var(--primary-foreground);
-  font-weight: 600;
-}
-
-.contact__btn--primary:hover {
-  color: var(--primary-foreground);
-  filter: brightness(1.08);
-}
-
 .contact__prompt-sign {
   color: var(--primary);
   font-weight: 700;
@@ -81,54 +65,6 @@
   min-height: 1rem;
   font: 0.75rem/1.4 var(--font-mono);
   color: var(--success);
-}
-
-/* Inline mail composer */
-.contact__compose {
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-  margin-top: 0.5rem;
-  padding: 1.25rem 1rem 1rem;
-  font-family: var(--font-mono);
-  font-size: 0.8125rem;
-}
-
-.contact__field {
-  display: flex;
-  flex-direction: column;
-  gap: 0.3rem;
-}
-
-.contact__field span {
-  font-size: 0.75rem;
-  color: var(--terminal-blue);
-  font-weight: 600;
-}
-
-.contact__field input,
-.contact__field textarea {
-  width: 100%;
-  padding: 0.45rem 0.6rem;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--mantle);
-  color: var(--foreground);
-  font: 0.8125rem/1.5 var(--font-mono);
-  resize: vertical;
-}
-
-.contact__field input:focus,
-.contact__field textarea:focus {
-  outline: none;
-  border-color: var(--primary);
-}
-
-.contact__compose-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
 }
 
 /* mtr endpoints frame */

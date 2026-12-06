@@ -51,10 +51,6 @@ export default function Contact({ onReady }) {
   const [localAvailability, setLocalAvailability] = useState({})
   const [probing, setProbing] = useState(false)
   const [probedCount, setProbedCount] = useState(baseReplies.length)
-  const [composeOpen, setComposeOpen] = useState(false)
-  const [subject, setSubject] = useState("")
-  const [body, setBody] = useState("")
-  const [composeNote, setComposeNote] = useState("")
   const probeTimers = useRef([])
 
   useEffect(() => {
@@ -108,27 +104,6 @@ export default function Contact({ onReady }) {
     window.setTimeout(() => setCopyStatus(""), 2500)
   }
 
-  function handleComposeSend(event) {
-    event.preventDefault()
-    const params = new URLSearchParams()
-    if (subject.trim()) params.set("subject", subject.trim())
-    if (body.trim()) params.set("body", body.trim())
-    const qs = params.toString()
-    window.location.href = `mailto:${profile.email}${qs ? `?${qs}` : ""}`
-    setComposeNote("Opened default mail client with your draft.")
-  }
-
-  async function copyDraft() {
-    const draft = `To: ${profile.email}\nSubject: ${subject.trim() || "(no subject)"}\n\n${body.trim()}`
-    try {
-      await navigator.clipboard.writeText(draft)
-      setComposeNote("Draft copied to clipboard.")
-    } catch {
-      setComposeNote("Could not access clipboard.")
-    }
-    window.setTimeout(() => setComposeNote(""), 2500)
-  }
-
   const reachableCount = baseReplies.filter((r, idx) => idx < probedCount && (!r.localFile || localAvailability[r.href] !== "missing")).length
 
   return (
@@ -145,47 +120,9 @@ export default function Contact({ onReady }) {
               <span aria-hidden="true" className="contact__prompt-sign">% </span>
               wl-copy &lt; email
             </button>
-            <button
-              type="button"
-              className="contact__btn contact__btn--ghost"
-              aria-expanded={composeOpen}
-              onClick={() => setComposeOpen((v) => !v)}
-            >
-              <span aria-hidden="true" className="contact__prompt-sign">% </span>
-              {composeOpen ? "close mail" : `mail ${profile.handle}`}
-            </button>
           </div>
           <p className="contact__email-display">{profile.email}</p>
           <p role="status" className="contact__copy-status">{copyStatus}</p>
-
-          {composeOpen ? (
-            <form className="contact__compose tui-frame" onSubmit={handleComposeSend}>
-              <span className="tui-frame__legend" aria-hidden="true">{`mail · ${profile.email}`}</span>
-              <label className="contact__field">
-                <span>Subject:</span>
-                <input
-                  type="text"
-                  value={subject}
-                  onChange={(e) => setSubject(e.target.value)}
-                  placeholder="Internship / collaboration / hello"
-                />
-              </label>
-              <label className="contact__field">
-                <span>Body:</span>
-                <textarea
-                  rows={4}
-                  value={body}
-                  onChange={(e) => setBody(e.target.value)}
-                  placeholder="Write a quick note..."
-                />
-              </label>
-              <div className="contact__compose-actions">
-                <button type="submit" className="contact__btn contact__btn--primary">open in mail client →</button>
-                <button type="button" className="contact__btn contact__btn--ghost" onClick={copyDraft}>copy draft</button>
-              </div>
-              {composeNote ? <p role="status" className="contact__copy-status">{composeNote}</p> : null}
-            </form>
-          ) : null}
         </div>
 
         <div className="contact__terminal tui-frame">
