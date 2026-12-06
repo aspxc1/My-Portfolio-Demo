@@ -79,7 +79,6 @@ const BASE_COMMANDS = [
   "xclip",
   "pbcopy",
   "ping",
-  "curl",
   "date",
   "uptime",
   "dmesg",
@@ -493,7 +492,6 @@ function executeSingleStage(tokens, stdinLines, context, fs) {
         { text: "  open <target>     open github, linkedin, codeforces, resume, email" },
         { text: "  copy email        copy email address to clipboard" },
         { text: "  dmesg / reboot    print boot sequence log" },
-        { text: "  curl              show CLI curl endpoint command" },
         { text: "  clear             clear scrollback (Ctrl+L · Ctrl+R history search)" },
       ],
     }
@@ -592,19 +590,6 @@ function executeSingleStage(tokens, stdinLines, context, fs) {
         { tone: "success", text: "[    0.089400] [ OK ] Loaded JetBrains Mono grid + Kanagawa Wave palette" },
         { tone: "success", text: "[    0.131000] [ OK ] Started tmux multiplexer + fzf index" },
         { tone: "teal", text: "[    0.164200] Ready. Zero blocking boot delay on arrival." },
-      ],
-    }
-  }
-
-  if (cmd === "curl") {
-    const host = typeof window !== "undefined" ? window.location.origin : "https://aasermo.pages.dev"
-    return {
-      lines: [
-        { tone: "accent", text: "CLI-native portfolio endpoints (served via Cloudflare Worker):" },
-        { tone: "teal", text: `  curl -sL ${host}` },
-        { tone: "teal", text: `  curl -sL ${host}/projects` },
-        { tone: "teal", text: `  curl -sL ${host}/contact` },
-        { tone: "teal", text: `  curl -sL ${host}/json` },
       ],
     }
   }

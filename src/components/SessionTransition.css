@@ -137,22 +137,6 @@
   white-space: nowrap;
 }
 
-.session__topbar-curl {
-  display: none;
-  padding: 0.1rem 0.4rem;
-  border-radius: 2px;
-  color: var(--muted-foreground);
-  font-size: 0.6875rem;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: color 120ms ease, background-color 120ms ease;
-}
-
-.session__topbar-curl:hover {
-  color: var(--primary);
-  background: var(--surface);
-}
-
 .session__topbar-clock {
   display: none;
   font-variant-numeric: tabular-nums;
@@ -413,8 +397,7 @@
   .session__topbar {
     padding: 0.4rem 1.25rem;
   }
-  .session__topbar-clock,
-  .session__topbar-curl {
+  .session__topbar-clock {
     display: inline-flex;
   }
 }

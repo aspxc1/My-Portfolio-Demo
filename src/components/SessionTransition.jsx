@@ -60,7 +60,6 @@ export default function SessionTransition({ children }) {
   const [cairoClock, setCairoClock] = useState("")
   const [isMac, setIsMac] = useState(false)
   const [prefixArmed, setPrefixArmed] = useState(false)
-  const [curlCopied, setCurlCopied] = useState(false)
 
   const displayedRef = useRef(displayed)
   displayedRef.current = displayed
@@ -298,18 +297,6 @@ export default function SessionTransition({ children }) {
     workspace.setSplitRatio((r) => Math.max(0.28, Math.min(0.76, r + delta)))
   }
 
-  async function copyCurlCommand() {
-    const cmd = `curl -sL ${window.location.origin}`
-    try {
-      await navigator.clipboard.writeText(cmd)
-      setCurlCopied(true)
-      window.setTimeout(() => setCurlCopied(false), 1800)
-    } catch {
-      workspace?.toggleSplit("vertical")
-      workspace?.focusShell()
-    }
-  }
-
   const isSplit = splitMode !== "dock"
   const splitStyle = isSplit ? { "--split-primary": `${(splitRatio * 100).toFixed(2)}%` } : undefined
   const hideMain = zoomed && isSplit && activePane === "shell"
@@ -348,14 +335,6 @@ export default function SessionTransition({ children }) {
                         <span className="session__topbar-host">{`${profile.handle}@portfolio`}</span>
                         <span aria-hidden="true" className="session__topbar-sep">/</span>
                         <span className="session__topbar-cwd">{task.path}</span>
-                        <button
-                          type="button"
-                          className="session__topbar-curl"
-                          onClick={copyCurlCommand}
-                          title="Copy curl command to view this portfolio in your terminal"
-                        >
-                          {curlCopied ? "copied curl" : "curl -sL"}
-                        </button>
                       </div>
 
                       <div className="session__topbar-right">

@@ -186,23 +186,6 @@ export default function CommandPalette({ open, onClose, isMac = false }) {
         },
       },
       {
-        id: "action-copy-curl",
-        group: "action",
-        label: "Copy curl CLI command",
-        meta: "curl -sL",
-        keywords: "curl cli terminal ansi plaintext worker",
-        previewTitle: "curl -sL <origin>",
-        previewBody: "Fetch a truecolor ANSI version of this portfolio directly in your real terminal.",
-        keepOpenBrief: true,
-        run: () => {
-          const cmd = `curl -sL ${window.location.origin}`
-          navigator.clipboard?.writeText(cmd).then(
-            () => setFeedback(`Copied: ${cmd}`),
-            () => setFeedback(cmd),
-          )
-        },
-      },
-      {
         id: "action-toggle-audio",
         group: "action",
         label: appearance?.audio ? "Mute terminal bell audio" : "Enable terminal bell audio",
@@ -331,7 +314,7 @@ export default function CommandPalette({ open, onClose, isMac = false }) {
               setQuery(event.target.value)
               setSelectedIndex(0)
             }}
-            placeholder="Jump to view, split tmux pane, switch theme, copy curl..."
+            placeholder="Jump to view, split tmux pane, switch theme..."
             aria-label="Filter commands and destinations"
             autoComplete="off"
             spellCheck={false}
