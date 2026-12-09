@@ -188,6 +188,7 @@ test("About queues its stack and native htop output after whoami without a Codef
   const html = render("/#about")
   assert.match(html, /~\/about/)
   assert.match(html, /whoami/)
+  assert.doesNotMatch(html, /about__whoami/)
   assert.match(html, /terminal-run--queued[^>]*><p class="about__command"[^]*?tree ~\/stack[^]*?class="about__stack/)
   const listing = html.match(/<section class="about__stack[^"]*"[^>]*>([\s\S]*?)<\/section>/)[1]
   assert.deepEqual([...listing.matchAll(/<h2>(.*?)<\/h2>/g)].map((match) => match[1]), ["Languages", "Web", "Databases", "Tools"])

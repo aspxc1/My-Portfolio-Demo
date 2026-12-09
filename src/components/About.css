@@ -1,29 +1,3 @@
-.about__whoami {
-  margin-top: 0.75rem;
-  max-width: 62ch;
-  font-family: var(--font-mono);
-  font-size: 0.875rem;
-  line-height: 1.65;
-  color: var(--muted-foreground);
-  visibility: hidden;
-  opacity: 0;
-}
-
-.terminal-run--output > .about__whoami {
-  visibility: visible;
-  opacity: 1;
-  animation: terminal-fade-in 160ms ease-out both;
-}
-
-.about__whoami-handle {
-  color: var(--foreground);
-  font-weight: 700;
-}
-
-.about__whoami-sep {
-  color: var(--primary);
-}
-
 .about__run {
   font-family: var(--font-mono);
   min-width: 0;
@@ -130,8 +104,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .about__whoami,
-  .terminal-run--output > .about__whoami,
   .about__run.terminal-run--output > .about__output,
   .about__stack-group li {
     visibility: visible;

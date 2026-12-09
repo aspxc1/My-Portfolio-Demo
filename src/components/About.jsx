@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react"
-import { profile, sections, stack } from "../content/site.js"
+import { sections, stack } from "../content/site.js"
 import useTerminalRun from "../lib/useTerminalRun.js"
 import GitHubMonitor from "./GitHubMonitor.jsx"
 import SectionHeading from "./SectionHeading.jsx"
@@ -56,11 +56,6 @@ export default function About({ onReady }) {
       <div className="container section-inner section-inner--roomy">
         <div ref={heading.ref} className={`terminal-run terminal-run--${heading.stage}`} style={heading.style}>
           <SectionHeading path={section.path} command={section.command} id={`${section.id}-title`} />
-          <p className="about__whoami">
-            <span className="about__whoami-handle">{profile.handle}</span>
-            <span aria-hidden="true" className="about__whoami-sep"> — </span>
-            {`${profile.role} at ${profile.school}. Focused on Backend/Fullstack SWE and Applied AI/ML, with an interest in competitive programming.`}
-          </p>
         </div>
 
         <AboutCommand command={stackCommand} run={listing}>
