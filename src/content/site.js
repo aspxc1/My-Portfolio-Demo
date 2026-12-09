@@ -53,11 +53,11 @@ export const sections = {
 }
 
 export const stack = [
-  { group: "Languages", items: ["TypeScript/JavaScript", "Python", "Java", "C++", "SQL"] },
+  { group: "Languages", items: ["TypeScript/JavaScript", "Python", "Java", "C++"] },
   { group: "Web", items: ["Node.js", "Express.js", "HTML", "CSS"] },
-  { group: "Databases", items: ["PostgreSQL", "SQLite"] },
+  { group: "Databases", items: ["PostgreSQL", "SQLite", "SQL"] },
   { group: "ML / AI", hidden: true, items: ["PyTorch", "scikit-learn", "NumPy"] },
-  { group: "Tools", items: ["Linux", "Git/GitHub"] },
+  { group: "Tools", items: ["Linux", "Git/GitHub", "GitHub Actions CI/CD"] },
 ]
 
 export const contact = {

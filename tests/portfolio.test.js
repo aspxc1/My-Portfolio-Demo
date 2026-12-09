@@ -192,8 +192,8 @@ test("About queues its stack and native htop output after whoami without a Codef
   const listing = html.match(/<section class="about__stack[^"]*"[^>]*>([\s\S]*?)<\/section>/)[1]
   assert.deepEqual([...listing.matchAll(/<h2>(.*?)<\/h2>/g)].map((match) => match[1]), ["Languages", "Web", "Databases", "Tools"])
   assert.deepEqual([...listing.matchAll(/<li><span>(.*?)<\/span><\/li>/g)].map((match) => match[1]), [
-    "TypeScript/JavaScript", "Python", "Java", "C++", "SQL", "Node.js", "Express.js", "HTML", "CSS",
-    "PostgreSQL", "SQLite", "Linux", "Git/GitHub",
+    "TypeScript/JavaScript", "Python", "Java", "C++", "Node.js", "Express.js", "HTML", "CSS",
+    "PostgreSQL", "SQLite", "SQL", "Linux", "Git/GitHub", "GitHub Actions CI/CD",
   ])
   assert.equal((listing.match(/<ul role="list">/g) || []).length, 4)
   assert.match(html, /terminal-run--queued[^>]*><p class="about__command"[^]*?>htop<\/span>/)
