@@ -49,7 +49,6 @@ export const sections = {
     command: "git log --oneline",
     nav: "Experience & clubs",
   },
-  contact: { id: "contact", path: "~/contact", command: `ping ${profile.handle}`, nav: "Contact" },
 }
 
 export const stack = [

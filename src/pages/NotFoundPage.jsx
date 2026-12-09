@@ -9,7 +9,6 @@ const destinations = [
   { label: "~/about", desc: "About", to: "/#about" },
   { label: "~/projects", desc: "Projects", to: "/#projects" },
   { label: "~/experience", desc: "Experience & clubs", to: "/#activities" },
-  { label: "~/contact", desc: "Contact", to: "/#contact" },
 ]
 
 export default function NotFoundPage() {

@@ -1,5 +1,4 @@
 import About from "../components/About.jsx"
-import Contact from "../components/Contact.jsx"
 import Activities from "../components/Activities.jsx"
 import Hero from "../components/Hero.jsx"
 import Projects from "../components/Projects.jsx"
@@ -9,7 +8,7 @@ import { useCallback, useState } from "react"
 import useReducedMotion from "../lib/useReducedMotion.js"
 import { site } from "../content/site.js"
 
-const views = { home: Hero, about: About, projects: Projects, activities: Activities, contact: Contact }
+const views = { home: Hero, about: About, projects: Projects, activities: Activities }
 const legacy = { experience: "activities", extracurriculars: "activities" }
 
 export default function HomePage() {

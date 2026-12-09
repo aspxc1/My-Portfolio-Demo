@@ -74,17 +74,6 @@ export default function CommandPalette({ open, onClose, isMac = false }) {
         hint: "shortcut: 3",
         run: () => navigate("/#activities"),
       },
-      {
-        id: "nav-contact",
-        group: "nav",
-        label: sections.contact.nav,
-        meta: "4:contact · ~/contact",
-        keywords: "contact ping mtr email linkedin github mail 4",
-        previewTitle: `mtr -c 1 ${profile.handle}`,
-        previewBody: `Reach out via ${profile.email} or inline mail composer.`,
-        hint: "shortcut: 4",
-        run: () => navigate("/#contact"),
-      },
     ]
 
     const projectItems = projects.map((project) => ({

@@ -10,12 +10,11 @@ test("session task resolves active tmux window metadata for home, sections, and 
   assert.deepEqual(getSessionTask({ pathname: "/", hash: "#projects" }), { index: 2, name: "yazi", path: "~/projects" })
   assert.deepEqual(getSessionTask({ pathname: "/", hash: "#activities" }), { index: 3, name: "git-log", path: "~/experience" })
   assert.deepEqual(getSessionTask({ pathname: "/", hash: "#experience" }), { index: 3, name: "git-log", path: "~/experience" })
-  assert.deepEqual(getSessionTask({ pathname: "/", hash: "#contact" }), { index: 4, name: "mtr", path: "~/contact" })
   assert.deepEqual(getSessionTask({ pathname: "/projects/lecture-rag", hash: "" }), { index: 2, name: "man", path: "~/projects/lecture-rag" })
 })
 
 test("unknown or inherited object keys fall back to the home session task", () => {
-  for (const hash of ["#unknown", "#constructor", "#__proto__", "#toString"]) {
+  for (const hash of ["#unknown", "#contact", "#constructor", "#__proto__", "#toString"]) {
     assert.deepEqual(getSessionTask({ pathname: "/", hash }), { index: 0, name: "fastfetch", path: "~" })
   }
 })

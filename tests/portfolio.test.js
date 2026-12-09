@@ -59,7 +59,7 @@ test("normal-motion browser arrival boots only Home, before mounting its command
       assert.match(html, /<title>Aaser Mohamed \| CE Student<\/title>/)
       assert.doesNotMatch(html, /session__window|session__backdrop-canvas|tmux-bar|id="hero-title"|terminal-run--typing|\.\/menu\.sh|aria-label="Interactive terminal shell"/)
     }
-    for (const path of ["/#about", "/#projects", "/#contact", "/projects/with-images", "/missing"]) {
+    for (const path of ["/#about", "/#projects", "/projects/with-images", "/missing"]) {
       assert.doesNotMatch(render(path), /aria-label="Terminal startup"/)
     }
   } finally {
@@ -98,20 +98,21 @@ test("projects without images have no gallery, gallery heading or reserved image
 test("the initial terminal shows the identity and navigation without loading later sections", () => {
   const html = render("/")
   assert.match(html, /id="hero-title"/)
-  for (const id of ["about", "projects", "activities", "contact"]) {
+  for (const id of ["about", "projects", "activities"]) {
     assert.doesNotMatch(html, new RegExp(`id="${id}"`))
     assert.match(html, new RegExp(`href="/#${id}"`))
   }
+  assert.doesNotMatch(html, /href="\/#contact"/)
   assert.doesNotMatch(html, /site-header|hero__block-caret|class="hero__accent cursor"/)
 })
 
 test("a section deep link renders only that section with named destinations to navigate elsewhere", () => {
-  for (const id of ["about", "projects", "activities", "contact"]) {
+  for (const id of ["about", "projects", "activities"]) {
     const html = render(`/#${id}`)
     assert.match(html, new RegExp(`id="${id}"`))
     assert.match(html, new RegExp(`<h1[^>]+id="${id}-title"`))
     assert.doesNotMatch(html, /id="hero-title"/)
-    for (const other of ["about", "projects", "activities", "contact"].filter((other) => other !== id)) {
+    for (const other of ["about", "projects", "activities"].filter((other) => other !== id)) {
       assert.doesNotMatch(html, new RegExp(`id="${other}"`))
     }
     assert.match(html, /aria-label="Portfolio navigation"/)
@@ -129,7 +130,7 @@ test("legacy experience and extracurriculars links open the activities view", ()
 })
 
 test("unknown fragments, including inherited object keys, safely return to the home terminal", () => {
-  for (const hash of ["random", "constructor", "toString", "__proto__"]) {
+  for (const hash of ["random", "contact", "constructor", "toString", "__proto__"]) {
     let html
     assert.doesNotThrow(() => { html = render(`/#${hash}`) })
     assert.match(html, /id="hero-title"/)
@@ -139,7 +140,7 @@ test("unknown fragments, including inherited object keys, safely return to the h
 test("reduced motion renders the selected output and home navigation immediately", () => {
   globalThis.window = { matchMedia: () => ({ matches: true }) }
   try {
-    for (const path of ["/", "/#about", "/#projects", "/#activities", "/#contact"]) {
+    for (const path of ["/", "/#about", "/#projects", "/#activities"]) {
       const html = render(path)
       assert.doesNotMatch(html, /terminal-run--waiting|terminal-run--typing|terminal-run--queued| inert=""/)
       assert.doesNotMatch(html, /aria-label="Terminal startup"/)
@@ -158,18 +159,18 @@ test("404 renders the actual requested pathname with a fuzzy route suggestion", 
 })
 
 test("home and section menus name destinations clearly without shell commands or file permissions", () => {
-  for (const path of ["/", "/#about", "/#projects", "/#activities", "/#contact"]) {
+  for (const path of ["/", "/#about", "/#projects", "/#activities"]) {
     const html = render(path)
     const menu = html.match(/<nav[^>]+aria-label="Portfolio navigation"[\s\S]*?<\/nav>/)?.[0]
     assert.ok(menu, `A portfolio navigation menu is present at ${path}`)
-    for (const label of ["About", "Projects", "Experience &amp; clubs", "Contact"]) {
+    for (const label of ["About", "Projects", "Experience &amp; clubs"]) {
       assert.match(menu, new RegExp(`aria-label="${label}"`))
     }
-    assert.doesNotMatch(menu, /ls -la|whoami|git log|ping aaser|cd ~|drwx|lrwx/)
+    assert.doesNotMatch(menu, /Contact|ls -la|whoami|git log|ping aaser|cd ~|drwx|lrwx/)
   }
 })
 
-test("the opening profile offers direct email and personal links without opening Contact", () => {
+test("the opening profile offers direct email and personal links", () => {
   const html = render("/")
   const contacts = html.match(/<nav[^>]+aria-label="Quick contact links"[\s\S]*?<\/nav>/)?.[0]
   assert.ok(contacts, "Direct contact links are present on the opening profile")
@@ -282,7 +283,7 @@ test("project context and overview precede the optional gallery, with clear retu
   }
   assert.doesNotMatch(html, /id="features"/)
   assert.match(html, /href="\/#projects"[^>]*>All projects/)
-  assert.match(html, /href="\/#contact"/)
+  assert.match(html, /href="mailto:aaserzanaty@gmail\.com"/)
 })
 
 test("small project collections default to the yazi directory list + preview pane with one starting cue", () => {

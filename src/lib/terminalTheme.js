@@ -97,7 +97,6 @@ const sectionTasks = {
   activities: { index: 3, name: "git-log", path: "~/experience" },
   experience: { index: 3, name: "git-log", path: "~/experience" },
   extracurriculars: { index: 3, name: "git-log", path: "~/experience" },
-  contact: { index: 4, name: "mtr", path: "~/contact" },
 }
 
 export function getSessionTask(location) {

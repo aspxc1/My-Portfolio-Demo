@@ -13,7 +13,7 @@ import TerminalStatusBar from "./TerminalStatusBar.jsx"
 import "./SessionTransition.css"
 
 const address = (location) => `${location.pathname}${location.hash}`
-const windowRoutes = ["/", "/#about", "/#projects", "/#activities", "/#contact"]
+const windowRoutes = ["/", "/#about", "/#projects", "/#activities"]
 const DESKTOP_BEAT_MS = 520
 
 function formatCairoClock() {
@@ -179,7 +179,7 @@ export default function SessionTransition({ children }) {
           disarmPrefix()
           return
         }
-        if (/^[0-4]$/.test(event.key)) {
+        if (/^[0-3]$/.test(event.key)) {
           event.preventDefault()
           navigate(windowRoutes[Number(event.key)])
           disarmPrefix()

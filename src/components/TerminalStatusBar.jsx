@@ -11,7 +11,6 @@ const tmuxWindows = [
   { index: 1, label: "about", name: "About", to: "/#about" },
   { index: 2, label: "projects", name: "Projects", to: "/#projects" },
   { index: 3, label: "experience", name: "Experience & clubs", to: "/#activities" },
-  { index: 4, label: "contact", name: "Contact", to: "/#contact" },
 ]
 
 function TerminalStatusBar({ location, prefixArmed = false }) {
