@@ -265,11 +265,11 @@ test("the menu is a queued script command following neofetch alongside the inlin
   assert.doesNotMatch(html, /navigation-jump/)
 })
 
-test("TerminalArt lists the selected donut first, followed by lattice and Giza", () => {
+test("TerminalArt lists the selected lattice first, followed by donut and Giza", () => {
   const modes = render("/").matchAll(/class="terminal-art__mode" aria-pressed="(true|false)">([^<]+)<\/button>/g)
   assert.deepEqual(Array.from(modes, ([, pressed, label]) => [label, pressed]), [
-    ["--donut", "true"],
-    ["--lattice", "false"],
+    ["--lattice", "true"],
+    ["--donut", "false"],
     ["--giza", "false"],
   ])
 })

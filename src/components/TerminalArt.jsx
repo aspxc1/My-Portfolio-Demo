@@ -224,8 +224,8 @@ function computeTorus(A, B, bits, tones, zBuf) {
 }
 
 const MODES = [
-  { id: "torus", label: "--donut" },
   { id: "neural", label: "--lattice" },
+  { id: "torus", label: "--donut" },
   { id: "giza", label: "--giza" },
 ]
 
@@ -235,7 +235,7 @@ const MODES = [
  * and caches dimensions via ResizeObserver so animation runs with zero layout reads or allocations.
  */
 export default function TerminalArt({ active }) {
-  const [mode, setMode] = useState("torus")
+  const [mode, setMode] = useState("neural")
   const [paused, setPaused] = useState(false)
   const canvasRef = useRef(null)
   const drawRef = useRef(null)
