@@ -1,5 +1,5 @@
 import { contact, hero, profile, sections, stack } from "../content/site.js"
-import { SURFACES, THEMES } from "./terminalTheme.js"
+import { SURFACES, THEMES, getTheme } from "./terminalTheme.js"
 
 const destinationMap = {
   "~": "/",
@@ -573,11 +573,16 @@ function executeSingleStage(tokens, stdinLines, context, fs) {
   }
 
   if (cmd === "neofetch" || cmd === "fastfetch") {
+    const themeObj = getTheme(context.theme)
+    const accentObj = themeObj.accents.find((item) => item.id === context.accent) || themeObj.accents[0]
+    const liveTheme = `${themeObj.label} (${accentObj.label})`
     return {
       lines: [
         { tone: "accent", text: `${profile.handle}@portfolio` },
         { tone: "muted", text: "─".repeat(profile.handle.length + 10) },
-        ...hero.neofetch.map((row) => ({ text: `${row.key.padEnd(10)} ${row.value}` })),
+        ...hero.neofetch.map((row) => ({
+          text: `${row.key.padEnd(10)} ${row.key === "Theme" ? liveTheme : row.value}`,
+        })),
       ],
     }
   }

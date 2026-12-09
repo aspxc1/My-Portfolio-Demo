@@ -1,6 +1,6 @@
 import { useContext, useEffect } from "react"
 import useTerminalRun from "../lib/useTerminalRun.js"
-import { DEFAULT_THEME } from "../lib/terminalTheme.js"
+import { getTheme } from "../lib/terminalTheme.js"
 import { hero, profile } from "../content/site.js"
 import { TerminalTheme } from "./PortfolioSession.jsx"
 import TerminalArt from "./TerminalArt.jsx"
@@ -14,8 +14,11 @@ const contacts = [{ label: "Email", icon: "email", href: `mailto:${profile.email
 export default function Hero({ onReady }) {
   const run = useTerminalRun("neofetch")
   const theme = useContext(TerminalTheme)
-  const accents = theme?.accents || DEFAULT_THEME.accents
+  const activeTheme = getTheme(theme?.theme)
+  const accents = theme?.accents || activeTheme.accents
   const activeAccent = theme?.accent || accents[0].id
+  const activeAccentLabel = accents.find((item) => item.id === activeAccent)?.label || activeAccent
+  const liveThemeValue = `${activeTheme.label} (${activeAccentLabel})`
 
   useEffect(() => {
     if (run.finished) onReady?.()
@@ -50,7 +53,9 @@ export default function Hero({ onReady }) {
                 <dd>
                   {row.key === "Focus" && hero.focusAreas.length > 1 && !run.reducedMotion
                     ? <FocusTypewriter phrases={hero.focusAreas} active={run.finished && run.inView} />
-                    : row.value}
+                    : row.key === "Theme"
+                      ? liveThemeValue
+                      : row.value}
                 </dd>
               </div>
             ))}
@@ -90,7 +95,7 @@ export default function Hero({ onReady }) {
               ))}
             </div>
             <span aria-hidden="true" className="hero__swatch-hint">
-              {`accent:${accents.find((item) => item.id === activeAccent)?.label}`}
+              {`accent:${activeAccentLabel}`}
             </span>
           </div>
         </div>

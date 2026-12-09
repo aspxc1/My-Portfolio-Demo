@@ -53,6 +53,12 @@ test("virtual filesystem resolves relative paths, reads files, renders man page,
   const cat = executeShellCommand("cat .config/theme.conf", { theme: "noir", accent: "jade" })
   assert.ok(cat.lines.some((line) => line.text.includes('theme = "noir"')))
 
+  const fetched = executeShellCommand("neofetch", { theme: "noir", accent: "ice" })
+  const locationIdx = fetched.lines.findIndex((line) => line.text.startsWith("Location"))
+  const themeIdx = fetched.lines.findIndex((line) => line.text.startsWith("Theme"))
+  assert.ok(locationIdx >= 0 && themeIdx > locationIdx)
+  assert.match(fetched.lines[themeIdx].text, /Ghostty Noir \(ice\)/)
+
   const man = executeShellCommand("man aaser")
   assert.ok(man.lines.some((line) => line.text.includes("SYNOPSIS")))
 

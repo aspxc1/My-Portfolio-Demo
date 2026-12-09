@@ -34,8 +34,8 @@ export const hero = {
     { key: "OS", value: `Computer Engineering @ ${profile.school}` },
     { key: "Uptime", value: "2nd year, graduating May 2029" },
     { key: "Focus", value: focusAreas.join(", ") },
-    { key: "Status", value: "Open to internships" },
     { key: "Location", value: profile.location },
+    { key: "Theme", value: "Kanagawa Wave (carp)" },
   ],
 }
 
