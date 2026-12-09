@@ -1,4 +1,4 @@
-import { contact, hero, profile, sections, stack } from "../content/site.js"
+import { hero, profile, sections, stack } from "../content/site.js"
 import { SURFACES, THEMES, getTheme } from "./terminalTheme.js"
 
 const destinationMap = {
@@ -12,8 +12,6 @@ const destinationMap = {
   "~/experience": "/#activities",
   activities: "/#activities",
   clubs: "/#activities",
-  contact: "/#contact",
-  "~/contact": "/#contact",
 }
 
 export const SHELL_SECTIONS = [
@@ -21,7 +19,6 @@ export const SHELL_SECTIONS = [
   { id: "about", command: "about", path: "~/about", route: "/#about" },
   { id: "projects", command: "projects", path: "~/projects", route: "/#projects" },
   { id: "activities", command: "experience", path: "~/experience", route: "/#activities" },
-  { id: "contact", command: "contact", path: "~/contact", route: "/#contact" },
 ]
 
 export function getAdjacentSection(currentPath = "~", delta = 1) {
@@ -38,7 +35,6 @@ const routeToCwd = {
   "/#about": "~/about",
   "/#projects": "~/projects",
   "/#activities": "~/experience",
-  "/#contact": "~/contact",
 }
 
 const BASE_COMMANDS = [
@@ -49,7 +45,6 @@ const BASE_COMMANDS = [
   "about",
   "projects",
   "experience",
-  "contact",
   "ls",
   "tree",
   "cd",
@@ -78,7 +73,6 @@ const BASE_COMMANDS = [
   "wl-copy",
   "xclip",
   "pbcopy",
-  "ping",
   "date",
   "uptime",
   "dmesg",
@@ -163,16 +157,6 @@ function buildVirtualFs(context = {}) {
     "Focused on Backend/Fullstack SWE and Applied AI/ML, with an interest in competitive programming.",
   ]
 
-  const contactVcf = [
-    "BEGIN:VCARD",
-    "VERSION:3.0",
-    `FN:${profile.name}`,
-    `EMAIL:${profile.email}`,
-    ...profile.links.map((l) => `URL;TYPE=${l.label}:${l.href}`),
-    `ADR:;;${profile.location};;;;`,
-    "END:VCARD",
-  ]
-
   return {
     type: "dir",
     children: {
@@ -194,14 +178,6 @@ function buildVirtualFs(context = {}) {
         note: activities.length ? `${activities.length} entries` : "empty",
         children: {
           "git.log": { type: "file", content: experienceLines },
-        },
-      },
-      contact: {
-        type: "dir",
-        note: "mtr endpoints & mail",
-        children: {
-          "contact.vcf": { type: "file", content: contactVcf },
-          "blurb.txt": { type: "file", content: [contact.blurb] },
         },
       },
       ".config": {
@@ -242,7 +218,6 @@ function buildVirtualFs(context = {}) {
         content: stack.filter((g) => !g.hidden).map((g) => `${g.group.padEnd(11)} : ${g.items.join(", ")}`),
       },
       "stack.toml": { type: "file", note: "stack manifest", content: stackToml },
-      "contact.vcf": { type: "file", note: "endpoints", content: contactVcf },
     },
   }
 }
@@ -441,7 +416,7 @@ export function getShellSuggestion(input, context = {}) {
   }
 
   if (cmd === "open") {
-    const targets = ["github", "linkedin", "codeforces", "resume", "email", "home", "about", "projects", "experience", "contact"]
+    const targets = ["github", "linkedin", "codeforces", "resume", "email", "home", "about", "projects", "experience"]
     const match = targets.find((t) => t.startsWith(restLower) && t !== restLower)
     return match ? match.slice(rest.length) : ""
   }
@@ -472,9 +447,9 @@ function executeSingleStage(tokens, stdinLines, context, fs) {
     return {
       lines: [
         { tone: "accent", text: "Available commands (supports pipes: e.g. cat README.md | grep -i ml)" },
-        { text: "  about | projects | experience | contact | home   jump straight to a section" },
+        { text: "  about | projects | experience | home             jump straight to a section" },
         { text: "  next / prev       step to the next or previous section" },
-        { text: "  cd <dir>          navigate (~, about, projects, experience, contact, ..)" },
+        { text: "  cd <dir>          navigate (~, about, projects, experience, ..)" },
         { text: "  ls [-la] [path]   list virtual filesystem entries" },
         { text: "  tree [path]       display directory tree" },
         { text: "  cat / head / tail inspect files (README.md, stack.toml, .config/theme.conf)" },
@@ -515,7 +490,7 @@ function executeSingleStage(tokens, stdinLines, context, fs) {
     }
   }
 
-  if (!args.length && /^[0-4]$/.test(cmd)) {
+  if (!args.length && /^[0-3]$/.test(cmd)) {
     const target = SHELL_SECTIONS[Number(cmd)]
     return {
       navigate: target.route,
@@ -732,7 +707,7 @@ function executeSingleStage(tokens, stdinLines, context, fs) {
   if (cmd === "cat") {
     if (!args.length && stdinLines) return { lines: stdinLines }
     if (!args.length) {
-      return { lines: [{ tone: "muted", text: "usage: cat <README.md | bio.txt | stack.toml | contact.vcf | .config/theme.conf>" }] }
+      return { lines: [{ tone: "muted", text: "usage: cat <README.md | bio.txt | stack.toml | .config/theme.conf>" }] }
     }
     const targetPath = normalizeVfsPath(cwd, args[0])
     const node = getNode(fs, targetPath)
@@ -963,13 +938,6 @@ function executeSingleStage(tokens, stdinLines, context, fs) {
       }
     }
     return { lines: [{ tone: "error", text: `${cmd}: try "copy email"` }] }
-  }
-
-  if (cmd === "ping") {
-    return {
-      navigate: "/#contact",
-      lines: [{ tone: "teal", text: `→ opening ~/contact (mtr ${profile.handle})` }],
-    }
   }
 
   if (cmd === "echo") {

@@ -37,9 +37,13 @@ test("shell navigation, tmux split, and theme commands return structured side-ef
   assert.equal(prevFromAbout.navigate, "/")
   assert.equal(prevFromAbout.setCwd, "~")
 
-  const byIndex = executeShellCommand("4")
-  assert.equal(byIndex.navigate, "/#contact")
-  assert.equal(byIndex.setCwd, "~/contact")
+  const byIndex = executeShellCommand("3")
+  assert.equal(byIndex.navigate, "/#activities")
+  assert.equal(byIndex.setCwd, "~/experience")
+
+  assert.equal(executeShellCommand("contact").isError, true)
+  assert.equal(executeShellCommand("ping").isError, true)
+  assert.equal(executeShellCommand("4").isError, true)
 
   assert.equal(executeShellCommand("surface hybrid").setSurface, "hybrid")
   assert.equal(executeShellCommand("bg hybrid").setSurface, "hybrid")

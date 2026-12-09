@@ -58,8 +58,3 @@ export const stack = [
   { group: "ML / AI", hidden: true, items: ["PyTorch", "scikit-learn", "NumPy"] },
   { group: "Tools", items: ["Linux", "Git/GitHub", "GitHub Actions CI/CD"] },
 ]
-
-export const contact = {
-  blurb:
-    "I'm looking for internships and interesting problems, especially backend/fullstack and Applied AI/ML work. LinkedIn and email are the fastest ways to reach me, and I usually reply within a day.",
-}
