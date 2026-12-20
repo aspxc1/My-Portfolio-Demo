@@ -103,7 +103,7 @@ export default function Projects({ onReady }) {
                   <span>st</span>
                   <span>name</span>
                   <span>summary</span>
-                  <span>stack</span>
+                  <span className="projects__head-stack">stack</span>
                   <span>year</span>
                   <span />
                 </div>
@@ -126,6 +126,17 @@ export default function Projects({ onReady }) {
                   <span className="tui-frame__legend" aria-hidden="true">
                     {`preview · ${activeProject.slug}`}
                   </span>
+                  {activeProject.images?.[0]?.src?.trim() ? (
+                    <img
+                      key={activeProject.slug}
+                      className="projects__preview-thumb"
+                      src={activeProject.images[0].src}
+                      alt=""
+                      loading="lazy"
+                      decoding="async"
+                      onError={(event) => { event.currentTarget.hidden = true }}
+                    />
+                  ) : null}
                   <div className="projects__preview-meta">
                     <span className="projects__preview-status">
                       {`${statusLabel[activeProject.status].glyph} ${statusLabel[activeProject.status].label}`}

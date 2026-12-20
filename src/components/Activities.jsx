@@ -37,7 +37,7 @@ export default function Activities({ onReady }) {
             const hash = item.hash || shortHash(item.org + item.role + item.start)
 
             return (
-              <li key={item.org + item.role} className="activity">
+              <li key={`${item.org}-${item.role}-${item.start}-${i}`} className="activity">
                 <div aria-hidden="true" className="activity__rail">
                   <span className="activity__star">*</span>
                   {isLast ? null : <span className="activity__line" />}

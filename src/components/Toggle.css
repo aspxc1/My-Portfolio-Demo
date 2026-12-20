@@ -1,4 +1,9 @@
 .toggle {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2rem;
+  padding-inline: 0.25rem;
+  border-radius: var(--radius);
   font-family: var(--font-mono);
   font-size: 0.875rem;
   line-height: 1.25rem;
@@ -13,6 +18,7 @@
 
 .toggle:focus-visible {
   outline: 2px solid var(--primary);
+  outline-offset: 2px;
 }
 
 /* Keeps the space inside "[ ] " from collapsing. */
@@ -26,8 +32,6 @@
 
 @media (max-width: 639px), (pointer: coarse) {
   .toggle {
-    display: inline-flex;
-    align-items: center;
     min-height: 2.75rem;
   }
 }

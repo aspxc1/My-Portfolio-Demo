@@ -1,16 +1,16 @@
 import "./Toggle.css"
 
-/** A checkbox-looking button: "[x] all" when active, "[ ] all" when not. */
-export default function Toggle({ active, onClick, children }) {
+/** A checkbox-looking button: "[x] all" when pressed, "[ ] all" when not. */
+export default function Toggle({ pressed = false, onClick, children }) {
   return (
     <button
       type="button"
       onClick={onClick}
-      aria-pressed={active}
-      className={active ? "toggle toggle--active" : "toggle"}
+      aria-pressed={pressed}
+      className={pressed ? "toggle toggle--active" : "toggle"}
     >
       <span aria-hidden="true" className="toggle__box">
-        {active ? "[x] " : "[ ] "}
+        {pressed ? "[x] " : "[ ] "}
       </span>
       {children}
     </button>

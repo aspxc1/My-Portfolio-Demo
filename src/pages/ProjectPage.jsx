@@ -23,7 +23,7 @@ export default function ProjectPage() {
   const details = [
     { label: "Year", value: project.year },
     { label: "Category", value: project.category },
-    { label: "Stack", value: project.stack.join(", ") },
+    { label: "Stack", value: project.stack },
   ]
 
   return (
@@ -52,18 +52,6 @@ export default function ProjectPage() {
         <h1 className="project-page__title">{project.name}</h1>
         <p className="project-page__tagline">{project.tagline}</p>
 
-        {context.length > 0 ? (
-          <dl className="project-page__context tui-frame">
-            <span className="tui-frame__legend" aria-hidden="true">synopsis</span>
-            {context.map((row) => (
-              <div key={row.label}>
-                <dt>{row.label}</dt>
-                <dd>{row.value}</dd>
-              </div>
-            ))}
-          </dl>
-        ) : null}
-
         {project.links.length > 0 ? (
           <ul className="project-page__links">
             {project.links.map((link, i) => (
@@ -82,6 +70,18 @@ export default function ProjectPage() {
             ))}
           </ul>
         ) : null}
+
+        {context.length > 0 ? (
+          <dl className="project-page__context tui-frame">
+            <span className="tui-frame__legend" aria-hidden="true">synopsis</span>
+            {context.map((row) => (
+              <div key={row.label}>
+                <dt>{row.label}</dt>
+                <dd>{row.value}</dd>
+              </div>
+            ))}
+          </dl>
+        ) : null}
       </header>
 
       <div className="project-page__columns">
@@ -90,8 +90,8 @@ export default function ProjectPage() {
             <section aria-labelledby="overview" className="project-page__section">
               <h2 id="overview" className="label">Overview</h2>
               <div className="project-page__description">
-                {project.description.map((paragraph) => (
-                  <p key={paragraph.slice(0, 24)}>{paragraph}</p>
+                {project.description.map((paragraph, index) => (
+                  <p key={`${index}-${paragraph.slice(0, 24)}`}>{paragraph}</p>
                 ))}
               </div>
             </section>
@@ -119,7 +119,13 @@ export default function ProjectPage() {
             {details.map((row) => (
               <div key={row.label}>
                 <dt>{row.label}</dt>
-                <dd>{row.value}</dd>
+                <dd>
+                  {Array.isArray(row.value) ? (
+                    <ul className="project-page__chips">
+                      {row.value.map((item) => <li key={item}>{item}</li>)}
+                    </ul>
+                  ) : row.value}
+                </dd>
               </div>
             ))}
           </dl>

@@ -2,6 +2,7 @@ import assert from "node:assert/strict"
 import { after, before, test } from "node:test"
 import { createElement } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
+import { prerender } from "react-dom/static"
 import { MemoryRouter } from "react-router"
 import { createServer } from "vite"
 
@@ -22,7 +23,8 @@ let App
 let getProjectNeighbours
 let GitHubProcesses
 let GitHubHeatmap
-
+let Toggle
+let ProjectRow
 before(async () => {
   server = await createServer({
     cacheDir: "node_modules/.vite-tests",
@@ -41,6 +43,12 @@ before(async () => {
   getProjectNeighbours = (await server.ssrLoadModule("/src/lib/projects.js")).getProjectNeighbours
   GitHubProcesses = (await server.ssrLoadModule("/src/components/GitHubProcesses.jsx")).default
   GitHubHeatmap = (await server.ssrLoadModule("/src/components/GitHubHeatmap.jsx")).default
+  Toggle = (await server.ssrLoadModule("/src/components/Toggle.jsx")).default
+  ProjectRow = (await server.ssrLoadModule("/src/components/ProjectRow.jsx")).default
+  // Route pages are lazy; resolve them once so the synchronous render() helper sees real markup.
+  for (const path of ["/projects/with-images", "/missing"]) {
+    await prerender(createElement(MemoryRouter, { initialEntries: [path] }, createElement(App)))
+  }
 })
 after(async () => { await server?.close() })
 
@@ -316,5 +324,22 @@ test("terminal command typing and startup expose resolved CSS timing properties"
     assert.match(startupHtml, /--startup-clear-delay:1540ms/)
   } finally {
     delete globalThis.window
+  }
+})
+
+test("toggles expose their pressed state", () => {
+  for (const [pressed, mark] of [[true, "[x] "], [false, "[ ] "]]) {
+    const html = renderToStaticMarkup(createElement(Toggle, { pressed }, "all"))
+    assert.match(html, new RegExp(`aria-pressed="${pressed}"`))
+    assert.equal(html.includes("toggle--active"), pressed)
+    assert.ok(html.includes(mark))
+  }
+})
+
+test("project rows show how many stack items are hidden", () => {
+  for (const [stack, shown] of [[["A", "B", "C"], "A, B, C"], [["A", "B", "C", "D", "E"], "A, B, C +2"]]) {
+    const project = { ...fixtureProjects[0], stack }
+    const html = renderToStaticMarkup(createElement(MemoryRouter, null, createElement(ProjectRow, { project })))
+    assert.ok(html.includes(`>${shown}</span>`), shown)
   }
 })

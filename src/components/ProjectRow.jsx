@@ -2,8 +2,12 @@ import { Link } from "react-router"
 import { statusLabel } from "../lib/projects.js"
 import "./ProjectRow.css"
 
+const VISIBLE_STACK = 3
+
 export default function ProjectRow({ project, startHere = false, selected = false, onInspect }) {
   const status = statusLabel[project.status]
+  const hidden = project.stack.length - VISIBLE_STACK
+  const stack = project.stack.slice(0, VISIBLE_STACK).join(", ") + (hidden > 0 ? ` +${hidden}` : "")
   return (
     <Link
       to={`/projects/${project.slug}`}
@@ -25,7 +29,7 @@ export default function ProjectRow({ project, startHere = false, selected = fals
 
       <span className="project-row__year-mobile">{project.year}</span>
       <span className="project-row__tagline">{project.tagline}</span>
-      <span className="project-row__stack">{project.stack.slice(0, 3).join(", ")}</span>
+      <span className="project-row__stack">{stack}</span>
       <span className="project-row__year">{project.year}</span>
       <span aria-hidden="true" className="project-row__arrow">→</span>
     </Link>

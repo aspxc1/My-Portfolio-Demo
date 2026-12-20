@@ -22,6 +22,16 @@
 
 .project-card:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
 
+.project-card__cover {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
 .project-card__top {
   display: flex;
   align-items: center;
@@ -46,6 +56,7 @@
   font-size: 1.125rem;
   line-height: 1.75rem;
   font-weight: 700;
+  overflow-wrap: anywhere;
 }
 
 .project-card:hover .project-card__name,
@@ -57,11 +68,17 @@
   font-size: 0.875rem;
   line-height: 1.625;
   color: var(--muted-foreground);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  line-clamp: 4;
+  overflow: hidden;
 }
 
 /* margin-top: auto pushes this to the bottom of the card. */
 .project-card__meta {
   margin-top: auto;
+  overflow-wrap: anywhere;
   font-family: var(--font-mono);
   font-size: 0.75rem;
   line-height: 1rem;
