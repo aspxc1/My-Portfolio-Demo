@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react"
+import useReducedMotion from "../lib/useReducedMotion.js"
 import "./TerminalArt.css"
 
 // Character-cell Braille grid: 2x4 subpixels per cell -> 72x72 virtual canvas
@@ -235,8 +236,10 @@ const MODES = [
  * and caches dimensions via ResizeObserver so animation runs with zero layout reads or allocations.
  */
 export default function TerminalArt({ active }) {
+  const reducedMotion = useReducedMotion()
   const [mode, setMode] = useState("neural")
   const [paused, setPaused] = useState(false)
+  const shouldAnimate = Boolean(active) && !reducedMotion && !paused
   const canvasRef = useRef(null)
   const drawRef = useRef(null)
   const stateRef = useRef({
@@ -457,7 +460,7 @@ export default function TerminalArt({ active }) {
 
     drawFrame()
 
-    if (!active || paused) {
+    if (!shouldAnimate) {
       return () => {
         drawRef.current = null
         if (resizeRafId) window.cancelAnimationFrame(resizeRafId)
@@ -504,7 +507,7 @@ export default function TerminalArt({ active }) {
       if (resizeObserver) resizeObserver.disconnect()
       else window.removeEventListener("resize", onWindowResize)
     }
-  }, [active, paused, mode])
+  }, [shouldAnimate, mode])
 
   function onPointerDown(event) {
     const s = stateRef.current
@@ -525,7 +528,7 @@ export default function TerminalArt({ active }) {
     s.a += dy * 0.012
     s.velB = dx * 0.28
     s.velA = dy * 0.28
-    if (!active || paused) drawRef.current?.()
+    if (!shouldAnimate) drawRef.current?.()
   }
 
   function onPointerUp() {

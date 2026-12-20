@@ -50,6 +50,9 @@ function TerminalStatusBar({ location, prefixArmed = false }) {
   return (
     <footer ref={footer} aria-label="Terminal status bar" className="tmux-bar">
       <div className="tmux-bar__left">
+        <p role="status" className="sr-only">
+          {prefixArmed ? "Tmux prefix mode armed." : ""}
+        </p>
         <span className={prefixArmed ? "tmux-bar__session tmux-bar__session--prefix" : "tmux-bar__session"} aria-hidden="true">
           {prefixArmed ? "PREFIX" : `[0] ${profile.handle}`}
         </span>

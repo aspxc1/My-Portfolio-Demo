@@ -30,14 +30,29 @@ function useActivitySource(load, enabled) {
   return { ...result, retry: () => retry((value) => value + 1) }
 }
 
-function SourceStatus({ source, name, label, fallback }) {
+function SourceStatus({ source, name, label, fallback, variant = "block" }) {
   const limited = source.error?.status === 429
   const message = source.status === "loading" ? `Loading ${name}…`
     : limited ? `Rate limit reached for ${name}. Try again later.`
     : `${label} is unavailable right now.`
+  const statusClass = source.status === "loading"
+    ? `htop__status htop__status--loading htop__status--${variant}`
+    : "htop__status"
   return (
-    <div className="htop__status">
-      <p>{message}{source.status === "error" && fallback ? ` ${fallback}` : ""}</p>
+    <div className={statusClass}>
+      {source.status === "loading" ? (
+        <>
+          <p className="htop__status-label">{message}</p>
+          <div className={`htop__skeleton htop__skeleton--${variant}`} aria-hidden="true">
+            <span />
+            <span />
+            <span />
+            {variant === "table" ? <span /> : null}
+          </div>
+        </>
+      ) : (
+        <p>{message}{source.status === "error" && fallback ? ` ${fallback}` : ""}</p>
+      )}
       {source.status === "error" ? (
         <button className="text-link" type="button" onClick={source.retry}>Retry {name}</button>
       ) : null}
@@ -125,7 +140,7 @@ export default function GitHubMonitor({ enabled }) {
           {calendar ? (
             <GitHubHeatmap weeks={calendar.weeks.slice(-13)} />
           ) : (
-            <SourceStatus source={contributions} name="contribution history" label="Contribution history" />
+            <SourceStatus source={contributions} name="contribution history" label="Contribution history" variant="heatmap" />
           )}
         </section>
       </div>
@@ -139,6 +154,7 @@ export default function GitHubMonitor({ enabled }) {
             source={repositories}
             name="repository data"
             label="Repository data"
+            variant="table"
             fallback={calendar ? "Contribution history is still available above." : null}
           />
         </section>

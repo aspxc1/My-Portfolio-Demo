@@ -1,4 +1,4 @@
-import { useContext, useEffect, useMemo, useRef, useState } from "react"
+import { useContext, useEffect, useId, useMemo, useRef, useState } from "react"
 import { useNavigate } from "react-router"
 import { profile, sections } from "../content/site.js"
 import { rankFuzzyItems } from "../lib/fuzzyMatch.js"
@@ -22,9 +22,12 @@ export default function CommandPalette({ open, onClose, isMac = false }) {
   const [query, setQuery] = useState("")
   const [selectedIndex, setSelectedIndex] = useState(0)
   const [feedback, setFeedback] = useState("")
+  const [atEnd, setAtEnd] = useState(false)
+  const listboxId = useId()
   const inputRef = useRef(null)
   const dialogRef = useRef(null)
   const listRef = useRef(null)
+  const openerRef = useRef(null)
 
   const items = useMemo(() => {
     const navItems = [
@@ -204,13 +207,33 @@ export default function CommandPalette({ open, onClose, isMac = false }) {
   const active = results[clampedIndex]?.item || null
 
   useEffect(() => {
-    if (!open) return
+    if (!open) return undefined
+    openerRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null
     setQuery("")
     setSelectedIndex(0)
     setFeedback("")
     const timer = window.setTimeout(() => inputRef.current?.focus(), 0)
-    return () => window.clearTimeout(timer)
+    return () => {
+      window.clearTimeout(timer)
+      const opener = openerRef.current
+      openerRef.current = null
+      if (opener && opener.isConnected) {
+        window.requestAnimationFrame(() => opener.focus({ preventScroll: true }))
+      }
+    }
   }, [open])
+
+  function updateScrollFade() {
+    const el = listRef.current
+    if (!el) return
+    setAtEnd(el.scrollTop + el.clientHeight >= el.scrollHeight - 4)
+  }
+
+  useEffect(() => {
+    if (!open) return
+    const raf = window.requestAnimationFrame(updateScrollFade)
+    return () => window.cancelAnimationFrame(raf)
+  }, [open, results.length])
 
   // Keep selected item scrolled smoothly into view
   useEffect(() => {
@@ -298,6 +321,11 @@ export default function CommandPalette({ open, onClose, isMac = false }) {
           <input
             ref={inputRef}
             type="text"
+            role="combobox"
+            aria-expanded="true"
+            aria-controls={listboxId}
+            aria-autocomplete="list"
+            aria-activedescendant={results.length ? `${listboxId}-opt-${clampedIndex}` : undefined}
             value={query}
             onChange={(event) => {
               setQuery(event.target.value)
@@ -313,27 +341,43 @@ export default function CommandPalette({ open, onClose, isMac = false }) {
         </div>
 
         <div className="palette__body">
-          <ul ref={listRef} className="palette__list" role="listbox" aria-label="Matching items">
+          <ul
+            ref={listRef}
+            id={listboxId}
+            className={atEnd ? "palette__list palette__list--at-end" : "palette__list"}
+            role="listbox"
+            aria-label="Matching items"
+            onScroll={updateScrollFade}
+          >
             {results.length === 0 ? (
-              <li className="palette__empty">No matches for &ldquo;{query}&rdquo;</li>
+              <li className="palette__empty" role="presentation">No matches for &ldquo;{query}&rdquo;</li>
             ) : (
-              results.map(({ item, indices }, idx) => (
-                <li key={item.id} role="option" aria-selected={idx === clampedIndex}>
-                  <button
-                    type="button"
+              results.map(({ item, indices }, idx) => {
+                const isSelected = idx === clampedIndex
+                return (
+                  <li
+                    key={item.id}
+                    id={`${listboxId}-opt-${idx}`}
+                    role="option"
+                    aria-selected={isSelected}
                     className="palette__item"
-                    data-selected={idx === clampedIndex || undefined}
+                    data-selected={isSelected || undefined}
                     onMouseEnter={() => setSelectedIndex(idx)}
                     onClick={() => activate(item)}
                   >
                     <span className={`palette__tag palette__tag--${item.group}`}>{item.group}</span>
-                    <span className="palette__label">
-                      <HighlightedLabel text={item.label} indices={indices} />
+                    <span className="palette__main">
+                      <span className="palette__label">
+                        <HighlightedLabel text={item.label} indices={indices} />
+                      </span>
+                      {item.previewBody ? (
+                        <span className="palette__inline-hint">{item.previewBody}</span>
+                      ) : null}
                     </span>
                     <span className="palette__meta">{item.meta}</span>
-                  </button>
-                </li>
-              ))
+                  </li>
+                )
+              })
             )}
           </ul>
 

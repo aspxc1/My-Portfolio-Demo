@@ -64,6 +64,18 @@
   margin-left: 0.1rem;
 }
 
+@media (max-width: 639px), (pointer: coarse) {
+  .terminal-art__mode,
+  .terminal-art__pause {
+    min-height: 2.25rem;
+    min-width: 2.25rem;
+    padding: 0.25rem 0.55rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .terminal-art__mode,
   .terminal-art__pause {

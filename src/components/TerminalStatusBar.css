@@ -242,10 +242,16 @@
   }
 }
 
-@media (max-width: 639px) {
+@media (max-width: 639px), (pointer: coarse) {
   .tmux-bar__win {
-    padding: 0.2rem 0.35rem;
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.25rem;
+    padding: 0.25rem 0.5rem;
     font-size: 0.6875rem;
+  }
+  .tmux-bar__control {
+    min-height: 2.25rem;
   }
 }
 

@@ -195,7 +195,7 @@
 }
 
 .terminal-shell__ghost {
-  color: color-mix(in oklab, var(--muted-foreground) 55%, transparent);
+  color: color-mix(in oklab, var(--muted-foreground) 74%, transparent);
 }
 
 .terminal-shell__input {
@@ -207,7 +207,7 @@
 }
 
 .terminal-shell__input::placeholder {
-  color: color-mix(in oklab, var(--muted-foreground) 52%, transparent);
+  color: color-mix(in oklab, var(--muted-foreground) 72%, transparent);
 }
 
 .terminal-shell__input:focus-visible {
@@ -233,6 +233,17 @@
   }
   .terminal-shell__key-hints {
     display: inline-flex;
+  }
+}
+
+@media (max-width: 639px), (pointer: coarse) {
+  .terminal-shell__pane-btn {
+    min-height: 2.25rem;
+    min-width: 2.25rem;
+    padding: 0.25rem 0.6rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
   }
 }
 

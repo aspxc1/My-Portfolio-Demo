@@ -57,11 +57,16 @@ function GitHubProcesses({ snapshot }) {
     }
   }
 
+  const activeSortLabel = columns.find(column => column.key === sort.key).label
+  const statusSummary = selected
+    ? `Showing ${pageStart + 1}–${pageEnd} of ${rows.length} repositories, sorted by ${activeSortLabel} ${sort.descending ? "descending" : "ascending"}. Selected: ${selected.name}.`
+    : "No public repositories found."
+
   return (
     <section className="htop__processes" aria-labelledby="htop-process-title" data-keyboard-scope="repositories">
       <div className="htop__section-heading">
         <h3 id="htop-process-title">Repository processes</h3>
-        <p role="status">{selected ? `${pageStart + 1}–${pageEnd} of ${rows.length}` : "0 repos"} <span className="htop__row-hint" aria-hidden="true">· ↑↓ select</span></p>
+        <p>{selected ? `${pageStart + 1}–${pageEnd} of ${rows.length}` : "0 repos"} <span className="htop__row-hint" aria-hidden="true">· ↑↓ select</span></p>
       </div>
       {snapshot.hasMore ? <p className="htop__note">Showing the 100 most recently pushed public repositories.</p> : null}
       <div className="htop__table">
@@ -102,10 +107,10 @@ function GitHubProcesses({ snapshot }) {
         </div>
       ) : null}
       <p id="htop-table-help" className="sr-only">Choose a column heading to sort. Focus a repository link and use Up, Down, Home, or End to select a row, or Page Up and Page Down to change pages. Enter opens the repository.</p>
-      <p role="status" className="htop__detail">{selected
+      <p className="htop__detail">{selected
         ? `${selected.name}${selected.stars ? ` ★${selected.stars}` : ""} · ${selected.language || "No language listed"} · ${selected.size.toLocaleString("en")} KB${snapshot.totalSize ? ` · ${memory(selected.size, snapshot.totalSize)} of displayed size` : ""}${selected.description ? ` — ${selected.description}` : ""}`
         : "No public repositories found."}</p>
-      <p role="status" className="sr-only">Sorted by {columns.find(column => column.key === sort.key).label}, {sort.descending ? "descending" : "ascending"}.</p>
+      <p role="status" className="sr-only">{statusSummary}</p>
     </section>
   )
 }

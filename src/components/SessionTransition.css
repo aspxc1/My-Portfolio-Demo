@@ -311,7 +311,7 @@
     font: 0.6875rem/1 var(--font-mono);
     letter-spacing: 0.06em;
     color: var(--muted-foreground);
-    opacity: 0.55;
+    opacity: 0.42;
     user-select: none;
   }
 
@@ -381,7 +381,9 @@
 
   .session[data-surface="hybrid"] .session__window {
     background: var(--background);
-    background: color-mix(in oklab, var(--background) 60%, transparent);
+    background: color-mix(in oklab, var(--background) 82%, transparent);
+    -webkit-backdrop-filter: blur(12px) saturate(1.12);
+    backdrop-filter: blur(12px) saturate(1.12);
     box-shadow:
       0 16px 36px -14px rgb(0 0 0 / 0.45),
       inset 0 1px 0 rgb(255 255 255 / 0.08);
@@ -389,7 +391,9 @@
 
   .session[data-theme="paper"][data-surface="hybrid"] .session__window {
     background: var(--background);
-    background: color-mix(in oklab, var(--background) 68%, transparent);
+    background: color-mix(in oklab, var(--background) 86%, transparent);
+    -webkit-backdrop-filter: blur(12px) saturate(1.08);
+    backdrop-filter: blur(12px) saturate(1.08);
     box-shadow:
       0 16px 36px -14px rgb(0 0 0 / 0.16),
       inset 0 1px 0 rgb(255 255 255 / 0.45);
@@ -398,12 +402,12 @@
   .session[data-surface="hybrid"] .session__topbar,
   .session[data-surface="hybrid"] .tmux-bar {
     background: var(--mantle);
-    background: color-mix(in oklab, var(--mantle) 68%, transparent);
+    background: color-mix(in oklab, var(--mantle) 84%, transparent);
   }
 
   .session[data-surface="hybrid"] .terminal-shell {
     background: var(--mantle);
-    background: color-mix(in oklab, var(--mantle) 46%, transparent);
+    background: color-mix(in oklab, var(--mantle) 72%, transparent);
   }
 
   .session[data-surface="hybrid"] .terminal-shell__form {
@@ -412,29 +416,31 @@
 
   .session[data-surface="hybrid"] .tui-frame {
     background: var(--background);
-    background: color-mix(in oklab, var(--background) 34%, transparent);
+    background: color-mix(in oklab, var(--background) 62%, transparent);
   }
 
   .session[data-surface="hybrid"] .tui-frame__legend,
   .session[data-surface="hybrid"] .tui-frame__legend-right {
     background: var(--background);
-    background: color-mix(in oklab, var(--background) 76%, transparent);
+    background: color-mix(in oklab, var(--background) 88%, transparent);
     border-radius: 2px;
   }
 
   .session[data-surface="hybrid"] .htop {
     background: var(--mantle);
-    background: color-mix(in oklab, var(--mantle) 40%, transparent);
+    background: color-mix(in oklab, var(--mantle) 68%, transparent);
   }
 
   .session[data-surface="hybrid"] .htop__pane {
     background: var(--background);
-    background: color-mix(in oklab, var(--background) 32%, transparent);
+    background: color-mix(in oklab, var(--background) 78%, transparent);
   }
 
   .session[data-surface="hybrid"] .tmux-bar__settings:not([hidden]) {
     background: var(--mantle);
     background: color-mix(in oklab, var(--mantle) 94%, transparent);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
   }
 
   .session[data-surface="crt"] .session__window {

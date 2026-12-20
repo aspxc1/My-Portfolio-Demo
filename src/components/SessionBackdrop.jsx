@@ -1,6 +1,4 @@
-import { memo, useEffect, useLayoutEffect, useRef } from "react"
-
-const useIsomorphicLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect
+import { memo, useEffect, useRef } from "react"
 
 const BAYER_THRESHOLDS = Float32Array.from(
   [
@@ -252,15 +250,16 @@ function SessionBackdrop({ themeId, accentId }) {
   const canvasRef = useRef(null)
   const sizeRef = useRef({ w: 0, h: 0 })
 
-  useIsomorphicLayoutEffect(() => {
+  useEffect(() => {
     const root = document.documentElement
     if (themeId && root.dataset.theme !== themeId) root.dataset.theme = themeId
     if (accentId && root.dataset.accent !== accentId) root.dataset.accent = accentId
 
-    sizeRef.current = { w: window.innerWidth, h: window.innerHeight }
-    drawHybridBackdrop(canvasRef.current)
-
-    let rafId = 0
+    let rafId = window.requestAnimationFrame(() => {
+      rafId = 0
+      sizeRef.current = { w: window.innerWidth, h: window.innerHeight }
+      drawHybridBackdrop(canvasRef.current)
+    })
     let resizeTimer = 0
 
     const onResize = () => {

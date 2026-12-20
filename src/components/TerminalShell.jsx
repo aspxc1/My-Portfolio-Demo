@@ -34,10 +34,13 @@ export default function TerminalShell({ path = "~", mode = "dock", active = fals
   const [historyCursor, setHistoryCursor] = useState(-1)
   const [searchMode, setSearchMode] = useState(false)
   const [searchQuery, setSearchQuery] = useState("")
+  const [statusNotice, setStatusNotice] = useState("")
 
   const inputRef = useRef(null)
   const logRef = useRef(null)
   const lastDeepCmd = useRef("")
+  const runCommandRef = useRef(null)
+  const toggleSplit = workspace?.toggleSplit
 
   const suggestion = useMemo(
     () => (searchMode ? "" : getShellSuggestion(input, { accents: appearance?.accents, currentPath: path, projects })),
@@ -82,9 +85,9 @@ export default function TerminalShell({ path = "~", mode = "dock", active = fals
     const cmd = params.get("cmd")?.trim()
     if (!cmd || cmd === lastDeepCmd.current) return
     lastDeepCmd.current = cmd
-    workspace?.toggleSplit("vertical")
-    runCommand(cmd)
-  }, [location.search])
+    toggleSplit?.("vertical")
+    runCommandRef.current?.(cmd)
+  }, [location.search, toggleSplit])
 
   function runCommand(rawCommand) {
     const trimmed = rawCommand.trim()
@@ -115,8 +118,17 @@ export default function TerminalShell({ path = "~", mode = "dock", active = fals
 
     if (result.clear) {
       setEntries?.([])
+      setStatusNotice("Terminal output cleared.")
       return
     }
+
+    const lineCount = result.lines?.length || 0
+    const firstText = result.lines?.[0]?.text
+    setStatusNotice(
+      lineCount === 1 && firstText
+        ? `${trimmed}: ${firstText}`
+        : `Ran ${trimmed}. ${lineCount} ${lineCount === 1 ? "line" : "lines"} of output.`,
+    )
 
     if (!isSplit && result.navigate) {
       // Dock navigation transitions straight to the destination without leaving a stale redirect log line.
@@ -145,6 +157,7 @@ export default function TerminalShell({ path = "~", mode = "dock", active = fals
       navigate(result.navigate)
     }
   }
+  runCommandRef.current = runCommand
 
   function onKeyDown(event) {
     if (event.key === "Escape") {
@@ -271,6 +284,7 @@ export default function TerminalShell({ path = "~", mode = "dock", active = fals
               type="button"
               className="terminal-shell__pane-btn"
               onClick={() => workspace?.toggleSplit("dock")}
+              aria-label="Close shell pane"
               title="Collapse split (Ctrl+B x)"
             >
               ×
@@ -279,8 +293,10 @@ export default function TerminalShell({ path = "~", mode = "dock", active = fals
         </div>
       ) : null}
 
+      <p role="status" className="sr-only">{statusNotice}</p>
+
       {entries.length > 0 ? (
-        <div ref={logRef} className="terminal-shell__log" aria-live="polite">
+        <div ref={logRef} className="terminal-shell__log" role="log" aria-label="Shell output">
           {!isSplit ? (
             <div className="terminal-shell__dock-actions">
               <button type="button" className="terminal-shell__pane-btn" onClick={() => workspace?.toggleSplit("vertical")}>
