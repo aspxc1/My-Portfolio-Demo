@@ -68,20 +68,20 @@ function drawHybridBackdrop(canvas) {
   const luma = 0.299 * cBack[0] + 0.587 * cBack[1] + 0.114 * cBack[2]
   const isLight = styles.colorScheme === "light" || luma > 145
 
-  const minorT = isLight ? 0.55 : 0.48
+  const minorT = isLight ? 0.68 : 0.72
   const minorR = mixChannel(cBack[0], cBorder[0], minorT)
   const minorG = mixChannel(cBack[1], cBorder[1], minorT)
   const minorB = mixChannel(cBack[2], cBorder[2], minorT)
 
-  const majorR = mixChannel(cBorder[0], cPrimary[0], 0.28)
-  const majorG = mixChannel(cBorder[1], cPrimary[1], 0.28)
-  const majorB = mixChannel(cBorder[2], cPrimary[2], 0.28)
+  const majorR = mixChannel(cBorder[0], cPrimary[0], isLight ? 0.4 : 0.48)
+  const majorG = mixChannel(cBorder[1], cPrimary[1], isLight ? 0.4 : 0.48)
+  const majorB = mixChannel(cBorder[2], cPrimary[2], isLight ? 0.4 : 0.48)
 
   const pal = new Uint8Array([
     cBack[0], cBack[1], cBack[2],
-    mixChannel(cBack[0], cMantle[0], 0.85), mixChannel(cBack[1], cMantle[1], 0.85), mixChannel(cBack[2], cMantle[2], 0.85),
-    mixChannel(cBack[0], cBg[0], 0.72), mixChannel(cBack[1], cBg[1], 0.72), mixChannel(cBack[2], cBg[2], 0.72),
-    mixChannel(cMantle[0], cSurface[0], 0.55), mixChannel(cMantle[1], cSurface[1], 0.55), mixChannel(cMantle[2], cSurface[2], 0.55),
+    mixChannel(cBack[0], cMantle[0], 0.9), mixChannel(cBack[1], cMantle[1], 0.9), mixChannel(cBack[2], cMantle[2], 0.9),
+    mixChannel(cBack[0], cBg[0], 0.92), mixChannel(cBack[1], cBg[1], 0.92), mixChannel(cBack[2], cBg[2], 0.92),
+    mixChannel(cBg[0], cSurface[0], 0.95), mixChannel(cBg[1], cSurface[1], 0.95), mixChannel(cBg[2], cSurface[2], 0.95),
   ])
 
   // Precompute separable 1D factors along X so the inner loop uses pure arithmetic.
@@ -196,7 +196,7 @@ function drawHybridBackdrop(canvas) {
       const denom = grad > 0.05 / bands ? grad : 0.05 / bands
       const screenDist = (distToEdge / denom) * scaleNorm
       const isMajor = ((bandIdx % 3) + 3) % 3 === 0
-      const lineWidth = isMajor ? 1.15 : 0.75
+      const lineWidth = isMajor ? 1.5 : 0.95
 
       const normH = Math.max(0, Math.min(2.999, (h0 + 0.3) * invRange))
       const lo = normH | 0
@@ -209,7 +209,7 @@ function drawHybridBackdrop(canvas) {
       let b = pal[pOff + 2]
 
       if (screenDist < lineWidth) {
-        const lineAlpha = (1 - screenDist / lineWidth) * (isMajor ? 0.62 : 0.28)
+        const lineAlpha = (1 - screenDist / lineWidth) * (isMajor ? 0.85 : 0.45)
         const tr = isMajor ? majorR : minorR
         const tg = isMajor ? majorG : minorG
         const tb = isMajor ? majorB : minorB
