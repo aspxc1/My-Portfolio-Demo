@@ -3,14 +3,38 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#1f1f28" />
+    <meta name="theme-color" content="#14141b" />
     <meta name="color-scheme" content="dark light" />
+    <title>Aaser Mohamed | CE Student</title>
+    <meta name="description" content="Aaser Mohamed, Computer &amp; AI Engineering student at Ain Shams University." />
+    <meta property="og:title" content="Aaser Mohamed | CE Student" />
+    <meta property="og:description" content="Aaser Mohamed, Computer &amp; AI Engineering student at Ain Shams University." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="Aaser Mohamed | CE Student" />
+    <meta name="twitter:description" content="Aaser Mohamed, Computer &amp; AI Engineering student at Ain Shams University." />
     <script>
       try {
-        const appearance = JSON.parse(localStorage.getItem("portfolio-appearance"))
-        for (const key of ["theme", "accent"]) {
-          if (typeof appearance?.[key] === "string") document.documentElement.dataset[key] = appearance[key]
+        const themes = {
+          kanagawa: { backdrop: "#14141b", accents: ["carp", "wave", "crystal", "autumn", "spring"] },
+          noir: { backdrop: "#050608", accents: ["jade", "bone", "ochre-noir", "ice"] },
+          mocha: { backdrop: "#0e0e17", accents: ["mauve", "green", "teal", "blue", "peach"] },
+          gruvbox: { backdrop: "#141616", accents: ["gold", "olive", "aqua", "coral", "lilac"] },
+          amber: { backdrop: "#080502", accents: ["p3", "ochre", "warm"] },
+          dracula: { backdrop: "#13141c", accents: ["cyan", "violet", "pink", "mint", "apricot"] },
+          phosphor: { backdrop: "#030805", accents: ["phosphor", "emerald", "soft"] },
+          paper: { backdrop: "#ded3be", accents: ["ink", "forest", "indigo", "rust"] },
         }
+        const appearance = JSON.parse(localStorage.getItem("portfolio-appearance"))
+        const themeKey = typeof appearance?.theme === "string" && Object.hasOwn(themes, appearance.theme)
+          ? appearance.theme
+          : "kanagawa"
+        if (themeKey !== "kanagawa") document.documentElement.dataset.theme = themeKey
+        if (typeof appearance?.accent === "string" && themes[themeKey].accents.includes(appearance.accent)) {
+          document.documentElement.dataset.accent = appearance.accent
+        }
+        const meta = document.querySelector('meta[name="theme-color"]')
+        if (meta) meta.setAttribute("content", themes[themeKey].backdrop)
       } catch {}
     </script>
     <link rel="stylesheet" href="/src/styles/terminalThemes.css" />
@@ -19,8 +43,9 @@
 
     <!-- Self-hosted open fonts; licenses are included in public/fonts. -->
     <link rel="preload" href="/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/ibm-plex-sans-latin.woff2" as="font" type="font/woff2" crossorigin />
 
-    <!-- The page <title> and description are set from src/content/site.js -->
+    <!-- The page <title> and description are updated from src/content/site.js at runtime -->
   </head>
   <body>
     <div id="root"></div>
