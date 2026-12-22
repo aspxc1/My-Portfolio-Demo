@@ -7,6 +7,15 @@ export const TerminalTheme = createContext(null)
 export const PaletteControl = createContext(null)
 export const WorkspaceControl = createContext(null)
 
+const VALID_SECTIONS = new Set(["home", "about", "projects", "activities"])
+const LEGACY_SECTIONS = { experience: "activities", extracurriculars: "activities" }
+
+function normalizeSectionId(rawId) {
+  if (typeof rawId !== "string") return "home"
+  if (Object.hasOwn(LEGACY_SECTIONS, rawId)) return LEGACY_SECTIONS[rawId]
+  return VALID_SECTIONS.has(rawId) ? rawId : "home"
+}
+
 /** Lives across route changes, resets on refresh, and never leaks between SSR requests. */
 export default function PortfolioSession({ children }) {
   const completedRuns = useRef(new Set())
@@ -18,12 +27,17 @@ export default function PortfolioSession({ children }) {
   const [splitMode, setSplitMode] = useState("dock") // "dock" | "vertical" | "horizontal"
   const [splitRatio, setSplitRatio] = useState(0.62)
   const [zoomed, setZoomed] = useState(false)
+  const [deskZoomedOut, setDeskZoomedOut] = useState(false)
   const [activePane, setActivePane] = useState("main") // "main" | "shell"
+  const [activeSection, setActiveSection] = useState("home")
+  const [scrollRequest, setScrollRequest] = useState(null)
   const [shellEntries, setShellEntries] = useState([])
   const [shellHistory, setShellHistory] = useState([])
   const [shellCwd, setShellCwd] = useState("~")
   const [shellFocusTick, setShellFocusTick] = useState(0)
   const startedAt = useRef(Date.now())
+  const scrollSeqRef = useRef(0)
+  const consumedDeepCmdRef = useRef("")
 
   const theme = getTheme(appearance.theme)
   const resolvedSurface = appearance.surface === "auto" ? theme.surface : appearance.surface
@@ -94,6 +108,17 @@ export default function PortfolioSession({ children }) {
     setZoomed((z) => !z)
   }, [])
 
+  const toggleDeskZoom = useCallback(() => {
+    setDeskZoomedOut((z) => !z)
+  }, [])
+
+  const requestSectionScroll = useCallback((rawId) => {
+    const id = normalizeSectionId(rawId)
+    setActiveSection(id)
+    scrollSeqRef.current += 1
+    setScrollRequest({ id, seq: scrollSeqRef.current })
+  }, [])
+
   const focusShell = useCallback(() => {
     setActivePane("shell")
     setShellFocusTick((t) => t + 1)
@@ -108,8 +133,16 @@ export default function PortfolioSession({ children }) {
     zoomed,
     setZoomed,
     toggleZoom,
+    deskZoomedOut,
+    setDeskZoomedOut,
+    toggleDeskZoom,
     activePane,
     setActivePane,
+    activeSection,
+    setActiveSection,
+    scrollRequest,
+    requestSectionScroll,
+    consumedDeepCmdRef,
     shellEntries,
     setShellEntries,
     shellHistory,
@@ -125,7 +158,12 @@ export default function PortfolioSession({ children }) {
     splitRatio,
     zoomed,
     toggleZoom,
+    deskZoomedOut,
+    toggleDeskZoom,
     activePane,
+    activeSection,
+    scrollRequest,
+    requestSectionScroll,
     shellEntries,
     shellHistory,
     shellCwd,
