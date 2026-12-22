@@ -3,8 +3,8 @@ import { useEffect } from "react"
 import SectionHeading from "./SectionHeading.jsx"
 import "./TerminalSection.css"
 
-export default function TerminalSection({ section, roomy = false, onReady, children }) {
-  const run = useTerminalRun(section.command, { triggerOnView: true })
+export default function TerminalSection({ section, roomy = false, enabled = true, onReady, children }) {
+  const run = useTerminalRun(section.command, { enabled, triggerOnView: true })
   useEffect(() => {
     if (run.finished) onReady?.()
   }, [run.finished, onReady])

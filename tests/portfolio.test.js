@@ -200,7 +200,7 @@ test("unknown fragments, including inherited object keys, safely return to the h
 
 test("scroll-in sections wait in SSR normal motion and render output immediately under reduced motion", () => {
   const normalHtml = render("/")
-  assert.match(normalHtml, /id="projects" class="terminal-section terminal-run terminal-run--waiting"/)
+  assert.match(normalHtml, /id="projects" class="terminal-section terminal-run terminal-run--queued"/)
   assert.match(normalHtml, /class="terminal-section__output" inert=""/)
   assert.match(normalHtml, /about__run terminal-run terminal-run--queued/)
 

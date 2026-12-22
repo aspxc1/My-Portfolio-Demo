@@ -3,6 +3,11 @@ import useReducedMotion from "./useReducedMotion.js"
 import { PlaybackHistory, WorkspaceControl } from "../components/PortfolioSession.jsx"
 import { getRunTiming } from "./terminalPlayback.js"
 
+function getInitialDesktopMatch() {
+  if (typeof window === "undefined" || typeof window.matchMedia !== "function") return false
+  return Boolean(window.matchMedia("(min-width: 960px)").matches)
+}
+
 function findScrollContainer(element, splitMode, isDesktop) {
   if (!element) return null
   const screen = element.closest?.(".session__screen")
@@ -13,7 +18,7 @@ function findScrollContainer(element, splitMode, isDesktop) {
   return overflowY === "auto" || overflowY === "scroll" ? screen : null
 }
 
-/** Triggers typing/reveal either immediately on mount or on first scroll into view. */
+/** Triggers typing/reveal either immediately on mount or sequentially once enabled and genuinely in view. */
 export default function useTerminalRun(
   command,
   { enabled = true, immediate = false, visitKey = command, triggerOnView = false } = {},
@@ -24,9 +29,9 @@ export default function useTerminalRun(
   const [replay] = useState(() => history?.has(visitKey) || false)
   const ref = useRef(null)
   const completedCommand = useRef(null)
+  const hasStartedRef = useRef(false)
   const reducedMotion = useReducedMotion()
-  const [desktopQuery, setDesktopQuery] = useState(false)
-  const [hasEnteredView, setHasEnteredView] = useState(!triggerOnView)
+  const [desktopQuery, setDesktopQuery] = useState(getInitialDesktopMatch)
   const [stage, setStage] = useState("waiting")
   const [inView, setInView] = useState(!triggerOnView)
   const [pageVisible, setPageVisible] = useState(true)
@@ -46,19 +51,23 @@ export default function useTerminalRun(
   }, [])
 
   useEffect(() => {
-    setStage("waiting")
     if (!enabled) {
       completedCommand.current = null
+      hasStartedRef.current = false
+      setStage("waiting")
       return undefined
     }
     if (reducedMotion || immediate || completedCommand.current === command) {
       completedCommand.current = command
+      hasStartedRef.current = true
       setStage("output")
       return undefined
     }
-    if (triggerOnView && !hasEnteredView) {
+    if (triggerOnView && !inView && !hasStartedRef.current) {
+      setStage("waiting")
       return undefined
     }
+    hasStartedRef.current = true
     const startTimer = window.setTimeout(() => setStage("typing"), start)
     const outputTimer = window.setTimeout(
       () => {
@@ -72,7 +81,7 @@ export default function useTerminalRun(
       window.clearTimeout(startTimer)
       window.clearTimeout(outputTimer)
     }
-  }, [command, enabled, immediate, reducedMotion, triggerOnView, hasEnteredView, start, duration, submit, history, visitKey])
+  }, [command, enabled, immediate, reducedMotion, triggerOnView, inView, start, duration, submit, history, visitKey])
 
   useEffect(() => {
     const updateVisibility = () => setPageVisible(document.visibilityState !== "hidden")
@@ -87,11 +96,8 @@ export default function useTerminalRun(
       (entries) => {
         const last = entries[entries.length - 1]
         setInView(Boolean(last?.isIntersecting))
-        if (entries.some((entry) => entry.isIntersecting)) {
-          setHasEnteredView(true)
-        }
       },
-      { root },
+      { root, rootMargin: "0px 0px -10% 0px", threshold: 0.01 },
     )
     observer.observe(ref.current)
     return () => {

@@ -213,12 +213,7 @@ export default function SessionTransition({ children }) {
     return () => mq.removeEventListener("change", onChange)
   }, [])
 
-  // Persist first-visit entrance flag outside render / StrictMode useState initializer.
-  useEffect(() => {
-    if (bootPhase !== "ready") {
-      markEntrancePlayed()
-    }
-  }, [bootPhase])
+  // Mark entrance played once boot finishes, zooms out, or is skipped (not mid-boot).
 
   // Revealing -> zooming transition after short desk reveal beat.
   useEffect(() => {

@@ -18,13 +18,13 @@ function AboutCommand({ command, run, children }) {
   )
 }
 
-export default function About({ onReady }) {
+export default function About({ enabled = true, onReady }) {
   const [skipped, setSkipped] = useState(false)
   const sectionRef = useRef(null)
   const titleRef = useRef(null)
   const skipButton = useRef(null)
-  const monitor = useTerminalRun(monitorCommand, { immediate: skipped, triggerOnView: true })
-  const listing = useTerminalRun(stackCommand, { enabled: monitor.finished, immediate: skipped, triggerOnView: true })
+  const monitor = useTerminalRun(monitorCommand, { enabled, immediate: skipped, triggerOnView: true })
+  const listing = useTerminalRun(stackCommand, { enabled: enabled && monitor.finished, immediate: skipped, triggerOnView: true })
 
   const skipPlayback = useCallback(() => {
     if (document.activeElement === skipButton.current) {

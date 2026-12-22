@@ -43,6 +43,19 @@ export default function HomePage() {
   const prevHashRef = useRef(hash)
   const lastActiveRef = useRef("home")
   const [desktopQuery, setDesktopQuery] = useState(false)
+  const [homeReady, setHomeReady] = useState(false)
+  const [aboutReady, setAboutReady] = useState(false)
+  const [projectsReady, setProjectsReady] = useState(false)
+  const [unlockedIndex, setUnlockedIndex] = useState(0)
+
+  const markHomeReady = useCallback(() => setHomeReady(true), [])
+  const markAboutReady = useCallback(() => setAboutReady(true), [])
+  const markProjectsReady = useCallback(() => setProjectsReady(true), [])
+
+  const unlockUpTo = useCallback((sectionId) => {
+    const idx = SECTION_IDS.indexOf(sectionId)
+    if (idx > 0) setUnlockedIndex((current) => (idx > current ? idx : current))
+  }, [])
 
   useEffect(() => {
     if (typeof window === "undefined" || typeof window.matchMedia !== "function") return undefined
@@ -59,6 +72,7 @@ export default function HomePage() {
 
   const scrollToSection = useCallback((rawId) => {
     const targetId = resolveSectionId(rawId)
+    unlockUpTo(targetId)
     suppressSpyUntilRef.current = Date.now() + 650
     lastActiveRef.current = targetId
     setActiveSection?.(targetId)
@@ -70,7 +84,7 @@ export default function HomePage() {
         block: "start",
       })
     }
-  }, [reducedMotion, setActiveSection])
+  }, [reducedMotion, setActiveSection, unlockUpTo])
 
   useEffect(() => {
     const isInitial = initialMountRef.current
@@ -162,6 +176,15 @@ export default function HomePage() {
         lastActiveRef.current = nextSection
         setActiveSection?.(nextSection)
       }
+      const nextIdx = SECTION_IDS.indexOf(nextSection)
+      if (nextIdx > 0) {
+        // Unlock earlier sections if the user scrolled straight past them.
+        const prevEl = document.getElementById(SECTION_IDS[nextIdx - 1])
+        const prevBottom = prevEl?.getBoundingClientRect().bottom
+        if (typeof prevBottom === "number" && prevBottom <= rootTop + 8) {
+          setUnlockedIndex((current) => (nextIdx > current ? nextIdx : current))
+        }
+      }
     }
 
     const scheduleUpdate = () => {
@@ -198,10 +221,10 @@ export default function HomePage() {
       <title>{site.title}</title>
       <meta name="description" content={site.description} />
 
-      <Hero />
-      <About />
-      <Projects />
-      <Activities />
+      <Hero onReady={markHomeReady} />
+      <About enabled={reducedMotion || homeReady || unlockedIndex >= 1} onReady={markAboutReady} />
+      <Projects enabled={reducedMotion || aboutReady || unlockedIndex >= 2} onReady={markProjectsReady} />
+      <Activities enabled={reducedMotion || projectsReady || unlockedIndex >= 3} />
       <SessionNavigation />
     </main>
   )
