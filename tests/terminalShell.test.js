@@ -48,11 +48,26 @@ test("shell navigation, tmux split, and theme commands return structured side-ef
   assert.equal(executeShellCommand("surface hybrid").setSurface, "hybrid")
   assert.equal(executeShellCommand("bg hybrid").setSurface, "hybrid")
   assert.equal(executeShellCommand("bg flat").setSurface, "flat")
+
+  assert.equal(executeShellCommand("zoom out").setDeskZoom, true)
+  assert.equal(executeShellCommand("zoom in").setDeskZoom, false)
+  assert.equal(executeShellCommand("zoom", { splitMode: "dock" }).setDeskZoom, "toggle")
+  assert.equal(executeShellCommand("zoom", { splitMode: "vertical" }).toggleZoom, true)
+  assert.equal(executeShellCommand("zoom invalid").isError, true)
 })
 
 test("virtual filesystem resolves relative paths, reads files, renders man page, and refuses sudo", () => {
   assert.equal(normalizeVfsPath("~/projects", ".."), "~")
   assert.equal(normalizeVfsPath("~/projects", "../about/stack.toml"), "~/about/stack.toml")
+
+  const readme = executeShellCommand("cat README.md")
+  const readmeText = readme.lines.map((line) => line.text).join("\n")
+  assert.doesNotMatch(readmeText, /open to internships/i)
+
+  const whoami = executeShellCommand("whoami")
+  assert.equal(whoami.lines.length, 2)
+  assert.match(whoami.lines[0].text, /aaser \(Aaser Mohamed\)/)
+  assert.match(whoami.lines[1].text, /Ain Shams University/)
 
   const cat = executeShellCommand("cat .config/theme.conf", { theme: "noir", accent: "jade" })
   assert.ok(cat.lines.some((line) => line.text.includes('theme = "noir"')))
@@ -72,6 +87,25 @@ test("virtual filesystem resolves relative paths, reads files, renders man page,
   assert.match(sudo.lines[0].text, /sudoers/i)
 })
 
+test("help emits structured two-column rows and works cleanly with pipes", () => {
+  const help = executeShellCommand("help")
+  const rows = help.lines.filter((line) => line.kind === "help")
+  assert.ok(rows.length >= 15)
+  for (const row of rows) {
+    assert.equal(typeof row.command, "string")
+    assert.equal(typeof row.description, "string")
+    assert.equal(typeof row.text, "string")
+    assert.ok(row.command.length > 0 && row.description.length > 0)
+  }
+  assert.ok(rows.some((row) => row.command.startsWith("zoom")))
+
+  const pipedSplit = executeShellCommand("help | grep split")
+  assert.ok(pipedSplit.lines.some((line) => line.text.includes("split")))
+
+  const pipedCount = executeShellCommand("help | wc -l")
+  assert.equal(Number(pipedCount.lines[0].text), help.lines.length)
+})
+
 test("shell pipelines chain cat | grep | wc cleanly", () => {
   const piped = executeShellCommand("cat README.md | grep -i backend | wc -l")
   assert.equal(Number(piped.lines[0].text) >= 1, true)
@@ -88,4 +122,6 @@ test("zsh-style autosuggestion completes commands, themes, accents, and VFS path
   assert.equal(getShellSuggestion("split v"), "ertical")
   assert.equal(getShellSuggestion("bg h"), "ybrid")
   assert.equal(getShellSuggestion("surface f"), "lat")
+  assert.equal(getShellSuggestion("zoo"), "m")
+  assert.equal(getShellSuggestion("zoom o"), "ut")
 })
