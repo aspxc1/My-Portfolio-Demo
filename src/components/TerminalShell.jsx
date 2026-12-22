@@ -38,7 +38,8 @@ export default function TerminalShell({ path = "~", mode = "dock", active = fals
 
   const inputRef = useRef(null)
   const logRef = useRef(null)
-  const lastDeepCmd = useRef("")
+  const localConsumedDeepCmdRef = useRef("")
+  const consumedDeepCmdRef = workspace?.consumedDeepCmdRef || localConsumedDeepCmdRef
   const runCommandRef = useRef(null)
   const toggleSplit = workspace?.toggleSplit
 
@@ -83,15 +84,21 @@ export default function TerminalShell({ path = "~", mode = "dock", active = fals
   useEffect(() => {
     const params = new URLSearchParams(location.search)
     const cmd = params.get("cmd")?.trim()
-    if (!cmd || cmd === lastDeepCmd.current) return
-    lastDeepCmd.current = cmd
+    if (!cmd || consumedDeepCmdRef.current === location.search) return
+    consumedDeepCmdRef.current = location.search
     toggleSplit?.("vertical")
-    runCommandRef.current?.(cmd)
-  }, [location.search, toggleSplit])
+    const result = runCommandRef.current?.(cmd)
+    if (!result?.navigate && typeof window !== "undefined") {
+      params.delete("cmd")
+      const nextQuery = params.toString()
+      const nextUrl = `${window.location.pathname}${nextQuery ? `?${nextQuery}` : ""}${window.location.hash}`
+      window.history.replaceState(window.history.state, "", nextUrl)
+    }
+  }, [location.search, toggleSplit, consumedDeepCmdRef])
 
   function runCommand(rawCommand) {
     const trimmed = rawCommand.trim()
-    if (!trimmed) return
+    if (!trimmed) return null
 
     const nextHistory = [...history, trimmed]
     setHistory?.(nextHistory)
@@ -102,6 +109,7 @@ export default function TerminalShell({ path = "~", mode = "dock", active = fals
 
     const result = executeShellCommand(trimmed, {
       currentPath: path,
+      splitMode: workspace?.splitMode || mode,
       projects,
       activities,
       theme: appearance?.theme,
@@ -119,11 +127,17 @@ export default function TerminalShell({ path = "~", mode = "dock", active = fals
     if (result.clear) {
       setEntries?.([])
       setStatusNotice("Terminal output cleared.")
-      return
+      return result
     }
 
-    const lineCount = result.lines?.length || 0
-    const firstText = result.lines?.[0]?.text
+    const isDesktopViewport = typeof window === "undefined" || typeof window.innerWidth !== "number" || window.innerWidth >= 960
+    const deskZoomBlocked = result.setDeskZoom !== undefined && !isDesktopViewport
+    const entryLines = deskZoomBlocked
+      ? [{ tone: "muted", text: "desk zoom requires a desktop viewport (>= 960px)" }]
+      : (result.lines || [])
+
+    const lineCount = entryLines.length
+    const firstText = entryLines[0]?.text
     setStatusNotice(
       lineCount === 1 && firstText
         ? `${trimmed}: ${firstText}`
@@ -135,7 +149,7 @@ export default function TerminalShell({ path = "~", mode = "dock", active = fals
     } else {
       setEntries?.((prev) => [
         ...prev.slice(-30),
-        { id: `${Date.now()}-${prev.length}`, path, command: trimmed, lines: result.lines || [] },
+        { id: `${Date.now()}-${prev.length}`, path, command: trimmed, lines: entryLines },
       ])
     }
 
@@ -146,6 +160,10 @@ export default function TerminalShell({ path = "~", mode = "dock", active = fals
     if (typeof result.setAudio === "boolean") appearance?.setAudio(result.setAudio)
     if (result.setSplit) workspace?.toggleSplit(result.setSplit)
     if (result.toggleZoom) workspace?.toggleZoom()
+    if (result.setDeskZoom !== undefined && !deskZoomBlocked) {
+      if (result.setDeskZoom === "toggle") workspace?.toggleDeskZoom?.()
+      else workspace?.setDeskZoomedOut?.(result.setDeskZoom)
+    }
     if (result.copyText && typeof navigator !== "undefined") {
       navigator.clipboard?.writeText(result.copyText).catch(() => {})
     }
@@ -154,8 +172,13 @@ export default function TerminalShell({ path = "~", mode = "dock", active = fals
       else window.location.href = result.openUrl
     }
     if (result.navigate) {
+      if (result.navigate === "/" || result.navigate.startsWith("/#")) {
+        const sectionId = result.navigate === "/" ? "home" : result.navigate.slice(2)
+        workspace?.requestSectionScroll?.(sectionId)
+      }
       navigate(result.navigate)
     }
+    return result
   }
   runCommandRef.current = runCommand
 
@@ -316,12 +339,19 @@ export default function TerminalShell({ path = "~", mode = "dock", active = fals
                 <span>{entry.command}</span>
               </p>
               {entry.lines.map((line, idx) => (
-                <p
-                  key={`${entry.id}-${idx}`}
-                  className={line.tone ? `terminal-shell__line terminal-shell__line--${line.tone}` : "terminal-shell__line"}
-                >
-                  {line.text || "\u00A0"}
-                </p>
+                line.kind === "help" ? (
+                  <div key={`${entry.id}-${idx}`} className="terminal-shell__help-row">
+                    <span className="terminal-shell__help-cmd">{line.command}</span>
+                    <span className="terminal-shell__help-desc">{line.description}</span>
+                  </div>
+                ) : (
+                  <p
+                    key={`${entry.id}-${idx}`}
+                    className={line.tone ? `terminal-shell__line terminal-shell__line--${line.tone}` : "terminal-shell__line"}
+                  >
+                    {line.text || "\u00A0"}
+                  </p>
+                )
               ))}
             </div>
           ))}

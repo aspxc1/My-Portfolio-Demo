@@ -34,7 +34,7 @@ export default function ProjectPage() {
       <div className="project-page__manbar" aria-hidden="true">
         <span>{`${manSlug}(1)`}</span>
         <span>{`${profile.handle}@portfolio`}</span>
-        <span>{`${manSlug}(1)`}</span>
+        <span>Portfolio Manual</span>
       </div>
 
       <nav aria-label="Breadcrumb" className="project-page__breadcrumb">
@@ -42,8 +42,6 @@ export default function ProjectPage() {
           <li><Link to="/" aria-label="Home">~</Link></li>
           <li aria-hidden="true">/</li>
           <li><Link to="/#projects">projects</Link></li>
-          <li aria-hidden="true">/</li>
-          <li aria-current="page" className="project-page__breadcrumb-current">{project.slug}</li>
         </ol>
       </nav>
 

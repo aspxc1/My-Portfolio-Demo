@@ -89,6 +89,7 @@
 }
 
 .terminal-shell__log {
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
   gap: 0.55rem;
@@ -129,6 +130,32 @@
 .terminal-shell__line--success { color: var(--success); }
 .terminal-shell__line--muted { color: var(--muted-foreground); }
 .terminal-shell__line--error { color: var(--terminal-red); }
+
+.terminal-shell__help-row {
+  display: grid;
+  grid-template-columns: minmax(0, 22ch) minmax(0, 1fr);
+  gap: 0.25rem 1.25rem;
+  padding-left: 2ch;
+  font-size: 0.75rem;
+  align-items: baseline;
+}
+
+.terminal-shell__help-cmd {
+  color: var(--terminal-teal);
+  overflow-wrap: anywhere;
+}
+
+.terminal-shell__help-desc {
+  color: var(--foreground);
+  overflow-wrap: anywhere;
+}
+
+@container (max-width: 420px) {
+  .terminal-shell__help-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.1rem;
+  }
+}
 
 .terminal-shell__form {
   display: flex;

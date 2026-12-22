@@ -1,6 +1,6 @@
 /* ---------- Empty directory state ---------- */
 
-.projects__empty-frame {
+.projects__empty-frame.tui-frame {
   display: flex;
   flex-direction: column;
   gap: 0.35rem;
@@ -90,7 +90,7 @@
   align-items: start;
 }
 
-.projects__table {
+.projects__table.tui-frame {
   padding: 0.75rem 0 0;
   overflow: visible;
 }
@@ -114,23 +114,20 @@
   border-top: 1px solid var(--border-subtle);
 }
 
-.projects__preview {
+.projects__preview.tui-frame {
   display: none;
   flex-direction: column;
-  gap: 0.75rem;
-  padding: 1.25rem 1.125rem 1rem;
+  padding: 0;
+  overflow: visible;
   font-family: var(--font-mono);
   font-size: 0.8125rem;
 }
 
-.projects__preview-thumb {
-  display: block;
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  object-fit: cover;
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius);
-  background: var(--surface);
+.projects__preview-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1.25rem 1.125rem 1rem;
 }
 
 .projects__preview-meta {
@@ -230,12 +227,21 @@
   .projects__yazi {
     grid-template-columns: minmax(0, 1.55fr) minmax(17rem, 0.9fr);
   }
-  .projects__preview {
+  .projects__preview.tui-frame {
     display: flex;
     position: sticky;
     top: 1rem;
-    max-height: calc(100vh - 2rem);
+    max-height: calc(100vh - 2.5rem);
+    overflow: visible;
+  }
+  .projects__preview {
+    overflow: visible;
+  }
+  .projects__preview-body {
+    min-height: 0;
+    flex: 1 1 auto;
     overflow-y: auto;
+    max-height: calc(100vh - 3rem);
   }
   .projects__head-stack {
     display: none;

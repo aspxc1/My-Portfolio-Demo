@@ -7,6 +7,7 @@ import TerminalSection from "./TerminalSection.jsx"
 import Toggle from "./Toggle.jsx"
 import ProjectRow from "./ProjectRow.jsx"
 import ProjectCard from "./ProjectCard.jsx"
+import AsciiImageReveal from "./AsciiImageReveal.jsx"
 import "./Projects.css"
 
 const section = sections.projects
@@ -32,6 +33,7 @@ export default function Projects({ onReady }) {
   const visible = activeCategory === "all" ? projects : projects.filter((p) => p.category === activeCategory)
   const [selectedSlug, setSelectedSlug] = useState(visible[0]?.slug || null)
   const activeProject = visible.find((p) => p.slug === selectedSlug) || visible[0] || null
+  const previewImage = activeProject?.images?.find((img) => typeof img?.src === "string" && img.src.trim())
 
   const setCategory = (next) => setBrowsing((current) => ({ ...current, category: next }))
   const setView = (next) => setBrowsing((current) => ({ ...current, view: next }))
@@ -126,50 +128,44 @@ export default function Projects({ onReady }) {
                   <span className="tui-frame__legend" aria-hidden="true">
                     {`preview · ${activeProject.slug}`}
                   </span>
-                  {activeProject.images?.[0]?.src?.trim() ? (
-                    <img
-                      key={activeProject.slug}
-                      className="projects__preview-thumb"
-                      src={activeProject.images[0].src}
-                      alt=""
-                      loading="lazy"
-                      decoding="async"
-                      onError={(event) => { event.currentTarget.hidden = true }}
-                    />
-                  ) : null}
-                  <div className="projects__preview-meta">
-                    <span className="projects__preview-status">
-                      {`${statusLabel[activeProject.status].glyph} ${statusLabel[activeProject.status].label}`}
-                    </span>
-                    <span>{`${activeProject.year} · ${activeProject.category}`}</span>
+                  <div className="projects__preview-body">
+                    {previewImage ? (
+                      <AsciiImageReveal key={activeProject.slug} src={previewImage.src} alt="" />
+                    ) : null}
+                    <div className="projects__preview-meta">
+                      <span className="projects__preview-status">
+                        {`${statusLabel[activeProject.status].glyph} ${statusLabel[activeProject.status].label}`}
+                      </span>
+                      <span>{`${activeProject.year} · ${activeProject.category}`}</span>
+                    </div>
+                    <h2 className="projects__preview-title">{activeProject.name}</h2>
+                    <p className="projects__preview-tagline">{activeProject.tagline}</p>
+
+                    {activeProject.problem ? (
+                      <div className="projects__preview-block">
+                        <span className="projects__preview-key">problem</span>
+                        <p>{activeProject.problem}</p>
+                      </div>
+                    ) : null}
+
+                    {activeProject.outcome ? (
+                      <div className="projects__preview-block">
+                        <span className="projects__preview-key">outcome</span>
+                        <p>{activeProject.outcome}</p>
+                      </div>
+                    ) : null}
+
+                    {activeProject.stack?.length ? (
+                      <div className="projects__preview-block">
+                        <span className="projects__preview-key">stack</span>
+                        <p className="projects__preview-stack">{activeProject.stack.join(" · ")}</p>
+                      </div>
+                    ) : null}
+
+                    <Link to={`/projects/${activeProject.slug}`} className="projects__preview-open">
+                      {`man ${activeProject.slug} →`}
+                    </Link>
                   </div>
-                  <h2 className="projects__preview-title">{activeProject.name}</h2>
-                  <p className="projects__preview-tagline">{activeProject.tagline}</p>
-
-                  {activeProject.problem ? (
-                    <div className="projects__preview-block">
-                      <span className="projects__preview-key">problem</span>
-                      <p>{activeProject.problem}</p>
-                    </div>
-                  ) : null}
-
-                  {activeProject.outcome ? (
-                    <div className="projects__preview-block">
-                      <span className="projects__preview-key">outcome</span>
-                      <p>{activeProject.outcome}</p>
-                    </div>
-                  ) : null}
-
-                  {activeProject.stack?.length ? (
-                    <div className="projects__preview-block">
-                      <span className="projects__preview-key">stack</span>
-                      <p className="projects__preview-stack">{activeProject.stack.join(" · ")}</p>
-                    </div>
-                  ) : null}
-
-                  <Link to={`/projects/${activeProject.slug}`} className="projects__preview-open">
-                    {`man ${activeProject.slug} →`}
-                  </Link>
                 </aside>
               ) : null}
             </div>

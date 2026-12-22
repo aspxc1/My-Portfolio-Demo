@@ -140,7 +140,6 @@ function buildVirtualFs(context = {}) {
     `${profile.role} at ${profile.school} (${profile.location}).`,
     "",
     "Focus: Backend/Fullstack SWE, Applied AI/ML, Competitive Programming",
-    "Status: Open to internships",
     "",
     "Quick commands:",
     "  ls -la             inspect virtual filesystem",
@@ -395,6 +394,11 @@ export function getShellSuggestion(input, context = {}) {
     return match ? match.slice(rest.length) : ""
   }
 
+  if (cmd === "zoom") {
+    const match = ["in", "out"].find((m) => m.startsWith(restLower) && m !== restLower)
+    return match ? match.slice(rest.length) : ""
+  }
+
   if (cmd === "cd" || cmd === "ls" || cmd === "cat" || cmd === "head" || cmd === "tail") {
     const fs = buildVirtualFs(context)
     const cwd = context.currentPath || "~"
@@ -444,30 +448,38 @@ function executeSingleStage(tokens, stdinLines, context, fs) {
   if (cmd === "clear") return { clear: true, lines: [] }
 
   if (cmd === "help" || cmd === "?") {
+    const helpRows = [
+      ["about | projects | experience | home", "jump straight to a section"],
+      ["next / prev", "step to the next or previous section"],
+      ["cd <dir>", "navigate (~, about, projects, experience, ..)"],
+      ["ls [-la] [path]", "list virtual filesystem entries"],
+      ["tree [path]", "display directory tree"],
+      ["cat / head / tail", "inspect files (README.md, stack.toml, .config/theme.conf)"],
+      ["grep [-i] <pat>", "search text (works in pipes or on files)"],
+      ["find [query]", "locate virtual files"],
+      ["wc [-l|-w]", "count lines/words from file or stdin"],
+      ["man [aaser|slug]", "display manual page"],
+      ["git log | status", "inspect experience history"],
+      ["theme [name]", "switch theme (kanagawa, noir, gruvbox, mocha, amber, phosphor, dracula, paper)"],
+      ["accent [name]", "switch active theme accent"],
+      ["surface [mode]", "set surface physics (auto | hybrid | flat | crt)"],
+      ["split [v|h|off]", "toggle real tmux split pane (or Ctrl+B % / \")"],
+      ["zoom [in|out]", "toggle desk monitor zoom (or pane zoom in split, Ctrl+B z)"],
+      ["audio [on|off]", "toggle subtle mechanical keyclick / BEL"],
+      ["open <target>", "open github, linkedin, codeforces, resume, email"],
+      ["copy email", "copy email address to clipboard"],
+      ["dmesg / reboot", "print boot sequence log"],
+      ["clear", "clear scrollback (Ctrl+L · Ctrl+R history search)"],
+    ]
     return {
       lines: [
         { tone: "accent", text: "Available commands (supports pipes: e.g. cat README.md | grep -i ml)" },
-        { text: "  about | projects | experience | home             jump straight to a section" },
-        { text: "  next / prev       step to the next or previous section" },
-        { text: "  cd <dir>          navigate (~, about, projects, experience, ..)" },
-        { text: "  ls [-la] [path]   list virtual filesystem entries" },
-        { text: "  tree [path]       display directory tree" },
-        { text: "  cat / head / tail inspect files (README.md, stack.toml, .config/theme.conf)" },
-        { text: "  grep [-i] <pat>   search text (works in pipes or on files)" },
-        { text: "  find [query]      locate virtual files" },
-        { text: "  wc [-l|-w]        count lines/words from file or stdin" },
-        { text: "  man [aaser|slug]  display manual page" },
-        { text: "  git log | status  inspect experience history" },
-        { text: "  theme [name]      switch theme (kanagawa, noir, gruvbox, mocha, amber, phosphor, dracula, paper)" },
-        { text: "  accent [name]     switch active theme accent" },
-        { text: "  surface [mode]    set surface physics (auto | hybrid | flat | crt)" },
-        { text: "  split [v|h|off]   toggle real tmux split pane (or Ctrl+B % / \")" },
-        { text: "  zoom              toggle active pane zoom (or Ctrl+B z)" },
-        { text: "  audio [on|off]    toggle subtle mechanical keyclick / BEL" },
-        { text: "  open <target>     open github, linkedin, codeforces, resume, email" },
-        { text: "  copy email        copy email address to clipboard" },
-        { text: "  dmesg / reboot    print boot sequence log" },
-        { text: "  clear             clear scrollback (Ctrl+L · Ctrl+R history search)" },
+        ...helpRows.map(([command, description]) => ({
+          kind: "help",
+          command,
+          description,
+          text: `  ${command}  ${description}`,
+        })),
       ],
     }
   }
@@ -897,7 +909,20 @@ function executeSingleStage(tokens, stdinLines, context, fs) {
   }
 
   if (cmd === "zoom") {
-    return { toggleZoom: true, lines: [{ tone: "teal", text: "✓ toggled active pane zoom" }] }
+    const splitMode = context.splitMode || "dock"
+    if (argLower === "out") {
+      return { setDeskZoom: true, lines: [{ tone: "teal", text: "→ zoomed out to desk view" }] }
+    }
+    if (argLower === "in") {
+      return { setDeskZoom: false, lines: [{ tone: "teal", text: "→ zoomed in to terminal" }] }
+    }
+    if (!argLower) {
+      if (splitMode !== "dock") {
+        return { toggleZoom: true, lines: [{ tone: "teal", text: "✓ toggled active pane zoom" }] }
+      }
+      return { setDeskZoom: "toggle", lines: [{ tone: "teal", text: "✓ toggled desk monitor zoom" }] }
+    }
+    return { isError: true, lines: [{ tone: "error", text: "usage: zoom [in | out]" }] }
   }
 
   if (cmd === "audio" || cmd === "bell") {

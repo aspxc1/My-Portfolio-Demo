@@ -51,7 +51,8 @@ html {
   font-family: var(--font-mono);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  font-feature-settings: "liga" 0;
+  font-variant-ligatures: none;
+  font-feature-settings: "liga" 0, "calt" 0;
   scrollbar-width: thin;
   scrollbar-color: var(--border) transparent;
 }
