@@ -1,31 +1,30 @@
 import { useContext } from "react"
 import { sections } from "../content/site.js"
 import { WorkspaceControl } from "./PortfolioSession.jsx"
-import TerminalMenu from "./TerminalMenu.jsx"
 import TerminalShell from "./TerminalShell.jsx"
 import "./SessionNavigation.css"
 
 /**
- * Restores the two-pane ./menu.sh + interactive shell navigation directly below each section.
+ * Full-width interactive shell dock directly below the continuous session.
  * When a tmux vertical/horizontal split pane is open, TerminalShell promotes cleanly
  * into the resizable tmux split pane while keeping full persistent history & scrollback.
  */
-export default function SessionNavigation({ current, enabled, request = 0 }) {
-  const path = sections[current]?.path || "~"
+export default function SessionNavigation() {
   const workspace = useContext(WorkspaceControl)
-  const splitOpen = workspace?.splitMode && workspace.splitMode !== "dock"
+  const splitOpen = Boolean(workspace?.splitMode && workspace.splitMode !== "dock")
+  if (splitOpen) return null
+
+  const activeSection = workspace?.activeSection || "home"
+  const path = sections[activeSection]?.path || "~"
 
   return (
     <div className="container session-navigation">
-      <div className={splitOpen ? "session-navigation__split session-navigation__split--single" : "session-navigation__split"}>
-        <TerminalMenu key={current} current={current} enabled={enabled} request={request} />
-        {!splitOpen ? (
-          <TerminalShell
-            path={workspace?.shellCwd || path}
-            mode="dock"
-            onActivate={() => workspace?.setActivePane("shell")}
-          />
-        ) : null}
+      <div className="session-navigation__split">
+        <TerminalShell
+          path={workspace?.shellCwd || path}
+          mode="dock"
+          onActivate={() => workspace?.setActivePane("shell")}
+        />
       </div>
     </div>
   )

@@ -3,19 +3,19 @@ import "./SectionHeading.css"
 
 /**
  * The heading at the top of each section:
- *   ~/about --------------------------------
- *   % whoami
+ *   ~/projects --------------------------------
+ *   % ls ~/projects
  */
-export default function SectionHeading({ path, command, id }) {
+export default function SectionHeading({ path, command, id, as: Heading = "h1" }) {
   return (
     <header className="section-heading">
       <div className="section-heading__path">
         <span>{path}</span>
         <span aria-hidden="true" className="section-heading__rule" />
       </div>
-      <h1 id={id} className="section-heading__title">
+      <Heading id={id} className="section-heading__title">
         <TerminalCommand command={command} />
-      </h1>
+      </Heading>
     </header>
   )
 }

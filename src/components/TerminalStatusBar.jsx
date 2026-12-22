@@ -3,23 +3,37 @@ import { Link } from "react-router"
 import { profile } from "../content/site.js"
 import { SURFACES, THEMES, getSessionTask } from "../lib/terminalTheme.js"
 import { scrollElementInstant } from "../lib/scrollInstant.js"
-import { TerminalTheme } from "./PortfolioSession.jsx"
+import { TerminalTheme, WorkspaceControl } from "./PortfolioSession.jsx"
 import "./TerminalStatusBar.css"
 
 const tmuxWindows = [
-  { index: 0, label: "home", name: "Home", to: "/" },
-  { index: 1, label: "about", name: "About", to: "/#about" },
-  { index: 2, label: "projects", name: "Projects", to: "/#projects" },
-  { index: 3, label: "experience", name: "Experience & clubs", to: "/#activities" },
+  { index: 0, sectionId: "home", label: "home", name: "Home", to: "/" },
+  { index: 1, sectionId: "about", label: "about", name: "About", to: "/#about" },
+  { index: 2, sectionId: "projects", label: "projects", name: "Projects", to: "/#projects" },
+  { index: 3, sectionId: "activities", label: "experience", name: "Experience & clubs", to: "/#activities" },
 ]
+
+const sectionToIndex = { home: 0, about: 1, projects: 2, activities: 3 }
 
 function TerminalStatusBar({ location, prefixArmed = false }) {
   const appearance = useContext(TerminalTheme)
+  const workspace = useContext(WorkspaceControl)
   const [open, setOpen] = useState(false)
+  const [mounted, setMounted] = useState(false)
   const footer = useRef(null)
   const controlRef = useRef(null)
   const panelId = useId()
   const task = getSessionTask(location)
+  const activeIndex = mounted
+    && location?.pathname === "/"
+    && workspace?.activeSection
+    && Object.hasOwn(sectionToIndex, workspace.activeSection)
+    ? sectionToIndex[workspace.activeSection]
+    : task.index
+
+  useEffect(() => {
+    setMounted(true)
+  }, [])
 
   useLayoutEffect(() => {
     if (open) scrollElementInstant(footer.current, "nearest")
@@ -58,7 +72,7 @@ function TerminalStatusBar({ location, prefixArmed = false }) {
         </span>
         <nav aria-label="Tmux windows" className="tmux-bar__windows">
           {tmuxWindows.map((win) => {
-            const isActive = win.index === task.index
+            const isActive = win.index === activeIndex
             return (
               <Link
                 key={win.index}
@@ -66,6 +80,7 @@ function TerminalStatusBar({ location, prefixArmed = false }) {
                 className={isActive ? "tmux-bar__win tmux-bar__win--active" : "tmux-bar__win"}
                 aria-label={win.name}
                 aria-current={isActive ? "page" : undefined}
+                onClick={() => workspace?.requestSectionScroll?.(win.sectionId)}
               >
                 {`${win.index}:${win.label}${isActive ? "*" : ""}`}
               </Link>

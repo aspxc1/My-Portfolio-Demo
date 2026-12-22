@@ -2,13 +2,12 @@ import { useCallback, useEffect, useRef, useState } from "react"
 import { sections, stack } from "../content/site.js"
 import useTerminalRun from "../lib/useTerminalRun.js"
 import GitHubMonitor from "./GitHubMonitor.jsx"
-import SectionHeading from "./SectionHeading.jsx"
 import TerminalCommand from "./TerminalCommand.jsx"
 import "./About.css"
 
 const section = sections.about
-const stackCommand = "tree ~/stack"
 const monitorCommand = "htop"
+const stackCommand = "tree ~/stack"
 
 function AboutCommand({ command, run, children }) {
   return (
@@ -21,42 +20,55 @@ function AboutCommand({ command, run, children }) {
 
 export default function About({ onReady }) {
   const [skipped, setSkipped] = useState(false)
+  const sectionRef = useRef(null)
+  const titleRef = useRef(null)
   const skipButton = useRef(null)
-  const heading = useTerminalRun(section.command, { immediate: skipped })
-  const listing = useTerminalRun(stackCommand, { enabled: heading.finished, immediate: skipped })
-  const monitor = useTerminalRun(monitorCommand, { enabled: listing.finished, immediate: skipped })
+  const monitor = useTerminalRun(monitorCommand, { immediate: skipped, triggerOnView: true })
+  const listing = useTerminalRun(stackCommand, { enabled: monitor.finished, immediate: skipped, triggerOnView: true })
 
   const skipPlayback = useCallback(() => {
     if (document.activeElement === skipButton.current) {
-      const title = heading.ref.current.querySelector("h1")
-      title.tabIndex = -1
-      title.focus({ preventScroll: true })
+      const title = titleRef.current || sectionRef.current
+      if (title) {
+        title.tabIndex = -1
+        title.focus({ preventScroll: true })
+      }
     }
     setSkipped(true)
-  }, [heading.ref])
+  }, [])
 
   useEffect(() => {
-    if (monitor.finished) {
+    if (listing.finished) {
       onReady?.()
-      return
+      return undefined
     }
     function onKeyDown(event) {
-      if (event.key === "Escape" && !event.defaultPrevented && !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey
-        && !heading.ref.current?.closest("[inert]")) {
+      if (
+        event.key === "Escape"
+        && !event.defaultPrevented
+        && !event.altKey
+        && !event.ctrlKey
+        && !event.metaKey
+        && !event.shiftKey
+        && (monitor.inView || listing.inView)
+        && !sectionRef.current?.closest("[inert]")
+      ) {
         event.preventDefault()
         skipPlayback()
       }
     }
     document.addEventListener("keydown", onKeyDown)
     return () => document.removeEventListener("keydown", onKeyDown)
-  }, [heading.ref, monitor.finished, onReady, skipPlayback])
+  }, [listing.finished, monitor.inView, listing.inView, onReady, skipPlayback])
 
   return (
-    <section id={section.id} className="terminal-section" aria-labelledby={`${section.id}-title`}>
+    <section ref={sectionRef} id={section.id} className="terminal-section" aria-labelledby={`${section.id}-title`}>
       <div className="container section-inner section-inner--roomy">
-        <div ref={heading.ref} className={`terminal-run terminal-run--${heading.stage}`} style={heading.style}>
-          <SectionHeading path={section.path} command={section.command} id={`${section.id}-title`} />
-        </div>
+        <h2 ref={titleRef} id={`${section.id}-title`} className="sr-only">{section.nav}</h2>
+
+        <AboutCommand command={monitorCommand} run={monitor}>
+          <GitHubMonitor enabled={monitor.finished} />
+        </AboutCommand>
 
         <AboutCommand command={stackCommand} run={listing}>
           <section className="about__stack tui-frame" aria-label="Tech stack">
@@ -78,11 +90,7 @@ export default function About({ onReady }) {
           </section>
         </AboutCommand>
 
-        <AboutCommand command={monitorCommand} run={monitor}>
-          <GitHubMonitor enabled={monitor.finished} />
-        </AboutCommand>
-
-        {!monitor.finished ? (
+        {!listing.finished ? (
           <button ref={skipButton} type="button" className="about__skip text-link" onClick={skipPlayback}>
             Skip animation
           </button>

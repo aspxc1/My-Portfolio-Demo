@@ -25,7 +25,7 @@ export default function Hero({ onReady }) {
   }, [run.finished, onReady])
 
   return (
-    <section aria-labelledby="hero-title" className="container hero">
+    <section id="home" aria-labelledby="hero-title" className="container hero">
       <div ref={run.ref} className={`hero__run terminal-run terminal-run--${run.stage}`} style={run.style}>
         <p className="hero__command">
           <TerminalCommand command="neofetch" />

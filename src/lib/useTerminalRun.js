@@ -1,30 +1,63 @@
 import { useContext, useEffect, useRef, useState } from "react"
 import useReducedMotion from "./useReducedMotion.js"
-import { PlaybackHistory } from "../components/PortfolioSession.jsx"
+import { PlaybackHistory, WorkspaceControl } from "../components/PortfolioSession.jsx"
 import { getRunTiming } from "./terminalPlayback.js"
 
-/** Only the selected view mounts. A new visit replays its command once. */
-export default function useTerminalRun(command, { enabled = true, immediate = false, visitKey = command } = {}) {
+function findScrollContainer(element, splitMode, isDesktop) {
+  if (!element) return null
+  const screen = element.closest?.(".session__screen")
+  if (!screen) return null
+  if (isDesktop || splitMode !== "dock") return screen
+  if (typeof window === "undefined") return null
+  const overflowY = window.getComputedStyle(screen).overflowY
+  return overflowY === "auto" || overflowY === "scroll" ? screen : null
+}
+
+/** Triggers typing/reveal either immediately on mount or on first scroll into view. */
+export default function useTerminalRun(
+  command,
+  { enabled = true, immediate = false, visitKey = command, triggerOnView = false } = {},
+) {
   const history = useContext(PlaybackHistory)
+  const workspace = useContext(WorkspaceControl)
+  const splitMode = workspace?.splitMode || "dock"
   const [replay] = useState(() => history?.has(visitKey) || false)
   const ref = useRef(null)
   const completedCommand = useRef(null)
   const reducedMotion = useReducedMotion()
+  const [desktopQuery, setDesktopQuery] = useState(false)
+  const [hasEnteredView, setHasEnteredView] = useState(!triggerOnView)
   const [stage, setStage] = useState("waiting")
-  const [inView, setInView] = useState(true)
+  const [inView, setInView] = useState(!triggerOnView)
   const [pageVisible, setPageVisible] = useState(true)
   const { start, type: duration, submit } = getRunTiming(command, replay)
+
+  useEffect(() => {
+    if (typeof window === "undefined" || typeof window.matchMedia !== "function") return undefined
+    const mq = window.matchMedia("(min-width: 960px)")
+    setDesktopQuery(mq.matches)
+    const onChange = (event) => setDesktopQuery(event.matches)
+    if (typeof mq.addEventListener === "function") {
+      mq.addEventListener("change", onChange)
+      return () => mq.removeEventListener("change", onChange)
+    }
+    mq.addListener?.(onChange)
+    return () => mq.removeListener?.(onChange)
+  }, [])
 
   useEffect(() => {
     setStage("waiting")
     if (!enabled) {
       completedCommand.current = null
-      return
+      return undefined
     }
     if (reducedMotion || immediate || completedCommand.current === command) {
       completedCommand.current = command
       setStage("output")
-      return
+      return undefined
+    }
+    if (triggerOnView && !hasEnteredView) {
+      return undefined
     }
     const startTimer = window.setTimeout(() => setStage("typing"), start)
     const outputTimer = window.setTimeout(
@@ -39,25 +72,33 @@ export default function useTerminalRun(command, { enabled = true, immediate = fa
       window.clearTimeout(startTimer)
       window.clearTimeout(outputTimer)
     }
-  }, [command, enabled, immediate, reducedMotion, start, duration, submit, history, visitKey])
+  }, [command, enabled, immediate, reducedMotion, triggerOnView, hasEnteredView, start, duration, submit, history, visitKey])
 
   useEffect(() => {
     const updateVisibility = () => setPageVisible(document.visibilityState !== "hidden")
     updateVisibility()
     document.addEventListener("visibilitychange", updateVisibility)
     if (typeof IntersectionObserver === "undefined" || !ref.current) {
-      setInView(true)
+      if (!triggerOnView) setInView(true)
       return () => document.removeEventListener("visibilitychange", updateVisibility)
     }
-    const observer = new IntersectionObserver((entries) => {
-      setInView(entries[entries.length - 1].isIntersecting)
-    })
+    const root = findScrollContainer(ref.current, splitMode, desktopQuery)
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const last = entries[entries.length - 1]
+        setInView(Boolean(last?.isIntersecting))
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setHasEnteredView(true)
+        }
+      },
+      { root },
+    )
     observer.observe(ref.current)
     return () => {
       observer.disconnect()
       document.removeEventListener("visibilitychange", updateVisibility)
     }
-  }, [])
+  }, [triggerOnView, splitMode, desktopQuery, enabled])
 
   const finished = enabled && (immediate || reducedMotion || stage === "output")
   const steps = Math.max(1, command.length)

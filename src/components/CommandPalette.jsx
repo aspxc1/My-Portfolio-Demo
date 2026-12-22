@@ -40,18 +40,24 @@ export default function CommandPalette({ open, onClose, isMac = false }) {
         previewTitle: "cd ~ && fastfetch",
         previewBody: `${profile.name} — ${profile.role} at ${profile.school}.`,
         hint: "shortcut: 0",
-        run: () => navigate("/"),
+        run: () => {
+          workspace?.requestSectionScroll?.("home")
+          navigate("/")
+        },
       },
       {
         id: "nav-about",
         group: "nav",
         label: sections.about.nav,
         meta: "1:about · ~/about",
-        keywords: "about whoami stack github htop btop 1",
-        previewTitle: "cd ~/about && whoami",
-        previewBody: "Grouped tech stack (tree ~/stack) and live GitHub telemetry (btop).",
+        keywords: "about stack github htop btop 1",
+        previewTitle: "cd ~/about && htop",
+        previewBody: "Live GitHub telemetry (htop) and grouped tech stack (tree ~/stack).",
         hint: "shortcut: 1",
-        run: () => navigate("/#about"),
+        run: () => {
+          workspace?.requestSectionScroll?.("about")
+          navigate("/#about")
+        },
       },
       {
         id: "nav-projects",
@@ -64,7 +70,10 @@ export default function CommandPalette({ open, onClose, isMac = false }) {
           ? `${projects.length} project${projects.length === 1 ? "" : "s"} in TUI file browser.`
           : "Project directory (currently empty).",
         hint: "shortcut: 2",
-        run: () => navigate("/#projects"),
+        run: () => {
+          workspace?.requestSectionScroll?.("projects")
+          navigate("/#projects")
+        },
       },
       {
         id: "nav-activities",
@@ -75,7 +84,10 @@ export default function CommandPalette({ open, onClose, isMac = false }) {
         previewTitle: "git log --graph --decorate",
         previewBody: "Work experience and student club roles rendered as a git graph.",
         hint: "shortcut: 3",
-        run: () => navigate("/#activities"),
+        run: () => {
+          workspace?.requestSectionScroll?.("activities")
+          navigate("/#activities")
+        },
       },
     ]
 
