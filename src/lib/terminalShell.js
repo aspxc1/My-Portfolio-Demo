@@ -464,7 +464,7 @@ function executeSingleStage(tokens, stdinLines, context, fs) {
       ["accent [name]", "switch active theme accent"],
       ["surface [mode]", "set surface physics (auto | hybrid | flat | crt)"],
       ["split [v|h|off]", "toggle real tmux split pane (or Ctrl+B % / \")"],
-      ["zoom [in|out]", "toggle desk monitor zoom (or pane zoom in split, Ctrl+B z)"],
+      ["zoom", "toggle active pane zoom (or Ctrl+B z)"],
       ["audio [on|off]", "toggle subtle mechanical keyclick / BEL"],
       ["open <target>", "open github, linkedin, codeforces, resume, email"],
       ["copy email", "copy email address to clipboard"],
@@ -909,20 +909,7 @@ function executeSingleStage(tokens, stdinLines, context, fs) {
   }
 
   if (cmd === "zoom") {
-    const splitMode = context.splitMode || "dock"
-    if (argLower === "out") {
-      return { setDeskZoom: true, lines: [{ tone: "teal", text: "→ zoomed out to desk view" }] }
-    }
-    if (argLower === "in") {
-      return { setDeskZoom: false, lines: [{ tone: "teal", text: "→ zoomed in to terminal" }] }
-    }
-    if (!argLower) {
-      if (splitMode !== "dock") {
-        return { toggleZoom: true, lines: [{ tone: "teal", text: "✓ toggled active pane zoom" }] }
-      }
-      return { setDeskZoom: "toggle", lines: [{ tone: "teal", text: "✓ toggled desk monitor zoom" }] }
-    }
-    return { isError: true, lines: [{ tone: "error", text: "usage: zoom [in | out]" }] }
+    return { toggleZoom: true, lines: [{ tone: "teal", text: "✓ toggled active pane zoom" }] }
   }
 
   if (cmd === "audio" || cmd === "bell") {

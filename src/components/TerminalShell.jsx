@@ -130,11 +130,7 @@ export default function TerminalShell({ path = "~", mode = "dock", active = fals
       return result
     }
 
-    const isDesktopViewport = typeof window === "undefined" || typeof window.innerWidth !== "number" || window.innerWidth >= 960
-    const deskZoomBlocked = result.setDeskZoom !== undefined && !isDesktopViewport
-    const entryLines = deskZoomBlocked
-      ? [{ tone: "muted", text: "desk zoom requires a desktop viewport (>= 960px)" }]
-      : (result.lines || [])
+    const entryLines = result.lines || []
 
     const lineCount = entryLines.length
     const firstText = entryLines[0]?.text
@@ -160,10 +156,6 @@ export default function TerminalShell({ path = "~", mode = "dock", active = fals
     if (typeof result.setAudio === "boolean") appearance?.setAudio(result.setAudio)
     if (result.setSplit) workspace?.toggleSplit(result.setSplit)
     if (result.toggleZoom) workspace?.toggleZoom()
-    if (result.setDeskZoom !== undefined && !deskZoomBlocked) {
-      if (result.setDeskZoom === "toggle") workspace?.toggleDeskZoom?.()
-      else workspace?.setDeskZoomedOut?.(result.setDeskZoom)
-    }
     if (result.copyText && typeof navigator !== "undefined") {
       navigator.clipboard?.writeText(result.copyText).catch(() => {})
     }

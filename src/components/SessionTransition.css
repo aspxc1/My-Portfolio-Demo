@@ -9,6 +9,11 @@
   overflow-x: clip;
 }
 
+.session--booting {
+  background: #000000;
+  padding: 0;
+}
+
 .monitor,
 .monitor__bezel,
 .monitor__screen {
@@ -23,6 +28,47 @@
 .monitor__led,
 .monitor__stand {
   display: none;
+}
+
+.session--desktop-beat {
+  background: var(--backdrop);
+  animation: boot-surface-in 300ms ease-out both;
+}
+
+.session--desktop-beat[data-surface="hybrid"] {
+  background: #000000;
+  animation: none;
+}
+
+.session--desktop-beat .session__backdrop {
+  animation: boot-backdrop-in 300ms ease-out both;
+}
+
+.session__window--from-boot {
+  transform-origin: center 54%;
+  animation: terminal-window-pop 340ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  will-change: transform, opacity;
+}
+
+@keyframes boot-surface-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes boot-backdrop-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes terminal-window-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.955) translate3d(0, 14px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translate3d(0, 0, 0);
+  }
 }
 
 /* ---------- Terminal window surface (crisp & flat — zero neon glow) ---------- */
@@ -393,82 +439,47 @@
 
 @media (min-width: 960px) {
   .session,
-  .session[data-surface="hybrid"] {
+  .session[data-surface="hybrid"],
+  .session--booting,
+  .session--desktop-beat,
+  .session--desktop-beat[data-surface="hybrid"] {
     height: 100vh;
     height: 100svh;
     overflow: hidden;
     align-items: center;
     justify-content: center;
-  }
-
-  /* Crisp 1:1 full-viewport terminal when zoomed in (ready) */
-  .monitor {
-    width: 100%;
-    height: 100%;
-    align-items: center;
-    transform: none;
-  }
-
-  .monitor__bezel {
-    width: 100%;
-    height: 100%;
-    padding: 0;
-    border: 0;
-    border-radius: 0;
-    background: transparent;
-    box-shadow: none;
-  }
-
-  .monitor__screen {
-    width: 100%;
-    height: 100%;
-    padding: 0;
-    border-radius: 0;
-    background: transparent;
-    overflow: visible;
-  }
-
-  /* Physical 16/10 monitor on desk + 1500ms camera push-in / pull-back zoom */
-  .session--booting,
-  .session--desk,
-  .session--zooming,
-  .session--booting[data-surface="hybrid"],
-  .session--desk[data-surface="hybrid"],
-  .session--zooming[data-surface="hybrid"] {
-    padding: clamp(1rem, 2.5vh, 2.25rem) clamp(1.25rem, 3vw, 2.75rem);
+    padding: clamp(0.75rem, 2vh, 1.75rem) clamp(1rem, 2.5vw, 2.5rem) clamp(0.6rem, 1.5vh, 1.25rem);
     background: radial-gradient(
-      120% 90% at 50% 20%,
-      color-mix(in oklab, var(--mantle) 68%, var(--backdrop)) 0%,
-      var(--backdrop) 70%,
-      color-mix(in oklab, var(--backdrop) 92%, var(--foreground)) 100%
+      120% 90% at 50% 15%,
+      color-mix(in oklab, var(--backdrop) 84%, #09090d),
+      color-mix(in oklab, var(--backdrop) 52%, #040407) 72%,
+      #050508 100%
+    );
+    animation: none;
+  }
+
+  .session[data-theme="paper"],
+  .session[data-theme="paper"].session--booting,
+  .session[data-theme="paper"].session--desktop-beat {
+    background: radial-gradient(
+      120% 90% at 50% 15%,
+      color-mix(in oklab, var(--backdrop) 92%, #efe6d5),
+      color-mix(in oklab, var(--backdrop) 82%, #bfb196) 100%
     );
   }
 
-  .session--booting .monitor,
-  .session--desk .monitor,
-  .session--zooming .monitor {
-    width: auto;
-    height: auto;
-    flex: 0 0 auto;
-    max-width: 100%;
+  .monitor {
+    width: min(100%, 83rem);
+    height: 100%;
+    max-height: 56rem;
     align-items: center;
-    transform-origin: 50% 43%;
-    transform: scale(1);
-    transition: transform 1500ms cubic-bezier(0.7, 0, 0.18, 1);
-    will-change: transform;
   }
 
-  .session--zooming .monitor {
-    transform: scale(var(--camera-zoom-scale, 1.45));
-  }
-
-  .session--booting .monitor__bezel,
-  .session--desk .monitor__bezel,
-  .session--zooming .monitor__bezel {
+  .monitor__bezel {
     position: relative;
-    flex: 0 0 auto;
-    width: auto;
-    height: auto;
+    flex: 1 1 0%;
+    min-height: 0;
+    width: 100%;
     padding: 9px 9px 11px;
     border-radius: 7px;
     background: linear-gradient(165deg, #22242d 0%, #14161c 54%, #0d0e13 100%);
@@ -480,34 +491,31 @@
       inset 0 -1px 0 rgba(0, 0, 0, 0.65);
   }
 
-  .session--booting .monitor__screen,
-  .session--desk .monitor__screen,
-  .session--zooming .monitor__screen {
+  .monitor__screen {
     position: relative;
-    flex: 0 0 auto;
-    width: min(74vw, calc((100svh - 8rem) * 1.6), 68rem);
-    aspect-ratio: 16 / 10;
-    height: auto;
+    flex: 1 1 0%;
+    min-height: 0;
+    width: 100%;
     overflow: hidden;
     border-radius: 2px;
     background: var(--backdrop);
-    padding: 0.85rem;
+    padding: 1.5rem 1.25rem;
   }
 
   .session--booting .monitor__screen {
     padding: 0;
-    background: var(--mantle);
+    background: #000000;
   }
 
-  .session--booting[data-surface="crt"] .monitor__screen,
-  .session--desk[data-surface="crt"] .monitor__screen,
-  .session--zooming[data-surface="crt"] .monitor__screen {
+  .session--desktop-beat[data-surface="hybrid"] .monitor__screen {
+    background: #000000;
+  }
+
+  .session[data-surface="crt"] .monitor__screen {
     border-radius: 6px;
   }
 
-  .session--booting .monitor__led,
-  .session--desk .monitor__led,
-  .session--zooming .monitor__led {
+  .monitor__led {
     display: block;
     position: absolute;
     right: 16px;
@@ -519,16 +527,12 @@
     box-shadow: 0 0 6px color-mix(in oklab, var(--success) 65%, transparent);
   }
 
-  .session--booting .monitor__led--boot,
-  .session--desk .monitor__led--boot,
-  .session--zooming .monitor__led--boot {
+  .monitor__led--boot {
     background: var(--terminal-yellow);
     box-shadow: 0 0 6px color-mix(in oklab, var(--terminal-yellow) 70%, transparent);
   }
 
-  .session--booting .monitor__stand,
-  .session--desk .monitor__stand,
-  .session--zooming .monitor__stand {
+  .monitor__stand {
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -556,8 +560,7 @@
       0 2px 4px rgba(0, 0, 0, 0.5);
   }
 
-  .session--desk .session__backdrop,
-  .session--zooming .session__backdrop {
+  .session__backdrop {
     position: absolute;
     inset: 0;
   }
@@ -569,11 +572,6 @@
     max-height: 100%;
     max-width: 78rem;
     margin-inline: auto;
-  }
-
-  .session--desk .session__window,
-  .session--zooming .session__window {
-    max-width: 100%;
   }
 
   .session__topbar {
@@ -715,8 +713,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .session--desk .monitor,
-  .session--zooming .monitor,
+  .session--desktop-beat,
+  .session--desktop-beat .session__backdrop,
+  .session__window--from-boot,
   .session__screen--leaving,
   .session__screen--entering,
   .session__screen--entering::after {
@@ -728,7 +727,7 @@
     opacity: 1;
   }
 
-  .session--zooming .monitor,
+  .session__window--from-boot,
   .session__screen--leaving,
   .session__screen--entering,
   .session__screen--entering::after {

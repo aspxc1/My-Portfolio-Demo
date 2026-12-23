@@ -49,11 +49,7 @@ test("shell navigation, tmux split, and theme commands return structured side-ef
   assert.equal(executeShellCommand("bg hybrid").setSurface, "hybrid")
   assert.equal(executeShellCommand("bg flat").setSurface, "flat")
 
-  assert.equal(executeShellCommand("zoom out").setDeskZoom, true)
-  assert.equal(executeShellCommand("zoom in").setDeskZoom, false)
-  assert.equal(executeShellCommand("zoom", { splitMode: "dock" }).setDeskZoom, "toggle")
-  assert.equal(executeShellCommand("zoom", { splitMode: "vertical" }).toggleZoom, true)
-  assert.equal(executeShellCommand("zoom invalid").isError, true)
+  assert.equal(executeShellCommand("zoom").toggleZoom, true)
 })
 
 test("virtual filesystem resolves relative paths, reads files, renders man page, and refuses sudo", () => {

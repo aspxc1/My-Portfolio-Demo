@@ -27,7 +27,6 @@ export default function PortfolioSession({ children }) {
   const [splitMode, setSplitMode] = useState("dock") // "dock" | "vertical" | "horizontal"
   const [splitRatio, setSplitRatio] = useState(0.62)
   const [zoomed, setZoomed] = useState(false)
-  const [deskZoomedOut, setDeskZoomedOut] = useState(false)
   const [activePane, setActivePane] = useState("main") // "main" | "shell"
   const [activeSection, setActiveSection] = useState("home")
   const [scrollRequest, setScrollRequest] = useState(null)
@@ -108,10 +107,6 @@ export default function PortfolioSession({ children }) {
     setZoomed((z) => !z)
   }, [])
 
-  const toggleDeskZoom = useCallback(() => {
-    setDeskZoomedOut((z) => !z)
-  }, [])
-
   const requestSectionScroll = useCallback((rawId) => {
     const id = normalizeSectionId(rawId)
     setActiveSection(id)
@@ -133,9 +128,6 @@ export default function PortfolioSession({ children }) {
     zoomed,
     setZoomed,
     toggleZoom,
-    deskZoomedOut,
-    setDeskZoomedOut,
-    toggleDeskZoom,
     activePane,
     setActivePane,
     activeSection,
@@ -158,8 +150,6 @@ export default function PortfolioSession({ children }) {
     splitRatio,
     zoomed,
     toggleZoom,
-    deskZoomedOut,
-    toggleDeskZoom,
     activePane,
     activeSection,
     scrollRequest,

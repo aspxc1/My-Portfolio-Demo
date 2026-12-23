@@ -15,9 +15,7 @@ import "./SessionTransition.css"
 const address = (location) => `${location.pathname}${location.hash}`
 const windowRoutes = ["/", "/#about", "/#projects", "/#activities"]
 const sectionIds = ["home", "about", "projects", "activities"]
-
-const REVEAL_BEAT_MS = 380
-const CAMERA_ZOOM_FALLBACK_MS = 1560
+const DESKTOP_BEAT_MS = 520
 
 const SECTION_PATHS = {
   home: "~",
@@ -36,53 +34,12 @@ const SECTION_HASH_ALIASES = {
 }
 
 const TOP_LEVEL_SECTION_PATHS = new Set(["~", "~/about", "~/projects", "~/experience", "~/activities"])
-const IGNORED_SKIP_KEYS = new Set(["Shift", "Control", "Alt", "Meta", "CapsLock", "NumLock", "ScrollLock"])
-
-function isDesktopViewport() {
-  if (typeof window === "undefined") return false
-  return typeof window.innerWidth === "number" ? window.innerWidth >= 960 : true
-}
-
-function shouldPlayEntrance(location) {
-  if (typeof window === "undefined") return false
-  const isHome = location.pathname === "/" && (!location.hash || location.hash === "#home")
-  if (!isHome) return false
-  if (window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches) return false
-  return isDesktopViewport()
-}
 
 function getSectionFromLocation(location) {
   if (location?.pathname !== "/") return "home"
   const raw = (location.hash || "").slice(1)
   if (!raw) return "home"
   return Object.hasOwn(SECTION_HASH_ALIASES, raw) ? SECTION_HASH_ALIASES[raw] : "home"
-}
-
-function computeCameraZoomScale(monitorEl, screenEl) {
-  if (typeof window === "undefined" || !monitorEl || !screenEl) return 1.45
-  const vw = window.innerWidth || 0
-  const vh = window.innerHeight || 0
-  const monitorRect = monitorEl.getBoundingClientRect()
-  const screenRect = screenEl.getBoundingClientRect()
-  if (!vw || !vh || screenRect.width <= 0 || screenRect.height <= 0) return 1.45
-
-  const originX = monitorRect.left + monitorRect.width * 0.5
-  const originY = monitorRect.top + monitorRect.height * 0.43
-  const leftDist = Math.max(1, originX - screenRect.left)
-  const rightDist = Math.max(1, screenRect.right - originX)
-  const topDist = Math.max(1, originY - screenRect.top)
-  const bottomDist = Math.max(1, screenRect.bottom - originY)
-
-  const scale = Math.max(
-    vw / screenRect.width,
-    vh / screenRect.height,
-    originX / leftDist,
-    (vw - originX) / rightDist,
-    originY / topDist,
-    (vh - originY) / bottomDist,
-  ) * 1.01
-
-  return Number.isFinite(scale) && scale > 1 ? Number(scale.toFixed(4)) : 1.45
 }
 
 function formatCairoClock() {
@@ -103,9 +60,15 @@ function formatCairoClock() {
   }
 }
 
+function shouldBoot(location) {
+  if (typeof window === "undefined") return false
+  return location.pathname === "/" && (!location.hash || location.hash === "#home")
+    && !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
+}
+
 /**
  * Single terminal workspace combining:
- * - Physical desk monitor entrance & 1500ms camera push-in / pull-back zoom
+ * - Original boot startup (on Home arrival, Escape to skip) & desktop reveal/pop animation
  * - Calm atmospheric void backdrop + CRT / paper surface modes
  * - Persistent tmux split panes (Ctrl+B % vertical, Ctrl+B " horizontal, Ctrl+B z zoom, Ctrl+B x close)
  */
@@ -117,10 +80,7 @@ export default function SessionTransition({ children }) {
   const palette = useContext(PaletteControl)
   const workspace = useContext(WorkspaceControl)
 
-  const [bootPhase, setBootPhase] = useState(() => (shouldPlayEntrance(requested) ? "booting" : "ready"))
-  const [deskCamera, setDeskCamera] = useState("in") // "in" | "pulling-out" | "out" | "pushing-in"
-  const [cameraScale, setCameraScale] = useState(1.45)
-  const [desktopViewport, setDesktopViewport] = useState(() => isDesktopViewport())
+  const [bootPhase, setBootPhase] = useState(() => (shouldBoot(requested) ? "booting" : "ready"))
   const [displayed, setDisplayed] = useState(requested)
   const [phase, setPhase] = useState("idle")
   const [cairoClock, setCairoClock] = useState("")
@@ -135,20 +95,11 @@ export default function SessionTransition({ children }) {
   const focusAfterStartup = useRef(false)
   const screenRef = useRef(null)
   const workspaceRef = useRef(null)
-  const monitorRef = useRef(null)
-  const monitorScreenRef = useRef(null)
   const prefixTimer = useRef(0)
 
-  const deskZoomedOut = Boolean(workspace?.deskZoomedOut)
-  const isEntranceActive = !reducedMotion && bootPhase !== "ready"
   const isBooting = bootPhase === "booting" && !reducedMotion
-  const isRevealing = bootPhase === "revealing" && !reducedMotion
-  const isEntranceZooming = bootPhase === "zooming" && !reducedMotion
-  const isDeskOut = bootPhase === "ready" && desktopViewport && (deskZoomedOut || deskCamera === "pulling-out" || deskCamera === "out") && deskCamera !== "pushing-in"
-  const isDeskPushingIn = bootPhase === "ready" && desktopViewport && !reducedMotion && deskCamera === "pushing-in"
-  const isZooming = isEntranceZooming || isDeskPushingIn
-  const isDesk = isBooting || isRevealing || isDeskOut
-
+  const isDesktopBeat = bootPhase === "desktop" && !reducedMotion
+  const isOpening = bootPhase === "opening" && !reducedMotion
   const surface = theme?.resolvedSurface || DEFAULT_THEME.surface
   const task = getSessionTask(displayed)
   const splitMode = workspace?.splitMode || "dock"
@@ -162,108 +113,31 @@ export default function SessionTransition({ children }) {
 
   const finishStartup = useCallback((shouldFocus = false, skipped = false) => {
     focusAfterStartup.current = shouldFocus
-    setBootPhase(skipped ? "ready" : "revealing")
+    setBootPhase(skipped ? "opening" : "desktop")
   }, [])
 
-  // Track desktop (>= 960px) viewport changes so mobile keeps deskZoomedOut inert.
   useEffect(() => {
-    if (typeof window === "undefined") return undefined
-    setDesktopViewport(isDesktopViewport())
-    const mq = window.matchMedia?.("(min-width: 960px)")
-    if (!mq?.addEventListener) return undefined
-    const onChange = () => setDesktopViewport(isDesktopViewport())
-    mq.addEventListener("change", onChange)
-    return () => mq.removeEventListener("change", onChange)
-  }, [])
-
-  // Revealing -> zooming transition after short desk reveal beat.
-  useEffect(() => {
-    if (bootPhase !== "revealing" || reducedMotion) return undefined
-    const timer = window.setTimeout(() => {
-      const nextScale = computeCameraZoomScale(monitorRef.current, monitorScreenRef.current)
-      setCameraScale(nextScale)
-      setBootPhase("zooming")
-    }, REVEAL_BEAT_MS)
-    return () => window.clearTimeout(timer)
-  }, [bootPhase, reducedMotion])
-
-  // Fallback completion timer if transitionend does not fire during entrance zooming.
-  useEffect(() => {
-    if (bootPhase !== "zooming" || reducedMotion) return undefined
-    const timer = window.setTimeout(() => setBootPhase("ready"), CAMERA_ZOOM_FALLBACK_MS)
-    return () => window.clearTimeout(timer)
-  }, [bootPhase, reducedMotion])
-
-  // Any-key skip listener scoped strictly to entrance phases (never in ready or deskZoomedOut).
-  useEffect(() => {
-    if (!isEntranceActive) return undefined
-    const onKeyDown = (event) => {
-      if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return
-      if (IGNORED_SKIP_KEYS.has(event.key)) return
-      event.preventDefault()
-      focusAfterStartup.current = true
-      setBootPhase("ready")
+    if (bootPhase !== "desktop") return undefined
+    const timer = window.setTimeout(() => setBootPhase("opening"), DESKTOP_BEAT_MS)
+    const onSkipBeat = (event) => {
+      if (event.type === "keydown" && (event.key !== "Escape" || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey)) return
+      if (event.type === "keydown") event.preventDefault()
+      setBootPhase("opening")
     }
-    document.addEventListener("keydown", onKeyDown)
-    return () => document.removeEventListener("keydown", onKeyDown)
-  }, [isEntranceActive])
-
-  // Coordinate deskZoomedOut (zoom out / zoom in) state transitions on desktop.
-  useEffect(() => {
-    if (bootPhase !== "ready") return
-    if (!desktopViewport || reducedMotion) {
-      setDeskCamera(deskZoomedOut ? "out" : "in")
-      return
+    document.addEventListener("keydown", onSkipBeat)
+    window.addEventListener("pointerdown", onSkipBeat, { once: true })
+    return () => {
+      window.clearTimeout(timer)
+      document.removeEventListener("keydown", onSkipBeat)
+      window.removeEventListener("pointerdown", onSkipBeat)
     }
-    if (deskZoomedOut) {
-      setDeskCamera((current) => {
-        if (current === "in") return "pulling-out"
-        if (current === "pushing-in") return "out"
-        return current
-      })
-    } else {
-      setDeskCamera((current) => {
-        if (current === "out" || current === "pulling-out") return "pushing-in"
-        return current
-      })
-    }
-  }, [bootPhase, deskZoomedOut, desktopViewport, reducedMotion])
+  }, [bootPhase])
 
-  // Synchronously seed scale(cameraScale) before first paint when pulling out from 1:1 ready.
-  useLayoutEffect(() => {
-    if (deskCamera !== "pulling-out" || !desktopViewport || reducedMotion) return
-    const monitorEl = monitorRef.current
-    const screenEl = monitorScreenRef.current
-    if (!monitorEl || !screenEl) return
-
-    monitorEl.style.transition = "none"
-    monitorEl.style.transform = "scale(1)"
-    const nextScale = computeCameraZoomScale(monitorEl, screenEl)
-    setCameraScale(nextScale)
-    monitorEl.style.transform = `scale(${nextScale})`
-    // Flush starting transform before restoring CSS transition to scale(1).
-    void monitorEl.offsetWidth
-    monitorEl.style.transition = ""
-    monitorEl.style.transform = ""
-  }, [deskCamera, desktopViewport, reducedMotion])
-
-  // Recompute zoom target scale before pushing back in from desk view.
-  useLayoutEffect(() => {
-    if (deskCamera !== "pushing-in" || !desktopViewport || reducedMotion) return
-    const monitorEl = monitorRef.current
-    const screenEl = monitorScreenRef.current
-    if (!monitorEl || !screenEl) return
-    const nextScale = computeCameraZoomScale(monitorEl, screenEl)
-    setCameraScale(nextScale)
-  }, [deskCamera, desktopViewport, reducedMotion])
-
-  // Fallback completion timers for desk zoom out / zoom in transitions.
   useEffect(() => {
-    if (deskCamera !== "pulling-out" && deskCamera !== "pushing-in") return undefined
-    const target = deskCamera === "pulling-out" ? "out" : "in"
-    const timer = window.setTimeout(() => setDeskCamera(target), CAMERA_ZOOM_FALLBACK_MS)
+    if (bootPhase !== "opening") return undefined
+    const timer = window.setTimeout(() => setBootPhase("ready"), 460)
     return () => window.clearTimeout(timer)
-  }, [deskCamera])
+  }, [bootPhase])
 
   useEffect(() => {
     setIsMac(/mac|iphone|ipad/i.test(navigator.platform || navigator.userAgent || ""))
@@ -297,7 +171,7 @@ export default function SessionTransition({ children }) {
     }
   }, [effectiveCwd, displayed.pathname])
 
-  // Global keyboard shortcuts: Ctrl+K / ⌘K palette, Ctrl+B tmux prefix.
+  // Global keyboard shortcuts: Ctrl+K / ⌘K palette, Ctrl+B tmux prefix
   useEffect(() => {
     function disarmPrefix() {
       window.clearTimeout(prefixTimer.current)
@@ -305,7 +179,7 @@ export default function SessionTransition({ children }) {
     }
 
     function onKeyDown(event) {
-      if (isEntranceActive) return
+      if (isBooting || isDesktopBeat) return
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
         event.preventDefault()
         disarmPrefix()
@@ -373,21 +247,21 @@ export default function SessionTransition({ children }) {
       document.removeEventListener("keydown", onKeyDown)
       window.clearTimeout(prefixTimer.current)
     }
-  }, [palette, workspace, navigate, prefixArmed, activePane, isEntranceActive])
+  }, [palette, workspace, navigate, prefixArmed, activePane, isBooting, isDesktopBeat])
 
   useEffect(() => {
-    if (reducedMotion || !desktopViewport || requested.pathname !== "/" || (requested.hash && requested.hash !== "#home")) {
+    if (reducedMotion || requested.pathname !== "/" || (requested.hash && requested.hash !== "#home")) {
       setBootPhase("ready")
     }
-  }, [reducedMotion, desktopViewport, requested])
+  }, [reducedMotion, requested])
 
   useLayoutEffect(() => {
-    if (isEntranceActive || !focusAfterStartup.current) return
+    if (isBooting || isDesktopBeat || !focusAfterStartup.current) return
     focusAfterStartup.current = false
     const target = screenRef.current?.querySelector("main")
     target?.setAttribute("tabindex", "-1")
     target?.focus({ preventScroll: true })
-  }, [isEntranceActive])
+  }, [isBooting, isDesktopBeat])
 
   useEffect(() => {
     const isSamePageHomeHash = requested.pathname === "/" && displayedRef.current.pathname === "/"
@@ -420,16 +294,8 @@ export default function SessionTransition({ children }) {
     const prev = prevDisplayedRef.current
     prevDisplayedRef.current = displayed
 
-    // Same-page hash navigation on `/` must not reset scrollTop or steal focus.
-    if (displayed.pathname === "/" && prev.pathname === "/") {
-      return
-    }
-
-    // Cross-route arrival at `/#section` (e.g. `/projects/foo` -> `/#projects`):
-    // allow HomePage to scroll directly to `#section` without scrollTop=0 or focus theft.
-    if (displayed.pathname === "/" && displayed.hash && displayed.hash !== "#home") {
-      return
-    }
+    if (displayed.pathname === "/" && prev.pathname === "/") return
+    if (displayed.pathname === "/" && displayed.hash && displayed.hash !== "#home") return
 
     if (screenRef.current) screenRef.current.scrollTop = 0
     scrollWindowTopInstant()
@@ -442,17 +308,6 @@ export default function SessionTransition({ children }) {
       target.focus({ preventScroll: true })
     }
   }, [displayed])
-
-  function onMonitorTransitionEnd(event) {
-    if (event.target !== monitorRef.current || event.propertyName !== "transform") return
-    if (bootPhase === "zooming") {
-      setBootPhase("ready")
-    } else if (deskCamera === "pulling-out") {
-      setDeskCamera("out")
-    } else if (deskCamera === "pushing-in") {
-      setDeskCamera("in")
-    }
-  }
 
   function onDividerPointerDown(event) {
     const workspaceEl = workspaceRef.current
@@ -508,44 +363,15 @@ export default function SessionTransition({ children }) {
   const hideMain = zoomed && isSplit && activePane === "shell"
   const hideSplitShell = !isSplit || (zoomed && activePane === "main")
 
-  const sessionClasses = isBooting
-    ? "session session--booting"
-    : [
-        "session",
-        isRevealing && "session--revealing",
-        isDesk && "session--desk",
-        isZooming && "session--zooming",
-      ].filter(Boolean).join(" ")
-
-  const cameraPhase = isBooting
-    ? "booting"
-    : isRevealing
-      ? "revealing"
-      : isZooming
-        ? "zooming"
-        : isDesk
-          ? "desk"
-          : "ready"
-
-  const sessionStyle = (isDesk || isZooming)
-    ? { "--camera-zoom-scale": String(cameraScale) }
-    : undefined
-
   return (
     <div
-      className={sessionClasses}
+      className={`session${isBooting ? " session--booting" : ""}${isDesktopBeat ? " session--desktop-beat" : ""}${isOpening ? " session--from-boot" : ""}`}
       data-theme={theme?.theme || DEFAULT_THEME.id}
       data-surface={surface}
-      data-camera={cameraPhase}
-      style={sessionStyle}
     >
-      <div
-        ref={monitorRef}
-        className="monitor"
-        onTransitionEnd={onMonitorTransitionEnd}
-      >
+      <div className="monitor">
         <div className="monitor__bezel">
-          <div ref={monitorScreenRef} className="monitor__screen">
+          <div className="monitor__screen">
             {isBooting ? (
               <TerminalStartup onComplete={finishStartup} />
             ) : (
@@ -556,96 +382,105 @@ export default function SessionTransition({ children }) {
                     accentId={theme?.accent || DEFAULT_THEME.accents[0].id}
                   />
                 ) : null}
-                <div className="session__window">
-                  <header className="session__topbar" aria-label="Terminal session bar">
-                    <div className="session__topbar-left">
-                      <span className="session__topbar-host">{`${profile.handle}@portfolio`}</span>
-                      <span aria-hidden="true" className="session__topbar-sep">/</span>
-                      <span className="session__topbar-cwd">{effectiveCwd}</span>
-                    </div>
+                {!isDesktopBeat ? (
+                  <div
+                    className={`session__window${isOpening ? " session__window--from-boot" : ""}`}
+                    onAnimationEnd={(event) => {
+                      if (event.target === event.currentTarget && event.animationName === "terminal-window-pop") {
+                        setBootPhase("ready")
+                      }
+                    }}
+                  >
+                    <header className="session__topbar" aria-label="Terminal session bar">
+                      <div className="session__topbar-left">
+                        <span className="session__topbar-host">{`${profile.handle}@portfolio`}</span>
+                        <span aria-hidden="true" className="session__topbar-sep">/</span>
+                        <span className="session__topbar-cwd">{effectiveCwd}</span>
+                      </div>
 
-                    <div className="session__topbar-right">
-                      {cairoClock ? (
-                        <span className="session__topbar-clock" title="Cairo, Egypt local time">
-                          {`CAI ${cairoClock}`}
-                        </span>
-                      ) : null}
+                      <div className="session__topbar-right">
+                        {cairoClock ? (
+                          <span className="session__topbar-clock" title="Cairo, Egypt local time">
+                            {`CAI ${cairoClock}`}
+                          </span>
+                        ) : null}
 
-                      <button
-                        type="button"
-                        className="session__topbar-btn"
-                        aria-pressed={isSplit}
-                        onClick={() => {
-                          const next = splitMode === "dock" ? "vertical" : splitMode === "vertical" ? "horizontal" : "dock"
-                          workspace?.toggleSplit(next)
-                          if (next !== "dock") workspace?.focusShell()
-                        }}
-                        title='Cycle tmux split pane (Ctrl+B % vertical, Ctrl+B " horizontal)'
-                      >
-                        <span>{splitMode === "dock" ? "split" : splitMode === "vertical" ? "split:v" : "split:h"}</span>
-                      </button>
-
-                      {palette ? (
                         <button
                           type="button"
-                          className="session__topbar-btn session__topbar-palette"
-                          onClick={palette.open}
-                          aria-label="Open fuzzy command palette"
+                          className="session__topbar-btn"
+                          aria-pressed={isSplit}
+                          onClick={() => {
+                            const next = splitMode === "dock" ? "vertical" : splitMode === "vertical" ? "horizontal" : "dock"
+                            workspace?.toggleSplit(next)
+                            if (next !== "dock") workspace?.focusShell()
+                          }}
+                          title='Cycle tmux split pane (Ctrl+B % vertical, Ctrl+B " horizontal)'
                         >
-                          <span>fzf</span>
-                          <kbd className="tui-kbd">{isMac ? "⌘K" : "Ctrl+K"}</kbd>
+                          <span>{splitMode === "dock" ? "split" : splitMode === "vertical" ? "split:v" : "split:h"}</span>
                         </button>
+
+                        {palette ? (
+                          <button
+                            type="button"
+                            className="session__topbar-btn session__topbar-palette"
+                            onClick={palette.open}
+                            aria-label="Open fuzzy command palette"
+                          >
+                            <span>fzf</span>
+                            <kbd className="tui-kbd">{isMac ? "⌘K" : "Ctrl+K"}</kbd>
+                          </button>
+                        ) : null}
+                      </div>
+                    </header>
+
+                    <div
+                      ref={workspaceRef}
+                      className={`session__workspace session__workspace--${splitMode}${zoomed ? " session__workspace--zoomed" : ""}`}
+                      style={splitStyle}
+                    >
+                      {!hideMain ? (
+                        <div
+                          ref={screenRef}
+                          className={`session__screen session__screen--${phase}${isSplit && activePane === "main" ? " session__pane--active" : ""}`}
+                          inert={phase === "leaving"}
+                          onPointerDown={() => workspace?.setActivePane("main")}
+                          onAnimationEnd={(event) => {
+                            if (event.target === event.currentTarget && phase === "entering") setPhase("idle")
+                          }}
+                        >
+                          {children(displayed)}
+                        </div>
+                      ) : null}
+
+                      {isSplit && !zoomed ? (
+                        <div
+                          role="separator"
+                          tabIndex={0}
+                          aria-orientation={splitMode === "vertical" ? "vertical" : "horizontal"}
+                          aria-label="Resize tmux panes"
+                          aria-valuenow={Math.round(splitRatio * 100)}
+                          aria-valuemin={28}
+                          aria-valuemax={76}
+                          className="session__divider"
+                          onPointerDown={onDividerPointerDown}
+                          onKeyDown={onDividerKeyDown}
+                        />
+                      ) : null}
+
+                      {!hideSplitShell ? (
+                        <TerminalShell
+                          path={workspace?.shellCwd || effectiveCwd}
+                          mode={splitMode}
+                          active={isSplit && activePane === "shell"}
+                          zoomed={zoomed}
+                          onActivate={() => workspace?.setActivePane("shell")}
+                        />
                       ) : null}
                     </div>
-                  </header>
 
-                  <div
-                    ref={workspaceRef}
-                    className={`session__workspace session__workspace--${splitMode}${zoomed ? " session__workspace--zoomed" : ""}`}
-                    style={splitStyle}
-                  >
-                    {!hideMain ? (
-                      <div
-                        ref={screenRef}
-                        className={`session__screen session__screen--${phase}${isSplit && activePane === "main" ? " session__pane--active" : ""}`}
-                        inert={phase === "leaving"}
-                        onPointerDown={() => workspace?.setActivePane("main")}
-                        onAnimationEnd={(event) => {
-                          if (event.target === event.currentTarget && phase === "entering") setPhase("idle")
-                        }}
-                      >
-                        {children(displayed)}
-                      </div>
-                    ) : null}
-
-                    {isSplit && !zoomed ? (
-                      <div
-                        role="separator"
-                        tabIndex={0}
-                        aria-orientation={splitMode === "vertical" ? "vertical" : "horizontal"}
-                        aria-label="Resize tmux panes"
-                        aria-valuenow={Math.round(splitRatio * 100)}
-                        aria-valuemin={28}
-                        aria-valuemax={76}
-                        className="session__divider"
-                        onPointerDown={onDividerPointerDown}
-                        onKeyDown={onDividerKeyDown}
-                      />
-                    ) : null}
-
-                    {!hideSplitShell ? (
-                      <TerminalShell
-                        path={workspace?.shellCwd || effectiveCwd}
-                        mode={splitMode}
-                        active={isSplit && activePane === "shell"}
-                        zoomed={zoomed}
-                        onActivate={() => workspace?.setActivePane("shell")}
-                      />
-                    ) : null}
+                    <TerminalStatusBar location={displayed} prefixArmed={prefixArmed} />
                   </div>
-
-                  <TerminalStatusBar location={displayed} prefixArmed={prefixArmed} />
-                </div>
+                ) : null}
               </>
             )}
           </div>
@@ -660,7 +495,7 @@ export default function SessionTransition({ children }) {
         </div>
       </div>
 
-      {!isEntranceActive && palette?.isOpen ? (
+      {!isBooting && !isDesktopBeat && palette?.isOpen ? (
         <CommandPalette open onClose={palette.close} isMac={isMac} />
       ) : null}
     </div>

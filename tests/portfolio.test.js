@@ -60,15 +60,15 @@ function render(path) {
   return renderToStaticMarkup(createElement(MemoryRouter, { initialEntries: [path] }, createElement(App)))
 }
 
-test("normal-motion desktop arrival boots only Home with 4 boot lines and skips on sub-routes, reduced motion, mobile, or replayed session", () => {
-  globalThis.window = { matchMedia: () => ({ matches: false }), innerWidth: 1280 }
+test("normal-motion arrival boots only Home with 3 boot lines and skips on sub-routes and reduced motion", () => {
+  globalThis.window = { matchMedia: () => ({ matches: false }) }
   try {
     for (const path of ["/", "/#home"]) {
       const html = render(path)
       assert.match(html, /class="session session--booting"/)
       assert.match(html, /aria-label="Terminal startup"/)
-      assert.equal((html.match(/class="terminal-startup__ok"/g) || []).length, 4)
-      assert.match(html, /--startup-duration:1670ms/)
+      assert.equal((html.match(/class="terminal-startup__ok"/g) || []).length, 3)
+      assert.match(html, /--startup-duration:1720ms/)
       assert.match(html, /Skip startup/)
       assert.match(html, /<title>Aaser Mohamed \| CE Student<\/title>/)
       assert.doesNotMatch(html, /session__window|session__backdrop-canvas|tmux-bar|id="hero-title"|terminal-run--typing|\.\/menu\.sh|aria-label="Interactive terminal shell"/)
@@ -77,24 +77,7 @@ test("normal-motion desktop arrival boots only Home with 4 boot lines and skips 
       assert.doesNotMatch(render(path), /aria-label="Terminal startup"/)
     }
 
-    globalThis.window = {
-      matchMedia: () => ({ matches: false }),
-      innerWidth: 1280,
-      sessionStorage: { getItem: (key) => (key === "portfolio-entrance-played" ? "1" : null) },
-    }
-    assert.match(render("/"), /aria-label="Terminal startup"/)
-
-    globalThis.window = {
-      matchMedia: () => ({ matches: false }),
-      innerWidth: 1280,
-      sessionStorage: { getItem() { throw new Error("blocked") } },
-    }
-    assert.match(render("/"), /aria-label="Terminal startup"/)
-
-    globalThis.window = { matchMedia: () => ({ matches: false }), innerWidth: 640 }
-    assert.doesNotMatch(render("/"), /aria-label="Terminal startup"/)
-
-    globalThis.window = { matchMedia: () => ({ matches: true }), innerWidth: 1280 }
+    globalThis.window = { matchMedia: () => ({ matches: true }) }
     assert.doesNotMatch(render("/"), /aria-label="Terminal startup"/)
   } finally {
     delete globalThis.window
@@ -440,7 +423,8 @@ test("terminal command typing and startup expose resolved CSS timing properties"
   globalThis.window = { matchMedia: () => ({ matches: false }), innerWidth: 1280 }
   try {
     const startupHtml = render("/")
-    assert.match(startupHtml, /--startup-duration:1670ms/)
+    assert.match(startupHtml, /--startup-duration:1720ms/)
+    assert.match(startupHtml, /--startup-clear-delay:1540ms/)
   } finally {
     delete globalThis.window
   }
