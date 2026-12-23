@@ -16,7 +16,6 @@ const address = (location) => `${location.pathname}${location.hash}`
 const windowRoutes = ["/", "/#about", "/#projects", "/#activities"]
 const sectionIds = ["home", "about", "projects", "activities"]
 
-const ENTRANCE_STORAGE_KEY = "portfolio-entrance-played"
 const REVEAL_BEAT_MS = 380
 const CAMERA_ZOOM_FALLBACK_MS = 1560
 
@@ -39,40 +38,6 @@ const SECTION_HASH_ALIASES = {
 const TOP_LEVEL_SECTION_PATHS = new Set(["~", "~/about", "~/projects", "~/experience", "~/activities"])
 const IGNORED_SKIP_KEYS = new Set(["Shift", "Control", "Alt", "Meta", "CapsLock", "NumLock", "ScrollLock"])
 
-function getSessionStorageSafe() {
-  if (typeof window === "undefined") return undefined
-  try {
-    if (window.sessionStorage) return window.sessionStorage
-  } catch {
-    return undefined
-  }
-  try {
-    return typeof sessionStorage !== "undefined" ? sessionStorage : undefined
-  } catch {
-    return undefined
-  }
-}
-
-function hasPlayedEntrance() {
-  const storage = getSessionStorageSafe()
-  if (!storage) return false
-  try {
-    return storage.getItem(ENTRANCE_STORAGE_KEY) === "1"
-  } catch {
-    return false
-  }
-}
-
-function markEntrancePlayed() {
-  const storage = getSessionStorageSafe()
-  if (!storage) return
-  try {
-    storage.setItem(ENTRANCE_STORAGE_KEY, "1")
-  } catch {
-    // Storage may be blocked in private browsing contexts.
-  }
-}
-
 function isDesktopViewport() {
   if (typeof window === "undefined") return false
   return typeof window.innerWidth === "number" ? window.innerWidth >= 960 : true
@@ -80,7 +45,6 @@ function isDesktopViewport() {
 
 function shouldPlayEntrance(location) {
   if (typeof window === "undefined") return false
-  if (hasPlayedEntrance()) return false
   const isHome = location.pathname === "/" && (!location.hash || location.hash === "#home")
   if (!isHome) return false
   if (window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches) return false
@@ -197,7 +161,6 @@ export default function SessionTransition({ children }) {
     : task.path
 
   const finishStartup = useCallback((shouldFocus = false, skipped = false) => {
-    markEntrancePlayed()
     focusAfterStartup.current = shouldFocus
     setBootPhase(skipped ? "ready" : "revealing")
   }, [])
@@ -212,8 +175,6 @@ export default function SessionTransition({ children }) {
     mq.addEventListener("change", onChange)
     return () => mq.removeEventListener("change", onChange)
   }, [])
-
-  // Mark entrance played once boot finishes, zooms out, or is skipped (not mid-boot).
 
   // Revealing -> zooming transition after short desk reveal beat.
   useEffect(() => {
@@ -240,7 +201,6 @@ export default function SessionTransition({ children }) {
       if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return
       if (IGNORED_SKIP_KEYS.has(event.key)) return
       event.preventDefault()
-      markEntrancePlayed()
       focusAfterStartup.current = true
       setBootPhase("ready")
     }

@@ -82,7 +82,7 @@ test("normal-motion desktop arrival boots only Home with 4 boot lines and skips 
       innerWidth: 1280,
       sessionStorage: { getItem: (key) => (key === "portfolio-entrance-played" ? "1" : null) },
     }
-    assert.doesNotMatch(render("/"), /aria-label="Terminal startup"/)
+    assert.match(render("/"), /aria-label="Terminal startup"/)
 
     globalThis.window = {
       matchMedia: () => ({ matches: false }),
