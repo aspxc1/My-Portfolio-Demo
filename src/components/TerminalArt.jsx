@@ -45,25 +45,6 @@ for (let i = 0; i < 12; i++) {
 }
 const LATTICE_PROJ = LATTICE_NODES.map(() => ({ x: 0, y: 0, z: 0 }))
 
-// 3D Giza stepped pyramid wireframe + base horizon
-const PYRAMID_NODES = [
-  [0, 1.55, 0],
-  [-1.35, -0.95, -1.35],
-  [1.35, -0.95, -1.35],
-  [1.35, -0.95, 1.35],
-  [-1.35, -0.95, 1.35],
-  [-0.68, 0.3, -0.68],
-  [0.68, 0.3, -0.68],
-  [0.68, 0.3, 0.68],
-  [-0.68, 0.3, 0.68],
-]
-const PYRAMID_EDGES = [
-  [0, 1], [0, 2], [0, 3], [0, 4],
-  [1, 2], [2, 3], [3, 4], [4, 1],
-  [5, 6], [6, 7], [7, 8], [8, 5],
-]
-const PYRAMID_PROJ = PYRAMID_NODES.map(() => ({ x: 0, y: 0, z: 0 }))
-
 function plotDot(px, py, tone, z, bits, tones, zBuf) {
   const x = Math.round(px)
   const y = Math.round(py)
@@ -137,57 +118,6 @@ function computeLattice(A, B, tick, bits, tones, zBuf) {
   }
 }
 
-function computeGiza(A, B, tick, bits, tones, zBuf) {
-  bits.fill(0)
-  tones.fill(0)
-  zBuf.fill(-99)
-  const tilt = 0.32 + Math.sin(A) * 0.22
-  const cosA = Math.cos(tilt)
-  const sinA = Math.sin(tilt)
-  const cosB = Math.cos(B)
-  const sinB = Math.sin(B)
-  const halfW = DOT_COLS / 2
-  const halfH = DOT_ROWS / 2
-
-  for (let k = 0; k < PYRAMID_NODES.length; k++) {
-    const [nx, ny, nz] = PYRAMID_NODES[k]
-    const x1 = nx * cosB - nz * sinB
-    const z1 = nx * sinB + nz * cosB
-    const y2 = ny * cosA - z1 * sinA
-    const z2 = ny * sinA + z1 * cosA
-    const scale = 1 / (4.9 + z2)
-    const p = PYRAMID_PROJ[k]
-    p.x = halfW + x1 * 58 * scale
-    p.y = halfH - y2 * 82 * scale
-    p.z = -z2
-  }
-
-  const horizonY = Math.floor(DOT_ROWS * 0.8)
-  for (let x = 4; x < DOT_COLS - 4; x += 3) {
-    plotDot(x, horizonY, 0, -5, bits, tones, zBuf)
-  }
-
-  for (let edgeIdx = 0; edgeIdx < PYRAMID_EDGES.length; edgeIdx++) {
-    const [u, v] = PYRAMID_EDGES[edgeIdx]
-    const pulse = edgeIdx < 4 ? (tick * 0.02 + edgeIdx * 0.25) % 1 : null
-    drawBrailleLine(PYRAMID_PROJ[u], PYRAMID_PROJ[v], bits, tones, zBuf, pulse, 1)
-  }
-
-  for (let idxNode = 0; idxNode < PYRAMID_PROJ.length; idxNode++) {
-    const p = PYRAMID_PROJ[idxNode]
-    const isApex = idxNode === 0
-    const tone = isApex ? 3 : 2
-    const zBoost = p.z + 1.5
-    plotDot(p.x, p.y, tone, zBoost, bits, tones, zBuf)
-    plotDot(p.x - 1, p.y, tone, zBoost, bits, tones, zBuf)
-    plotDot(p.x + 1, p.y, tone, zBoost, bits, tones, zBuf)
-    plotDot(p.x, p.y - 1, tone, zBoost, bits, tones, zBuf)
-    if (isApex) {
-      plotDot(p.x, p.y + 1, 3, zBoost + 1, bits, tones, zBuf)
-    }
-  }
-}
-
 function computeTorus(A, B, bits, tones, zBuf) {
   bits.fill(0)
   tones.fill(0)
@@ -227,7 +157,6 @@ function computeTorus(A, B, bits, tones, zBuf) {
 const MODES = [
   { id: "neural", label: "--lattice" },
   { id: "torus", label: "--donut" },
-  { id: "giza", label: "--giza" },
 ]
 
 /**
@@ -362,7 +291,6 @@ export default function TerminalArt({ active }) {
 
       const s = stateRef.current
       if (mode === "neural") computeLattice(s.a, s.b, s.tick, bits, tones, zBuf)
-      else if (mode === "giza") computeGiza(s.a, s.b, s.tick, bits, tones, zBuf)
       else computeTorus(s.a, s.b, bits, tones, zBuf)
 
       if (atlasMeta.ready && atlasCanvas) {
@@ -486,8 +414,8 @@ export default function TerminalArt({ active }) {
       lastDraw = now
 
       if (!s.dragging) {
-        const autoA = mode === "torus" ? 0.85 : mode === "neural" ? 0.42 : 0.25
-        const autoB = mode === "torus" ? 0.52 : mode === "neural" ? 0.65 : 0.62
+        const autoA = mode === "torus" ? 0.85 : 0.42
+        const autoB = mode === "torus" ? 0.52 : 0.65
         s.a += (autoA + s.velA) * dt
         s.b += (autoB + s.velB) * dt
         const damping = Math.pow(0.94, dt * 60)

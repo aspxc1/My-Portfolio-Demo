@@ -307,12 +307,11 @@ test("neofetch shows all profile facts together without a disclosure or Learning
   assert.doesNotMatch(html, /<dt>Learning<\/dt>|Backend Development/)
 })
 
-test("TerminalArt lists the selected lattice first, followed by donut and Giza", () => {
+test("TerminalArt lists the selected lattice first, followed by donut", () => {
   const modes = render("/").matchAll(/class="terminal-art__mode" aria-pressed="(true|false)">([^<]+)<\/button>/g)
   assert.deepEqual(Array.from(modes, ([, pressed, label]) => [label, pressed]), [
     ["--lattice", "true"],
     ["--donut", "false"],
-    ["--giza", "false"],
   ])
 })
 
