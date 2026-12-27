@@ -317,12 +317,11 @@ test("TerminalArt lists the selected lattice first, followed by donut", () => {
   ])
 })
 
-test("project context and overview precede the optional gallery, with clear return actions", () => {
+test("project overview precedes the optional gallery without a problem/contribution/outcome synopsis", () => {
   const html = render("/projects/with-images")
-  for (const text of ["The problem to solve.", "My specific contribution.", "The measured outcome.", "Project overview."]) {
-    assert.ok(html.includes(text), `${text} is rendered`)
-    assert.ok(html.indexOf(text) < html.indexOf("project-gallery"), `${text} precedes images`)
-  }
+  assert.ok(html.includes("Project overview."), "Project overview. is rendered")
+  assert.ok(html.indexOf("Project overview.") < html.indexOf("project-gallery"), "Project overview. precedes images")
+  assert.doesNotMatch(html, /project-page__context|The problem to solve\.|My specific contribution\.|The measured outcome\./)
   assert.doesNotMatch(html, /id="features"/)
   assert.match(html, /href="\/#projects"[^>]*>All projects/)
   assert.match(html, /href="mailto:aaserzanaty@gmail\.com"/)

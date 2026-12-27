@@ -14,12 +14,6 @@ export default function ProjectPage() {
 
   const { prev, next } = getProjectNeighbours(projects, slug)
   const manSlug = project.slug.toUpperCase()
-  const context = [
-    { label: "Problem", value: project.problem },
-    { label: "My contribution", value: project.contribution },
-    { label: "Outcome", value: project.outcome },
-  ].filter((row) => typeof row.value === "string" && row.value.trim())
-
   const details = [
     { label: "Year", value: project.year },
     { label: "Category", value: project.category },
@@ -67,18 +61,6 @@ export default function ProjectPage() {
               </li>
             ))}
           </ul>
-        ) : null}
-
-        {context.length > 0 ? (
-          <dl className="project-page__context tui-frame">
-            <span className="tui-frame__legend" aria-hidden="true">synopsis</span>
-            {context.map((row) => (
-              <div key={row.label}>
-                <dt>{row.label}</dt>
-                <dd>{row.value}</dd>
-              </div>
-            ))}
-          </dl>
         ) : null}
       </header>
 

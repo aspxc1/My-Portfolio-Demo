@@ -139,20 +139,6 @@ export default function Projects({ enabled = true, onReady }) {
                     <h2 className="projects__preview-title">{activeProject.name}</h2>
                     <p className="projects__preview-tagline">{activeProject.tagline}</p>
 
-                    {activeProject.problem ? (
-                      <div className="projects__preview-block">
-                        <span className="projects__preview-key">problem</span>
-                        <p>{activeProject.problem}</p>
-                      </div>
-                    ) : null}
-
-                    {activeProject.outcome ? (
-                      <div className="projects__preview-block">
-                        <span className="projects__preview-key">outcome</span>
-                        <p>{activeProject.outcome}</p>
-                      </div>
-                    ) : null}
-
                     {activeProject.stack?.length ? (
                       <div className="projects__preview-block">
                         <span className="projects__preview-key">stack</span>

@@ -66,32 +66,6 @@
   color: var(--muted-foreground);
 }
 
-.project-page__context {
-  display: grid;
-  gap: 0.85rem;
-  margin-top: 0.5rem;
-  padding: 1.2rem 1.125rem 1rem;
-  font-size: 0.8125rem;
-}
-
-.project-page__context > div {
-  display: grid;
-  gap: 0.2rem;
-}
-
-.project-page__context dt {
-  font-size: 0.6875rem;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--terminal-blue);
-  font-weight: 700;
-}
-
-.project-page__context dd {
-  color: var(--foreground);
-  line-height: 1.55;
-}
-
 .project-page__links,
 .project-page__return {
   display: flex;
