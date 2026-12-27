@@ -245,10 +245,10 @@ test("About opens directly on htop above tree ~/stack without whoami or a Codefo
   assert.ok(aboutHtml.indexOf('id="htop-title"') < aboutHtml.indexOf("about__stack"))
 
   const listing = aboutHtml.match(/<section class="about__stack[^"]*"[^>]*>([\s\S]*?)<\/section>/)[1]
-  assert.deepEqual([...listing.matchAll(/<h2>(.*?)<\/h2>/g)].map((match) => match[1]), ["Languages", "Web", "Databases", "Tools"])
+  assert.deepEqual([...listing.matchAll(/<h2>(.*?)<\/h2>/g)].map((match) => match[1]), ["Languages", "Web", "Databases", "Tools &amp; Testing"])
   assert.deepEqual([...listing.matchAll(/<li><span>(.*?)<\/span><\/li>/g)].map((match) => match[1]), [
     "TypeScript/JavaScript", "Python", "Java", "C++", "Node.js", "Express.js", "RESTful APIs", "HTML", "CSS",
-    "PostgreSQL", "SQLite", "SQL", "Linux", "Git/GitHub", "GitHub Actions CI/CD", "Docker",
+    "PostgreSQL", "SQLite", "SQL", "Drizzle ORM", "Linux", "Git/GitHub", "GitHub Actions CI/CD", "Docker", "Vitest", "Supertest",
   ])
   assert.doesNotMatch(listing, /ML \/ AI/)
   assert.equal((listing.match(/<ul role="list">/g) || []).length, 4)

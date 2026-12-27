@@ -31,7 +31,7 @@
 
 .about__stack-group[data-group="Languages"] { --stack-accent: var(--terminal-teal); }
 .about__stack-group[data-group="Web"] { --stack-accent: var(--terminal-blue); }
-.about__stack-group[data-group="Tools"] { --stack-accent: var(--success); }
+.about__stack-group[data-group="Tools & Testing"] { --stack-accent: var(--success); }
 
 .about__stack-group h2 {
   display: flex;

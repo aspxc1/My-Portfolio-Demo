@@ -50,7 +50,7 @@ export const sections = {
 export const stack = [
   { group: "Languages", items: ["TypeScript/JavaScript", "Python", "Java", "C++"] },
   { group: "Web", items: ["Node.js", "Express.js", "RESTful APIs", "HTML", "CSS"] },
-  { group: "Databases", items: ["PostgreSQL", "SQLite", "SQL"] },
+  { group: "Databases", items: ["PostgreSQL", "SQLite", "SQL", "Drizzle ORM"] },
   { group: "ML / AI", hidden: true, items: ["PyTorch", "scikit-learn", "NumPy"] },
-  { group: "Tools", items: ["Linux", "Git/GitHub", "GitHub Actions CI/CD", "Docker"] },
+  { group: "Tools & Testing", items: ["Linux", "Git/GitHub", "GitHub Actions CI/CD", "Docker", "Vitest", "Supertest"] },
 ]
