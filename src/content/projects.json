@@ -66,12 +66,7 @@
       "scrypt authentication, SHA-256 hashed HttpOnly cookie sessions, Origin-based CSRF protection, customer/admin RBAC, and guarded fulfillment/refund state machine executing external refunds outside DB locks.",
       "52 automated tests (43 Vitest/Supertest integration tests on live PostgreSQL + 9 unit tests) and gated GitHub Actions CI/CD with ephemeral Postgres, Neon migrations, Vercel deploys, and /api/health smoke checks."
     ],
-    "images": [
-      {
-        "src": "/images/common.png",
-        "alt": "Common e-commerce storefront showing the header, search bar, hero banner, product still-life photography, and department navigation"
-      }
-    ]
+    "images": []
   },
   {
     "slug": "mips-cpu",
