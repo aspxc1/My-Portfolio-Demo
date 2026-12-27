@@ -130,7 +130,7 @@ test("projects without images have no gallery, gallery heading or reserved image
   for (const slug of ["without-images", "empty-images", "null-images", "blank-images"]) {
     let html
     assert.doesNotThrow(() => { html = render(`/projects/${slug}`) })
-    assert.doesNotMatch(html, /project-gallery|<img|Screenshots/)
+    assert.doesNotMatch(html, /project-gallery|<img|Preview/)
   }
 })
 

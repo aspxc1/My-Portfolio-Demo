@@ -10,8 +10,8 @@ export default function ProjectGallery({ images = [], name }) {
   if (visible.length === 0) return null
 
   return (
-    <section aria-labelledby="screenshots" className="project-gallery">
-      <h2 id="screenshots" className="label">Screenshots</h2>
+    <section aria-labelledby="preview" className="project-gallery">
+      <h2 id="preview" className="label">Preview</h2>
       {visible.map((image, index) => (
         <figure key={image.src}>
           <img
