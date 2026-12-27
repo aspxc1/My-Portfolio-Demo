@@ -21,10 +21,7 @@
       }
     ],
     "description": [
-      "Solis is an interactive coding agent CLI built from scratch in Python without relying on third-party agent frameworks. It pairs a declarative Pydantic tool registry (read/write/edit file, search_files/ripgrep, run_command, web_search, install_package, and git tools) with layered AGENTS.md project instructions, circuit breakers, and a hardened OpenAI-compatible client featuring explicit retries, jittered backoff, and monotonic deadlines.",
-      "Execution runs inside an offline Docker sandbox configured with network_mode=\"none\", a read-only root filesystem, and an unprivileged UID 1000 user. Tool calls enforce streamed bounded output, two-tier timeouts, streaming tar validation, and .gitignore-aware two-way host sync with file and byte caps.",
-      "Sensitive actions cross a host-mediated human-in-the-loop ALLOW/DENY/ASK gate: Tavily web searches are wrapped in randomized per-call Spotlighting delimiters to guard against prompt injection; request_package validates pip/apt specs via packaging and Debian Policy before ephemeral image builds and spawn-first container swaps; and host-side git tools keep .git/ outside the container while blocking force pushes and unsafe paths and resyncing on branch switches.",
-      "Long sessions stay within token budgets via two-stage context compaction (clearing old tool outputs first, then LLM turn summarization on token thresholds or context overflow), with full trace persistence in a SQLite WAL store using BEGIN IMMEDIATE serialized writes."
+      "Solis is a framework-free interactive coding agent CLI built in Python, pairing a declarative Pydantic tool registry with an offline Docker sandbox and human-in-the-loop safety gates for network, package, and git actions."
     ],
     "highlights": [
       "Framework-free CLI runtime (solis) with declarative Pydantic tool registry, layered AGENTS.md loading, circuit breakers, and hardened OpenAI-compatible client.",
@@ -61,9 +58,7 @@
       }
     ],
     "description": [
-      "Common is a modular monolith e-commerce backend exposing 30 RESTful API endpoints across 11 relational PostgreSQL tables via Drizzle ORM. Checkout prevents inventory oversells using deadlock-free ORDER BY id FOR UPDATE row locks, 30-minute stock reservations, and Idempotency-Key paired with SHA-256 request hashing.",
-      "A provider-agnostic payment and webhook pipeline (modelled through a Stripe-style sandbox provider) handles raw-byte HMAC-SHA256 signature verification, UNIQUE(event_id) deduplication, out-of-order event guards, and automatic refund compensation when late captures arrive after a reservation hold expires.",
-      "Security and operations rely on scrypt password hashing, SHA-256 hashed HttpOnly cookie sessions, Origin-based CSRF protection, customer/admin role-based access control, and a guarded fulfillment/refund state machine that executes external refunds outside database locks alongside atomic audit logging."
+      "Common is a modular monolith e-commerce backend (30 REST endpoints across 11 PostgreSQL tables) built for safe concurrent checkouts, idempotent payment webhooks, and automated CI/CD deployments."
     ],
     "highlights": [
       "30-endpoint modular monolith REST API across 11 relational tables with deadlock-free ORDER BY id FOR UPDATE row locks, 30-minute stock reservations, and Idempotency-Key + SHA-256 request hashing.",
@@ -96,8 +91,7 @@
       }
     ],
     "description": [
-      "A 32-bit single-cycle MIPS processor implemented in VHDL across 15 modular hardware components, including a 32-bit ALU with signed-overflow SLT, a 32-register file, a two-stage control unit, datapath routing, and instruction and data memories.",
-      "To support the custom register-indexed load instruction (lwr) without adding datapath hardware, the main decoder was refactored for priority funct-level decoding, reusing existing execution and memory paths cleanly."
+      "A modular 32-bit single-cycle MIPS processor written in VHDL, supporting 12 R-, I-, and J-type instructions plus a custom zero-overhead register-indexed load (lwr)."
     ],
     "highlights": [
       "15 modular VHDL hardware components covering a 32-bit ALU with signed-overflow SLT, 32-register file, two-stage control unit, datapath, and instruction/data memories.",
