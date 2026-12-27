@@ -134,7 +134,6 @@ export default function ProjectPage() {
 
         <div className="project-page__return">
           <Link to="/#projects" className="project-page__button">All projects</Link>
-          <a href={`mailto:${profile.email}`} className="project-page__button project-page__button--primary">Get in touch</a>
         </div>
       </div>
     </main>

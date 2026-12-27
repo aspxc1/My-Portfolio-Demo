@@ -324,7 +324,7 @@ test("project overview precedes the optional gallery without a problem/contribut
   assert.doesNotMatch(html, /project-page__context|The problem to solve\.|My specific contribution\.|The measured outcome\./)
   assert.doesNotMatch(html, /id="features"/)
   assert.match(html, /href="\/#projects"[^>]*>All projects/)
-  assert.match(html, /href="mailto:aaserzanaty@gmail\.com"/)
+  assert.doesNotMatch(html, /Get in touch/)
 })
 
 test("small project collections default to the yazi directory list + preview pane without a Start here badge", () => {
