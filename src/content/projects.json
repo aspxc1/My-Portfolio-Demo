@@ -1,1 +1,108 @@
-[]
+[
+  {
+    "slug": "solis",
+    "name": "Solis",
+    "tagline": "Framework-free sandboxed interactive coding agent CLI with offline Docker isolation and host-mediated safety gates.",
+    "year": "2026",
+    "category": "ai-systems",
+    "status": "shipped",
+    "featured": true,
+    "stack": [
+      "Python",
+      "Docker",
+      "SQLite",
+      "Pydantic",
+      "GitHub Actions CI"
+    ],
+    "links": [
+      {
+        "label": "GitHub",
+        "href": "https://github.com/aspxc1/Solis"
+      }
+    ],
+    "problem": "Running autonomous coding agents directly on a developer host risks unintended filesystem writes, network exfiltration, prompt injection from web search results, and leaking repository credentials.",
+    "contribution": "Built the full CLI runtime, declarative Pydantic tool registry, offline Docker sandbox, host-mediated ALLOW/DENY/ASK policy gates, two-stage context compaction, and SQLite WAL trace store from scratch without agent frameworks.",
+    "outcome": "Verified with 176 unit tests, 9 live Docker isolation tests, mypy --strict, and GitHub Actions CI.",
+    "description": [
+      "Solis is an interactive coding agent CLI built from scratch in Python without relying on third-party agent frameworks. It pairs a declarative Pydantic tool registry (read/write/edit file, search_files/ripgrep, run_command, web_search, install_package, and git tools) with layered AGENTS.md project instructions, circuit breakers, and a hardened OpenAI-compatible client featuring explicit retries, jittered backoff, and monotonic deadlines.",
+      "Execution runs inside an offline Docker sandbox configured with network_mode=\"none\", a read-only root filesystem, and an unprivileged UID 1000 user. Tool calls enforce streamed bounded output, two-tier timeouts, streaming tar validation, and .gitignore-aware two-way host sync with file and byte caps.",
+      "Sensitive actions cross a host-mediated human-in-the-loop ALLOW/DENY/ASK gate: Tavily web searches are wrapped in randomized per-call Spotlighting delimiters to guard against prompt injection; request_package validates pip/apt specs via packaging and Debian Policy before ephemeral image builds and spawn-first container swaps; and host-side git tools keep .git/ outside the container while blocking force pushes and unsafe paths and resyncing on branch switches.",
+      "Long sessions stay within token budgets via two-stage context compaction (clearing old tool outputs first, then LLM turn summarization on token thresholds or context overflow), with full trace persistence in a SQLite WAL store using BEGIN IMMEDIATE serialized writes."
+    ],
+    "highlights": [
+      "Framework-free CLI runtime (solis) with declarative Pydantic tool registry, layered AGENTS.md loading, circuit breakers, and hardened OpenAI-compatible client.",
+      "Offline Docker sandbox (network_mode=\"none\", read_only rootfs, UID 1000) with streamed bounded output, two-tier timeouts, streaming tar validation, and .gitignore-aware two-way sync.",
+      "Human-in-the-loop ALLOW/DENY/ASK policy gate covering Spotlighting-wrapped Tavily web_search, validated ephemeral request_package swaps, and host-side git tools with .git/ kept off the container.",
+      "Two-stage context compaction backed by a SQLite WAL trace store (BEGIN IMMEDIATE serialized writes), verified by 176 unit tests, 9 live Docker isolation tests, mypy --strict, and GitHub Actions CI."
+    ],
+    "images": []
+  },
+  {
+    "slug": "common",
+    "name": "Common",
+    "tagline": "Modular monolith e-commerce REST API with deadlock-free inventory locking, HMAC webhooks, and safe refund workflows.",
+    "year": "2026",
+    "category": "fullstack",
+    "status": "shipped",
+    "featured": false,
+    "stack": [
+      "TypeScript",
+      "Express.js",
+      "PostgreSQL",
+      "Drizzle ORM",
+      "GitHub Actions CI/CD"
+    ],
+    "links": [
+      {
+        "label": "GitHub",
+        "href": "https://github.com/aspxc1/common-storefront"
+      }
+    ],
+    "problem": "Concurrent checkouts, duplicate or out-of-order payment webhooks, and late captures after reservation expiry can easily cause inventory oversells, inconsistent order states, and unsafe refunds.",
+    "contribution": "Engineered the 30-endpoint modular monolith REST API across 11 PostgreSQL tables, the HMAC-verified webhook and refund pipeline, scrypt cookie auth and RBAC, and the gated GitHub Actions CI/CD deployment workflow.",
+    "outcome": "Verified by 52 automated tests (43 Vitest/Supertest integration tests against live PostgreSQL + 9 unit tests) with automated Neon migrations, Vercel deploys, and post-deploy /api/health smoke checks.",
+    "description": [
+      "Common is a modular monolith e-commerce backend exposing 30 RESTful API endpoints across 11 relational PostgreSQL tables via Drizzle ORM. Checkout prevents inventory oversells using deadlock-free ORDER BY id FOR UPDATE row locks, 30-minute stock reservations, and Idempotency-Key paired with SHA-256 request hashing.",
+      "A provider-agnostic payment and webhook pipeline (modelled through a Stripe-style sandbox provider) handles raw-byte HMAC-SHA256 signature verification, UNIQUE(event_id) deduplication, out-of-order event guards, and automatic refund compensation when late captures arrive after a reservation hold expires.",
+      "Security and operations rely on scrypt password hashing, SHA-256 hashed HttpOnly cookie sessions, Origin-based CSRF protection, customer/admin role-based access control, and a guarded fulfillment/refund state machine that executes external refunds outside database locks alongside atomic audit logging."
+    ],
+    "highlights": [
+      "30-endpoint modular monolith REST API across 11 relational tables with deadlock-free ORDER BY id FOR UPDATE row locks, 30-minute stock reservations, and Idempotency-Key + SHA-256 request hashing.",
+      "Provider-agnostic payment and webhook pipeline with raw-byte HMAC-SHA256 verification, UNIQUE(event_id) deduplication, out-of-order guards, and automatic refund compensation for late captures.",
+      "scrypt authentication, SHA-256 hashed HttpOnly cookie sessions, Origin-based CSRF protection, customer/admin RBAC, and guarded fulfillment/refund state machine executing external refunds outside DB locks.",
+      "52 automated tests (43 Vitest/Supertest integration tests on live PostgreSQL + 9 unit tests) and gated GitHub Actions CI/CD with ephemeral Postgres, Neon migrations, Vercel deploys, and /api/health smoke checks."
+    ],
+    "images": []
+  },
+  {
+    "slug": "mips-cpu",
+    "name": "32-Bit Single-Cycle MIPS Processor",
+    "tagline": "Modular VHDL single-cycle 32-bit MIPS CPU supporting 12 instructions plus a custom zero-overhead register-indexed load (lwr).",
+    "year": "2026",
+    "category": "hardware",
+    "status": "shipped",
+    "featured": false,
+    "stack": [
+      "VHDL"
+    ],
+    "links": [
+      {
+        "label": "GitHub",
+        "href": "https://github.com/aspxc1/MIPS-CPU-Project"
+      }
+    ],
+    "problem": "Implementing a clean single-cycle 32-bit MIPS processor and extending its instruction set with a register-indexed load without inflating datapath hardware.",
+    "contribution": "Engineered the processor across 15 modular VHDL hardware components and refactored the main control decoder for priority funct-level decoding to support the custom lwr instruction with zero added datapath hardware.",
+    "outcome": "Executes 12 R-, I-, and J-type instructions plus the custom lwr register-indexed load at zero extra datapath hardware cost.",
+    "description": [
+      "A 32-bit single-cycle MIPS processor implemented in VHDL across 15 modular hardware components, including a 32-bit ALU with signed-overflow SLT, a 32-register file, a two-stage control unit, datapath routing, and instruction and data memories.",
+      "To support the custom register-indexed load instruction (lwr) without adding datapath hardware, the main decoder was refactored for priority funct-level decoding, reusing existing execution and memory paths cleanly."
+    ],
+    "highlights": [
+      "15 modular VHDL hardware components covering a 32-bit ALU with signed-overflow SLT, 32-register file, two-stage control unit, datapath, and instruction/data memories.",
+      "Executes 12 standard R-, I-, and J-type MIPS instructions.",
+      "Custom register-indexed load (lwr) added at zero datapath hardware overhead via priority funct-level decoding in the main decoder."
+    ],
+    "images": []
+  }
+]
