@@ -73,14 +73,6 @@
   letter-spacing: 0.05em;
 }
 
-.project-start {
-  display: block;
-  margin-top: 0.25rem;
-  color: var(--primary);
-  font: 0.75rem/1.4 var(--font-mono);
-  font-weight: 400;
-}
-
 /* ---------- Yazi list + preview split ---------- */
 
 .projects__yazi {

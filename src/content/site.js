@@ -15,7 +15,6 @@ export const profile = {
   links: [
     { label: "GitHub", icon: "github", href: "https://github.com/aspxc1", kind: "link" },
     { label: "LinkedIn", icon: "linkedin", href: "https://www.linkedin.com/in/aaser-mohamed-695611352/", kind: "link" },
-    { label: "Codeforces", icon: "codeforces", href: "https://codeforces.com/profile/Aspxc1", kind: "link" },
     { label: "Resume", icon: "resume", href: "/resume.pdf", kind: "file" },
   ],
 }
@@ -26,14 +25,11 @@ export const site = {
   description: `${profile.name}, ${profile.role} at ${profile.school}.`,
 }
 
-const focusAreas = ["Backend/Fullstack SWE", "Applied AI/ML", "Competitive Programming"]
-
 export const hero = {
-  focusAreas,
   neofetch: [
     { key: "OS", value: `Computer Engineering @ ${profile.school}` },
     { key: "Uptime", value: "2nd year, graduating May 2029" },
-    { key: "Focus", value: focusAreas.join(", ") },
+    { key: "Focus", value: "Backend SWE and Applied AI/ML" },
     { key: "Location", value: profile.location },
     { key: "Theme", value: "Kanagawa Wave (carp)" },
   ],

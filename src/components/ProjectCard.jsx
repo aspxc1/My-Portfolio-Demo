@@ -5,7 +5,7 @@ import "./ProjectCard.css"
 const VISIBLE_STACK = 4
 
 /** One card in the projects grid view. */
-export default function ProjectCard({ project, startHere = false }) {
+export default function ProjectCard({ project }) {
   const hidden = project.stack.length - VISIBLE_STACK
   const stack = project.stack.slice(0, VISIBLE_STACK).join(" · ") + (hidden > 0 ? ` · +${hidden}` : "")
   const cover = project.images?.find((image) => typeof image?.src === "string" && image.src.trim())
@@ -28,7 +28,6 @@ export default function ProjectCard({ project, startHere = false }) {
         </div>
         <div className="project-card__body">
           <h2 className="project-card__name">{project.name}</h2>
-          {startHere ? <span className="project-start">Start here</span> : null}
           <p className="project-card__tagline">{project.tagline}</p>
         </div>
         <p className="project-card__meta">

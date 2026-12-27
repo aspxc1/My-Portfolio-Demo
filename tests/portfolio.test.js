@@ -227,7 +227,7 @@ test("the opening profile offers direct email and personal links", () => {
   assert.match(contacts, /href="mailto:aaserzanaty@gmail.com"/)
   assert.match(contacts, /href="https:\/\/github.com\/aspxc1"/)
   assert.match(contacts, /href="https:\/\/www.linkedin.com\/in\/aaser-mohamed-695611352\/"/)
-  assert.match(contacts, /href="https:\/\/codeforces.com\/profile\/Aspxc1"/)
+  assert.doesNotMatch(contacts, /codeforces/i)
 })
 
 test("Home is marked as the current tmux window at root", () => {
@@ -301,6 +301,8 @@ test("neofetch shows all profile facts together without a disclosure or Learning
   const facts = html.match(/<dl class="hero__facts">[\s\S]*?<\/dl>/g)
   assert.equal(facts?.length, 1)
   assert.deepEqual([...facts[0].matchAll(/<dt>([^<]+)<\/dt>/g)].map(([, label]) => label), ["OS", "Uptime", "Focus", "Location", "Theme"])
+  assert.match(facts[0], /Backend SWE and Applied AI\/ML/)
+  assert.doesNotMatch(facts[0], /hero__focus/)
   assert.match(facts[0], /Kanagawa Wave \(carp\)/)
   assert.doesNotMatch(facts[0], /Status|Open to internships/)
   assert.doesNotMatch(html, /<details\b|System details/)
@@ -326,12 +328,12 @@ test("project context and overview precede the optional gallery, with clear retu
   assert.match(html, /href="mailto:aaserzanaty@gmail\.com"/)
 })
 
-test("small project collections default to the yazi directory list + preview pane with one starting cue", () => {
+test("small project collections default to the yazi directory list + preview pane without a Start here badge", () => {
   const html = render("/#projects")
   assert.match(html, /projects__rows/)
   assert.match(html, /projects__preview/)
   assert.doesNotMatch(html, /projects__views/)
-  assert.equal((html.match(/Start here/g) || []).length, 1)
+  assert.doesNotMatch(html, /Start here/)
 })
 
 test("Projects preview renders AsciiImageReveal canvas + img for valid images, omits canvas under reduced motion, and omits frame when images are absent/blank", async () => {

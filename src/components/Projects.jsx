@@ -12,7 +12,6 @@ import "./Projects.css"
 
 const section = sections.projects
 const categories = ["all", ...new Set(projects.map((p) => p.category))]
-const startProject = projects.find((project) => project.featured) || projects[0]
 
 /**
  * Projects rendered as a yazi/ranger TUI file explorer (list + live preview pane),
@@ -114,7 +113,6 @@ export default function Projects({ enabled = true, onReady }) {
                     <li key={project.slug}>
                       <ProjectRow
                         project={project}
-                        startHere={projects.length > 1 && project === startProject}
                         selected={activeProject?.slug === project.slug}
                         onInspect={() => setSelectedSlug(project.slug)}
                       />
@@ -172,7 +170,7 @@ export default function Projects({ enabled = true, onReady }) {
           ) : (
             <ul className="projects__grid">
               {visible.map((project) => (
-                <ProjectCard key={project.slug} project={project} startHere={projects.length > 1 && project === startProject} />
+                <ProjectCard key={project.slug} project={project} />
               ))}
             </ul>
           )}

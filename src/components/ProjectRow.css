@@ -42,13 +42,6 @@
   font-weight: 700;
 }
 
-.project-row__name .project-start {
-  display: inline-block;
-  margin: 0 0 0 0.6rem;
-  font-weight: 400;
-  white-space: nowrap;
-}
-
 .project-row--selected .project-row__name,
 .project-row:hover .project-row__name,
 .project-row:focus-visible .project-row__name {

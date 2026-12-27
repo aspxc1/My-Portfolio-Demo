@@ -420,7 +420,7 @@ export function getShellSuggestion(input, context = {}) {
   }
 
   if (cmd === "open") {
-    const targets = ["github", "linkedin", "codeforces", "resume", "email", "home", "about", "projects", "experience"]
+    const targets = ["github", "linkedin", "resume", "email", "home", "about", "projects", "experience"]
     const match = targets.find((t) => t.startsWith(restLower) && t !== restLower)
     return match ? match.slice(rest.length) : ""
   }
@@ -466,7 +466,7 @@ function executeSingleStage(tokens, stdinLines, context, fs) {
       ["split [v|h|off]", "toggle real tmux split pane (or Ctrl+B % / \")"],
       ["zoom", "toggle active pane zoom (or Ctrl+B z)"],
       ["audio [on|off]", "toggle subtle mechanical keyclick / BEL"],
-      ["open <target>", "open github, linkedin, codeforces, resume, email"],
+      ["open <target>", "open github, linkedin, resume, email"],
       ["copy email", "copy email address to clipboard"],
       ["dmesg / reboot", "print boot sequence log"],
       ["clear", "clear scrollback (Ctrl+L · Ctrl+R history search)"],
@@ -927,7 +927,7 @@ function executeSingleStage(tokens, stdinLines, context, fs) {
 
   if (cmd === "open") {
     if (!argLower) {
-      return { lines: [{ tone: "muted", text: "usage: open <github | linkedin | codeforces | resume | email | section>" }] }
+      return { lines: [{ tone: "muted", text: "usage: open <github | linkedin | resume | email | section>" }] }
     }
     if (argLower === "email" || argLower === "mail") {
       return { openUrl: `mailto:${profile.email}`, external: false, lines: [{ tone: "teal", text: `→ opening mailto:${profile.email}` }] }

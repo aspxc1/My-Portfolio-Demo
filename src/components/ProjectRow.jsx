@@ -4,7 +4,7 @@ import "./ProjectRow.css"
 
 const VISIBLE_STACK = 3
 
-export default function ProjectRow({ project, startHere = false, selected = false, onInspect }) {
+export default function ProjectRow({ project, selected = false, onInspect }) {
   const status = statusLabel[project.status]
   const hidden = project.stack.length - VISIBLE_STACK
   const stack = project.stack.slice(0, VISIBLE_STACK).join(", ") + (hidden > 0 ? ` +${hidden}` : "")
@@ -24,7 +24,6 @@ export default function ProjectRow({ project, startHere = false, selected = fals
 
       <span className="project-row__name">
         {project.name}
-        {startHere ? <span className="project-start">Start here</span> : null}
       </span>
 
       <span className="project-row__year-mobile">{project.year}</span>
