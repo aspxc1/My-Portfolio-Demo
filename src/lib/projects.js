@@ -19,6 +19,7 @@ export function getProjectNeighbours(collection, slug) {
 /** How each project status is displayed. */
 export const statusLabel = {
   shipped: { glyph: "[+]", label: "Shipped" },
+  active: { glyph: "[*]", label: "Active" },
   "in-progress": { glyph: "[~]", label: "In progress" },
   archived: { glyph: "[-]", label: "Archived" },
 }

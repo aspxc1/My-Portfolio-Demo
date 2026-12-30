@@ -5,7 +5,7 @@
     "tagline": "Framework-free sandboxed interactive coding agent CLI with offline Docker isolation and host-mediated safety gates.",
     "year": "2026",
     "category": "ai-systems",
-    "status": "shipped",
+    "status": "active",
     "featured": true,
     "stack": [
       "Python",
