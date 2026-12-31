@@ -1,7 +1,7 @@
 import { memo, useContext, useEffect, useId, useLayoutEffect, useRef, useState } from "react"
 import { Link } from "react-router"
 import { profile } from "../content/site.js"
-import { SURFACES, THEMES, getSessionTask } from "../lib/terminalTheme.js"
+import { SURFACES, THEMES, WALLPAPERS, getSessionTask } from "../lib/terminalTheme.js"
 import { scrollElementInstant } from "../lib/scrollInstant.js"
 import { TerminalTheme, WorkspaceControl } from "./PortfolioSession.jsx"
 import "./TerminalStatusBar.css"
@@ -165,6 +165,23 @@ function TerminalStatusBar({ location, prefixArmed = false }) {
                     className="tmux-bar__chip"
                     aria-pressed={appearance.surface === item.id}
                     onClick={() => appearance.setSurface(item.id)}
+                  >
+                    {item.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="tmux-bar__group" role="group" aria-label="Wallpaper backdrop">
+              <span className="tmux-bar__group-label">wallpaper</span>
+              <div className="tmux-bar__chips">
+                {WALLPAPERS.map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    className="tmux-bar__chip"
+                    aria-pressed={appearance.wallpaper === item.id}
+                    onClick={() => appearance.setWallpaper(item.id)}
                   >
                     {item.label}
                   </button>

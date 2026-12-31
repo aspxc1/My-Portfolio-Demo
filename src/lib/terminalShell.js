@@ -1,5 +1,5 @@
 import { hero, profile, sections, stack } from "../content/site.js"
-import { SURFACES, THEMES, getTheme } from "./terminalTheme.js"
+import { SURFACES, THEMES, WALLPAPERS, getTheme } from "./terminalTheme.js"
 
 const destinationMap = {
   "~": "/",
@@ -65,6 +65,7 @@ const BASE_COMMANDS = [
   "theme",
   "accent",
   "surface",
+  "wallpaper",
   "bg",
   "split",
   "zoom",
@@ -91,6 +92,7 @@ function buildVirtualFs(context = {}) {
   const activeTheme = context.theme || THEMES[0].id
   const activeAccent = context.accent || THEMES[0].accents[0].id
   const activeSurface = context.surface || "auto"
+  const activeWallpaper = context.wallpaper || "washi"
   const activeAudio = Boolean(context.audio)
 
   const projectNodes = {}
@@ -189,6 +191,7 @@ function buildVirtualFs(context = {}) {
               `theme = "${activeTheme}"`,
               `accent = "${activeAccent}"`,
               `surface = "${activeSurface}"`,
+              `wallpaper = "${activeWallpaper}"`,
               `audio = ${activeAudio}`,
             ],
           },
@@ -382,6 +385,11 @@ export function getShellSuggestion(input, context = {}) {
     return match ? match.slice(rest.length) : ""
   }
 
+  if (cmd === "wallpaper" || cmd === "wp") {
+    const match = WALLPAPERS.map((w) => w.id).find((id) => id.startsWith(restLower) && id !== restLower)
+    return match ? match.slice(rest.length) : ""
+  }
+
   if (cmd === "split") {
     const match = ["vertical", "horizontal", "off"].find((m) => m.startsWith(restLower) && m !== restLower)
     return match ? match.slice(rest.length) : ""
@@ -461,6 +469,7 @@ function executeSingleStage(tokens, stdinLines, context, fs) {
       ["theme [name]", "switch theme (kanagawa, noir, gruvbox, mocha, amber, phosphor, dracula, paper)"],
       ["accent [name]", "switch active theme accent"],
       ["surface [mode]", "set surface physics (auto | hybrid | flat | crt)"],
+      ["wallpaper [name]", "set backdrop wallpaper (washi | wave | none)"],
       ["split [v|h|off]", "toggle real tmux split pane (or Ctrl+B % / \")"],
       ["zoom", "toggle active pane zoom (or Ctrl+B z)"],
       ["audio [on|off]", "toggle subtle mechanical keyclick / BEL"],
@@ -899,6 +908,25 @@ function executeSingleStage(tokens, stdinLines, context, fs) {
       }
     }
     return { lines: [{ tone: "error", text: `Unknown surface "${argStr}". Try: auto, hybrid, flat, crt` }] }
+  }
+
+  if (cmd === "wallpaper" || cmd === "wp") {
+    if (!argLower) {
+      return {
+        lines: [
+          { tone: "accent", text: `Current wallpaper: ${context.wallpaper || WALLPAPERS[0].id}` },
+          { text: `Available: ${WALLPAPERS.map((w) => w.id).join(" · ")}` },
+        ],
+      }
+    }
+    const mapped = argLower === "off" ? "none" : argLower
+    if (WALLPAPERS.some((w) => w.id === mapped)) {
+      return {
+        setWallpaper: mapped,
+        lines: [{ tone: "success", text: `✓ wallpaper set to ${mapped}` }],
+      }
+    }
+    return { lines: [{ tone: "error", text: `Unknown wallpaper "${argStr}". Try: ${WALLPAPERS.map((w) => w.id).join(", ")}` }] }
   }
 
   if (cmd === "split") {

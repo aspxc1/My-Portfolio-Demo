@@ -2,7 +2,7 @@ import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
 import { test } from "node:test"
 import { runInNewContext } from "node:vm"
-import { APPEARANCE_KEY, SURFACES, THEMES, getSessionTask, normalizeAppearance, readAppearance } from "../src/lib/terminalTheme.js"
+import { APPEARANCE_KEY, SURFACES, THEMES, WALLPAPERS, getSessionTask, normalizeAppearance, readAppearance } from "../src/lib/terminalTheme.js"
 
 test("session task resolves active tmux window metadata for home, sections, and project pages", () => {
   const cases = [
@@ -24,10 +24,12 @@ test("unknown or inherited object keys fall back to the home session task", () =
   }
 })
 
-test("themes, their accents, and surface modes expose unique valid identifiers", () => {
+test("themes, their accents, surfaces, and wallpapers expose unique valid identifiers", () => {
   assert.equal(THEMES[0].surface, "hybrid")
   assert.equal(new Set(THEMES.map((item) => item.id)).size, THEMES.length)
   assert.equal(new Set(SURFACES.map((item) => item.id)).size, SURFACES.length)
+  assert.equal(new Set(WALLPAPERS.map((item) => item.id)).size, WALLPAPERS.length)
+  assert.deepEqual(WALLPAPERS.map((item) => item.id), ["washi", "wave", "none"])
   const css = readFileSync(new URL("../src/styles/terminalThemes.css", import.meta.url), "utf8")
   for (const theme of THEMES) {
     assert.equal(new Set(theme.accents.map((item) => item.id)).size, theme.accents.length)
@@ -37,18 +39,18 @@ test("themes, their accents, and surface modes expose unique valid identifiers",
   }
 })
 
-test("appearance validates stored choices, defaults to Kanagawa Wave, and migrates legacy backgrounds", () => {
-  const defaults = { theme: "kanagawa", accent: "carp", surface: "auto", audio: false }
+test("appearance validates stored choices, defaults to Kanagawa Wave with washi wallpaper, and migrates legacy backgrounds", () => {
+  const defaults = { theme: "kanagawa", accent: "carp", surface: "auto", wallpaper: "washi", audio: false }
   assert.deepEqual(readAppearance(), defaults)
-  assert.deepEqual(normalizeAppearance({ theme: "unknown", accent: "unknown", surface: "unknown" }), defaults)
+  assert.deepEqual(normalizeAppearance({ theme: "unknown", accent: "unknown", surface: "unknown", wallpaper: "unknown" }), defaults)
   assert.deepEqual(normalizeAppearance({ theme: "dracula", accent: "carp", background: "crt", audio: true }), {
-    theme: "dracula", accent: "cyan", surface: "crt", audio: true,
+    theme: "dracula", accent: "cyan", surface: "crt", wallpaper: "washi", audio: true,
   })
-  assert.deepEqual(normalizeAppearance({ theme: "paper", accent: "rust", surface: "hybrid" }), {
-    theme: "paper", accent: "rust", surface: "hybrid", audio: false,
+  assert.deepEqual(normalizeAppearance({ theme: "paper", accent: "rust", surface: "hybrid", wallpaper: "wave" }), {
+    theme: "paper", accent: "rust", surface: "hybrid", wallpaper: "wave", audio: false,
   })
-  assert.deepEqual(normalizeAppearance({ theme: "paper", accent: "rust", surface: "flat" }), {
-    theme: "paper", accent: "rust", surface: "flat", audio: false,
+  assert.deepEqual(normalizeAppearance({ theme: "paper", accent: "rust", surface: "flat", wallpaper: "none" }), {
+    theme: "paper", accent: "rust", surface: "flat", wallpaper: "none", audio: false,
   })
 })
 

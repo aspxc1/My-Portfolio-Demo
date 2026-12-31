@@ -213,7 +213,34 @@
   flex: 1 1 auto;
 }
 
-/* ---------- Calm outer backdrop (token vignette + static 3% film grain) ---------- */
+/* ---------- Calm outer backdrop (optional wallpaper + vignette + grain) ---------- */
+
+.session--booting {
+  background: #000000;
+}
+
+.session__window--boot {
+  background: #000000;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.session__window--from-boot {
+  transform-origin: center 54%;
+  animation: terminal-window-pop 340ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  will-change: transform, opacity;
+}
+
+@keyframes terminal-window-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translate3d(0, 12px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+}
 
 .session__backdrop {
   position: fixed;
@@ -222,6 +249,16 @@
   pointer-events: none;
   overflow: hidden;
   contain: strict;
+}
+
+.session__backdrop-wallpaper {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  filter: brightness(0.68) contrast(1.2) saturate(1.2);
 }
 
 .session__backdrop-vignette {
@@ -242,6 +279,10 @@
     );
 }
 
+.session:not([data-wallpaper="none"]) .session__backdrop-vignette {
+  opacity: 0.14;
+}
+
 .session__backdrop-grain {
   position: absolute;
   inset: 0;
@@ -250,6 +291,80 @@
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
   background-repeat: repeat;
   background-size: 160px 160px;
+}
+
+.session:not([data-wallpaper="none"]) .session__backdrop-grain {
+  opacity: 0.02;
+}
+
+/* ---------- Single-surface frosted glass (only when a wallpaper is active) ---------- */
+
+.session[data-surface="hybrid"]:not([data-wallpaper="none"]):not([data-theme="paper"]) .session__window {
+  background: linear-gradient(
+    145deg,
+    color-mix(in oklab, var(--background) 64%, transparent) 0%,
+    color-mix(in oklab, var(--background) 58%, transparent) 55%,
+    color-mix(in oklab, var(--background) 66%, transparent) 100%
+  );
+  -webkit-backdrop-filter: blur(18px) saturate(1.45) contrast(1.06);
+  backdrop-filter: blur(18px) saturate(1.45) contrast(1.06);
+  border-color: color-mix(in oklab, var(--foreground) 22%, var(--border-subtle));
+  box-shadow:
+    0 22px 54px -16px rgba(0, 0, 0, 0.68),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.35);
+}
+
+.session[data-surface="hybrid"]:not([data-wallpaper="none"]):not([data-theme="paper"]) .session__topbar,
+.session[data-surface="hybrid"]:not([data-wallpaper="none"]):not([data-theme="paper"]) .tmux-bar {
+  background: color-mix(in oklab, var(--mantle) 56%, transparent);
+  border-color: color-mix(in oklab, var(--foreground) 12%, var(--border-subtle));
+}
+
+.session[data-surface="hybrid"]:not([data-wallpaper="none"]):not([data-theme="paper"]) .tui-frame,
+.session[data-surface="hybrid"]:not([data-wallpaper="none"]):not([data-theme="paper"]) .htop {
+  background: color-mix(in oklab, var(--mantle) 48%, transparent);
+}
+
+.session[data-surface="hybrid"]:not([data-wallpaper="none"]):not([data-theme="paper"]) .tui-frame__legend,
+.session[data-surface="hybrid"]:not([data-wallpaper="none"]):not([data-theme="paper"]) .tui-frame__legend-right {
+  background: color-mix(in oklab, var(--mantle) 88%, transparent);
+  border-radius: 2px;
+}
+
+.session[data-surface="hybrid"]:not([data-wallpaper="none"]):not([data-theme="paper"]) .projects__table-head {
+  background: color-mix(in oklab, var(--surface) 46%, transparent);
+}
+
+.session[data-surface="hybrid"]:not([data-wallpaper="none"]):not([data-theme="paper"]) .tmux-bar__settings:not([hidden]) {
+  background: color-mix(in oklab, var(--mantle) 92%, transparent);
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .session[data-surface="hybrid"]:not([data-wallpaper="none"]):not([data-theme="paper"]) .session__window {
+    background: var(--background);
+  }
+  .session[data-surface="hybrid"]:not([data-wallpaper="none"]):not([data-theme="paper"]) .session__topbar,
+  .session[data-surface="hybrid"]:not([data-wallpaper="none"]):not([data-theme="paper"]) .tmux-bar,
+  .session[data-surface="hybrid"]:not([data-wallpaper="none"]):not([data-theme="paper"]) .tui-frame,
+  .session[data-surface="hybrid"]:not([data-wallpaper="none"]):not([data-theme="paper"]) .htop {
+    background: var(--mantle);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .session[data-surface="hybrid"]:not([data-wallpaper="none"]):not([data-theme="paper"]) .session__window {
+    background: var(--background);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .session[data-surface="hybrid"]:not([data-wallpaper="none"]):not([data-theme="paper"]) .session__topbar,
+  .session[data-surface="hybrid"]:not([data-wallpaper="none"]):not([data-theme="paper"]) .tmux-bar,
+  .session[data-surface="hybrid"]:not([data-wallpaper="none"]):not([data-theme="paper"]) .tui-frame,
+  .session[data-surface="hybrid"]:not([data-wallpaper="none"]):not([data-theme="paper"]) .htop,
+  .session[data-surface="hybrid"]:not([data-wallpaper="none"]):not([data-theme="paper"]) .tmux-bar__settings:not([hidden]) {
+    background: var(--mantle);
+  }
 }
 
 /* ---------- CRT & paper surface options (no blur on flat backgrounds) ---------- */
@@ -290,10 +405,10 @@
 
 @media (min-width: 768px) {
   .session {
-    padding-top: calc(14px + env(safe-area-inset-top));
-    padding-right: calc(14px + env(safe-area-inset-right));
-    padding-bottom: calc(14px + env(safe-area-inset-bottom));
-    padding-left: calc(14px + env(safe-area-inset-left));
+    padding-top: calc(16px + env(safe-area-inset-top));
+    padding-right: calc(16px + env(safe-area-inset-right));
+    padding-bottom: calc(16px + env(safe-area-inset-bottom));
+    padding-left: calc(16px + env(safe-area-inset-left));
   }
 
   .session__window {
@@ -344,7 +459,11 @@
 
 @media (prefers-reduced-motion: reduce) {
   .session__topbar-btn,
-  .session__divider {
+  .session__divider,
+  .session__window--from-boot {
+    animation: none;
     transition: none;
+    transform: none;
+    will-change: auto;
   }
 }

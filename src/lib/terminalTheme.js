@@ -69,15 +69,24 @@ export const SURFACES = [
   { id: "crt", label: "crt" },
 ]
 
+export const WALLPAPERS = [
+  { id: "washi", label: "washi", src: "/wallpapers/washi.jpg" },
+  { id: "wave", label: "wave", src: "/wallpapers/wave.jpg" },
+  { id: "none", label: "none", src: null },
+]
+
 export const getTheme = (id) => THEMES.find((theme) => theme.id === id) || DEFAULT_THEME
+export const getWallpaper = (id) => WALLPAPERS.find((item) => item.id === id) || WALLPAPERS[0]
 
 export function normalizeAppearance(value) {
   const theme = getTheme(value?.theme)
   const rawSurface = value?.surface ?? (value?.background === "crt" ? "crt" : value?.background === "minimal" ? "flat" : "auto")
+  const rawWallpaper = value?.wallpaper ?? "washi"
   return {
     theme: theme.id,
     accent: theme.accents.find((item) => item.id === value?.accent)?.id || theme.accents[0].id,
     surface: SURFACES.some((item) => item.id === rawSurface) ? rawSurface : "auto",
+    wallpaper: WALLPAPERS.some((item) => item.id === rawWallpaper) ? rawWallpaper : "washi",
     audio: Boolean(value?.audio),
   }
 }

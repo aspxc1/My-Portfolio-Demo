@@ -3,7 +3,7 @@ import { useNavigate } from "react-router"
 import { profile, sections } from "../content/site.js"
 import { rankFuzzyItems } from "../lib/fuzzyMatch.js"
 import { projects } from "../lib/projects.js"
-import { SURFACES, THEMES } from "../lib/terminalTheme.js"
+import { SURFACES, THEMES, WALLPAPERS } from "../lib/terminalTheme.js"
 import { TerminalTheme, WorkspaceControl } from "./PortfolioSession.jsx"
 import "./CommandPalette.css"
 
@@ -172,6 +172,19 @@ export default function CommandPalette({ open, onClose, isMac = false }) {
       run: () => appearance?.setSurface(surface.id),
     }))
 
+    const wallpaperItems = WALLPAPERS.map((wp) => ({
+      id: `wallpaper-${wp.id}`,
+      group: "surface",
+      label: `Wallpaper: ${wp.label}`,
+      meta: wp.id === appearance?.wallpaper ? "active" : "backdrop",
+      keywords: `wallpaper backdrop glass frosted ${wp.label}`,
+      previewTitle: `wallpaper ${wp.id}`,
+      previewBody: wp.id === "none"
+        ? "Use a clean opaque shell surface with no backdrop image."
+        : `Frosted translucent shell over the ${wp.label} backdrop.`,
+      run: () => appearance?.setWallpaper(wp.id),
+    }))
+
     const actionItems = [
       {
         id: "action-copy-email",
@@ -211,7 +224,7 @@ export default function CommandPalette({ open, onClose, isMac = false }) {
       })),
     ]
 
-    return [...navItems, ...projectItems, ...workspaceItems, ...themeItems, ...surfaceItems, ...actionItems]
+    return [...navItems, ...projectItems, ...workspaceItems, ...themeItems, ...surfaceItems, ...wallpaperItems, ...actionItems]
   }, [appearance, workspace, navigate])
 
   const results = useMemo(() => rankFuzzyItems(items, query, (item) => item.label), [items, query])
