@@ -30,6 +30,14 @@ export function getAdjacentSection(currentPath = "~", delta = 1) {
   return SHELL_SECTIONS[(idx + delta + SHELL_SECTIONS.length) % SHELL_SECTIONS.length]
 }
 
+export function getPromptHint(currentPath = "~") {
+  const normalized = normalizeVfsPath(currentPath, ".")
+  const active = SHELL_SECTIONS.find(
+    (sec) => normalized === sec.path || (sec.path !== "~" && normalized.startsWith(`${sec.path}/`)),
+  ) || SHELL_SECTIONS[0]
+  return `${SHELL_SECTIONS.filter((sec) => sec.id !== active.id).map((sec) => sec.command).join(", ")}, help`
+}
+
 const routeToCwd = {
   "/": "~",
   "/#about": "~/about",

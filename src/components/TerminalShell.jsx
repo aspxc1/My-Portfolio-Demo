@@ -4,7 +4,8 @@ import activities from "../content/activities.json"
 import { profile } from "../content/site.js"
 import { projects } from "../lib/projects.js"
 import { playKeyTick, playTerminalBell } from "../lib/terminalAudio.js"
-import { executeShellCommand, getShellSuggestion } from "../lib/terminalShell.js"
+import { executeShellCommand, getPromptHint, getShellSuggestion } from "../lib/terminalShell.js"
+import { getSessionTask } from "../lib/terminalTheme.js"
 import { TerminalTheme, WorkspaceControl } from "./PortfolioSession.jsx"
 import "./TerminalShell.css"
 
@@ -63,6 +64,7 @@ export default function TerminalShell({ path = "~", mode = "dock", active = fals
     () => (searchMode ? "" : getShellSuggestion(input, { accents: appearance?.accents, currentPath: path, projects })),
     [input, appearance?.accents, path, searchMode],
   )
+  const promptHint = getPromptHint(getSessionTask(location).path)
 
   const searchMatch = useMemo(() => {
     if (!searchMode || !searchQuery) return ""
@@ -424,7 +426,7 @@ export default function TerminalShell({ path = "~", mode = "dock", active = fals
               }
             }}
             onKeyDown={onKeyDown}
-            placeholder={searchMode ? "search history…" : isSplit ? "help, ls -la, cat README.md…" : "projects, experience, about, help"}
+            placeholder={searchMode ? "search history…" : isSplit ? "help, ls -la, cat README.md…" : promptHint}
             autoComplete="off"
             autoCorrect="off"
             autoCapitalize="off"

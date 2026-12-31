@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { executeShellCommand, getShellSuggestion, normalizeVfsPath } from "../src/lib/terminalShell.js"
+import { executeShellCommand, getPromptHint, getShellSuggestion, normalizeVfsPath } from "../src/lib/terminalShell.js"
 
 test("shell navigation aliases, indices, tmux split, and theme commands return structured side-effect intents", () => {
   const navCases = [
@@ -144,4 +144,17 @@ test("zsh-style autosuggestion completes commands, themes, accents, and VFS path
   assert.equal(getShellSuggestion("wallpaper n"), "one")
   assert.equal(getShellSuggestion("zoo"), "m")
   assert.equal(getShellSuggestion("zoom o"), "ut")
+})
+
+test("getPromptHint lists the three other sections plus help", () => {
+  const cases = [
+    ["~", "projects, experience, about, help"],
+    ["~/projects", "home, experience, about, help"],
+    ["~/projects/solis", "home, experience, about, help"],
+    ["~/experience", "home, projects, about, help"],
+    ["~/about", "home, projects, experience, help"],
+  ]
+  for (const [currentPath, expected] of cases) {
+    assert.equal(getPromptHint(currentPath), expected, currentPath)
+  }
 })

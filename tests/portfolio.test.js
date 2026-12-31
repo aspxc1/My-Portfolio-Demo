@@ -152,14 +152,14 @@ test("projects without images have no gallery, gallery heading or reserved image
 
 test("HomePage renders only the active single view with exactly one inline prompt", () => {
   const cases = [
-    ["/", "home", "hero-title", ["projects", "activities", "about"]],
-    ["/#projects", "projects", "projects-title", ["home", "activities", "about"]],
-    ["/#activities", "activities", "activities-title", ["home", "projects", "about"]],
-    ["/#experience", "activities", "activities-title", ["home", "projects", "about"]],
-    ["/#extracurriculars", "activities", "activities-title", ["home", "projects", "about"]],
-    ["/#about", "about", "about-title", ["home", "projects", "activities"]],
+    ["/", "home", "hero-title", ["projects", "activities", "about"], "projects, experience, about, help"],
+    ["/#projects", "projects", "projects-title", ["home", "activities", "about"], "home, experience, about, help"],
+    ["/#activities", "activities", "activities-title", ["home", "projects", "about"], "home, projects, about, help"],
+    ["/#experience", "activities", "activities-title", ["home", "projects", "about"], "home, projects, about, help"],
+    ["/#extracurriculars", "activities", "activities-title", ["home", "projects", "about"], "home, projects, about, help"],
+    ["/#about", "about", "about-title", ["home", "projects", "activities"], "home, projects, experience, help"],
   ]
-  for (const [path, activeId, headingId, excludedIds] of cases) {
+  for (const [path, activeId, headingId, excludedIds, expectedHint] of cases) {
     const html = render(path)
     assert.match(html, new RegExp(`id="${activeId}"`))
     assert.match(html, new RegExp(`<h1[^>]+id="${headingId}"`))
@@ -168,7 +168,7 @@ test("HomePage renders only the active single view with exactly one inline promp
     }
     const promptCount = (html.match(/data-terminal-shell-input/g) || []).length
     assert.equal(promptCount, 1, `${path} must render exactly 1 prompt`)
-    assert.match(html, /placeholder="projects, experience, about, help"/)
+    assert.match(html, new RegExp(`placeholder="${expectedHint}"`))
   }
 })
 
