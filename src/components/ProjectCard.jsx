@@ -30,9 +30,7 @@ export default function ProjectCard({ project }) {
           <h2 className="project-card__name">{project.name}</h2>
           <p className="project-card__tagline">{project.tagline}</p>
         </div>
-        <p className="project-card__meta">
-          {stack} <span aria-hidden="true">{"//"}</span> {project.year}
-        </p>
+        <p className="project-card__meta">{stack}</p>
       </Link>
     </li>
   )

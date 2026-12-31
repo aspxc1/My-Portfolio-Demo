@@ -1,4 +1,4 @@
-import { useContext, useState } from "react"
+import { useContext, useRef, useState } from "react"
 import { Link, useNavigate } from "react-router"
 import { projects, statusLabel } from "../lib/projects.js"
 import { profile, sections } from "../content/site.js"
@@ -31,22 +31,29 @@ export default function Projects({ enabled = true, onReady }) {
 
   const visible = activeCategory === "all" ? projects : projects.filter((p) => p.category === activeCategory)
   const [selectedSlug, setSelectedSlug] = useState(visible[0]?.slug || null)
+  const rowLinkRefs = useRef(new Map())
   const activeProject = visible.find((p) => p.slug === selectedSlug) || visible[0] || null
   const previewImage = activeProject?.images?.find((img) => typeof img?.src === "string" && img.src.trim())
+  const sourceHref = activeProject?.links?.[0]?.href
 
   const setCategory = (next) => setBrowsing((current) => ({ ...current, category: next }))
   const setView = (next) => setBrowsing((current) => ({ ...current, view: next }))
 
-  function onListKeyDown(event) {
+  function onTableKeyDown(event) {
     if (!visible.length) return
     const idx = visible.findIndex((p) => p.slug === activeProject?.slug)
     if (event.key === "ArrowDown" || event.key === "j") {
       event.preventDefault()
-      setSelectedSlug(visible[(idx + 1) % visible.length].slug)
+      const next = visible[(idx + 1) % visible.length]
+      setSelectedSlug(next.slug)
+      rowLinkRefs.current.get(next.slug)?.focus()
     } else if (event.key === "ArrowUp" || event.key === "k") {
       event.preventDefault()
-      setSelectedSlug(visible[(idx - 1 + visible.length) % visible.length].slug)
+      const next = visible[(idx - 1 + visible.length) % visible.length]
+      setSelectedSlug(next.slug)
+      rowLinkRefs.current.get(next.slug)?.focus()
     } else if (event.key === "Enter" && activeProject) {
+      if (event.target.closest("a, button")) return
       event.preventDefault()
       navigate(`/projects/${activeProject.slug}`)
     }
@@ -97,15 +104,14 @@ export default function Projects({ enabled = true, onReady }) {
           </p>
 
           {activeView === "list" ? (
-            <div className="projects__yazi" onKeyDown={onListKeyDown}>
-              <div className="projects__table tui-frame">
+            <div className="projects__yazi">
+              <div className="projects__table tui-frame" onKeyDown={onTableKeyDown}>
                 <span className="tui-frame__legend" aria-hidden="true">~/projects</span>
                 <div aria-hidden="true" className="projects__table-head">
                   <span>st</span>
                   <span>name</span>
                   <span>summary</span>
                   <span className="projects__head-stack">stack</span>
-                  <span>year</span>
                   <span />
                 </div>
                 <ul className="projects__rows">
@@ -115,6 +121,10 @@ export default function Projects({ enabled = true, onReady }) {
                         project={project}
                         selected={activeProject?.slug === project.slug}
                         onInspect={() => setSelectedSlug(project.slug)}
+                        linkRef={(node) => {
+                          if (node) rowLinkRefs.current.set(project.slug, node)
+                          else rowLinkRefs.current.delete(project.slug)
+                        }}
                       />
                     </li>
                   ))}
@@ -134,7 +144,7 @@ export default function Projects({ enabled = true, onReady }) {
                       <span className="projects__preview-status">
                         {`${statusLabel[activeProject.status].glyph} ${statusLabel[activeProject.status].label}`}
                       </span>
-                      <span>{`${activeProject.year} · ${activeProject.category}`}</span>
+                      <span>{activeProject.category}</span>
                     </div>
                     <h2 className="projects__preview-title">{activeProject.name}</h2>
                     <p className="projects__preview-tagline">{activeProject.tagline}</p>
@@ -146,9 +156,23 @@ export default function Projects({ enabled = true, onReady }) {
                       </div>
                     ) : null}
 
-                    <Link to={`/projects/${activeProject.slug}`} className="projects__preview-open">
-                      {`man ${activeProject.slug} →`}
-                    </Link>
+                    <div className="projects__preview-actions">
+                      <Link to={`/projects/${activeProject.slug}`} className="projects__preview-open">
+                        {`${activeProject.ctaLabel || "View project"} →`}
+                      </Link>
+                      {sourceHref ? (
+                        <a
+                          href={sourceHref}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="projects__preview-source"
+                        >
+                          Source
+                          <span aria-hidden="true">{" ↗"}</span>
+                          <span className="sr-only"> (opens in new tab)</span>
+                        </a>
+                      ) : null}
+                    </div>
                   </div>
                 </aside>
               ) : null}

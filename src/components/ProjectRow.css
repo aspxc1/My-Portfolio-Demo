@@ -1,28 +1,37 @@
 :root {
-  --project-row-cols: 2.5rem 11rem minmax(0, 1fr) 10rem 3.5rem 1.25rem;
+  --project-row-cols: 2.5rem minmax(9.5rem, 11.5rem) minmax(0, 1.35fr) minmax(8.5rem, 11rem) 1.25rem;
 }
 
 .project-row {
   display: grid;
-  grid-template-columns: 2.5rem minmax(0, 1fr) auto;
-  align-items: baseline;
-  column-gap: 0.85rem;
-  row-gap: 0.2rem;
-  padding: 0.9rem 1rem;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
   border-left: 2px solid transparent;
   transition: background-color 120ms ease, border-color 120ms ease;
 }
 
-.project-row > * { min-width: 0; overflow-wrap: break-word; }
-
 .project-row--selected,
 .project-row:hover,
-.project-row:focus-visible {
+.project-row:focus-within {
   background: var(--surface);
   border-left-color: var(--primary);
 }
 
-.project-row:focus-visible {
+.project-row__link {
+  display: grid;
+  grid-template-columns: 2.25rem minmax(0, 1fr);
+  align-items: baseline;
+  column-gap: 0.65rem;
+  row-gap: 0.25rem;
+  padding: 0.9rem 0.5rem 0.9rem 0.9rem;
+}
+
+.project-row__link > * {
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+.project-row__link:focus-visible {
   outline: 2px solid var(--primary);
   outline-offset: -2px;
 }
@@ -44,35 +53,22 @@
 
 .project-row--selected .project-row__name,
 .project-row:hover .project-row__name,
-.project-row:focus-visible .project-row__name {
+.project-row__link:focus-visible .project-row__name {
   color: var(--primary);
 }
 
-.project-row__year-mobile {
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  color: var(--muted-foreground);
-}
-
 .project-row__tagline {
-  grid-column: 2 / 4;
+  grid-column: 2;
   font-size: 0.8125rem;
   line-height: 1.55;
   color: var(--muted-foreground);
 }
 
 .project-row__stack {
-  grid-column: 2 / 4;
+  grid-column: 2;
   font-family: var(--font-mono);
   font-size: 0.75rem;
   color: var(--terminal-teal);
-}
-
-.project-row__year {
-  display: none;
-  font-family: var(--font-mono);
-  font-size: 0.8125rem;
-  color: var(--muted-foreground);
 }
 
 .project-row__arrow {
@@ -84,32 +80,85 @@
 
 .project-row--selected .project-row__arrow,
 .project-row:hover .project-row__arrow,
-.project-row:focus-visible .project-row__arrow {
+.project-row__link:focus-visible .project-row__arrow {
   transform: translateX(0.2rem);
   color: var(--primary);
 }
 
+.project-row__inspect {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0.8rem 0.85rem 0 0;
+  padding: 0.25rem 0.55rem;
+  min-height: 2rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  line-height: 1;
+  color: var(--muted-foreground);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 120ms ease, color 120ms ease;
+}
+
+.project-row__inspect[aria-pressed="true"] {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.project-row__inspect:hover,
+.project-row__inspect:focus-visible {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.project-row__inspect:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
 @media (min-width: 1024px) {
   .project-row {
-    grid-template-columns: var(--project-row-cols);
+    display: block;
   }
-  .project-row__year-mobile {
-    display: none;
+  .project-row__link {
+    grid-template-columns: var(--project-row-cols);
+    column-gap: 0.75rem;
+    padding: 0.9rem 1rem;
   }
   .project-row__tagline,
   .project-row__stack {
     grid-column: auto;
   }
-  .project-row__year,
   .project-row__arrow {
     display: inline;
   }
+  .project-row__inspect {
+    display: none;
+  }
 }
 
-/* The preview pane already lists the full stack, so the column makes way for the tagline. */
-@media (min-width: 1200px) {
+/* On touch screens at >=1024px, keep the inspect button accessible so tapping previews without navigating. */
+@media (min-width: 1024px) and (hover: none) {
+  .project-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+  }
+  .project-row__link {
+    padding-right: 0.5rem;
+  }
+  .project-row__inspect {
+    display: inline-flex;
+  }
+}
+
+/* At 1024px–1199px the side-by-side preview pane narrows the table, so drop the redundant stack column there. */
+@media (min-width: 1024px) and (max-width: 1199px) {
   :root {
-    --project-row-cols: 2.5rem 11rem minmax(0, 1fr) 3.5rem 1.25rem;
+    --project-row-cols: 2.5rem minmax(9rem, 11rem) minmax(0, 1fr) 1.25rem;
   }
   .project-row__stack {
     display: none;
