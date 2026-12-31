@@ -1,4 +1,4 @@
-import { useContext, useEffect, useMemo, useRef, useState } from "react"
+import { useContext, useEffect, useId, useMemo, useRef, useState } from "react"
 import { useLocation, useNavigate } from "react-router"
 import activities from "../content/activities.json"
 import { profile } from "../content/site.js"
@@ -14,9 +14,24 @@ function isTypingContext(target) {
   )
 }
 
+function findVisibleShellInput() {
+  const inputs = Array.from(document.querySelectorAll("[data-terminal-shell-input]"))
+  if (inputs.length <= 1) return inputs[0] || null
+  const splitInput = inputs.find((el) => el.dataset.shellMode === "vertical" || el.dataset.shellMode === "horizontal")
+  if (splitInput) return splitInput
+  for (const el of inputs) {
+    const rect = el.getBoundingClientRect()
+    if (rect.width > 0 && rect.height > 0 && rect.bottom > 0 && rect.top < window.innerHeight) {
+      return el
+    }
+  }
+  return inputs.find((el) => el.dataset.shellMode === "dock") || inputs[0]
+}
+
 /**
  * Persistent interactive zsh prompt & tmux split pane.
- * - Dock mode: razor-thin single prompt bar at bottom (expands smoothly once commands run)
+ * - Inline mode: clean prompt below Hero Neofetch output aligned to `% neofetch`
+ * - Dock mode: single prompt bar at bottom (expands smoothly once commands run)
  * - Split mode: full resizable tmux terminal pane with Ctrl+R reverse search, Ctrl+C, Ctrl+L, Tab completion
  */
 export default function TerminalShell({ path = "~", mode = "dock", active = false, zoomed = false, onActivate }) {
@@ -24,6 +39,7 @@ export default function TerminalShell({ path = "~", mode = "dock", active = fals
   const workspace = useContext(WorkspaceControl)
   const navigate = useNavigate()
   const location = useLocation()
+  const inputId = useId()
 
   const entries = workspace?.shellEntries || []
   const setEntries = workspace?.setShellEntries
@@ -61,17 +77,23 @@ export default function TerminalShell({ path = "~", mode = "dock", active = fals
     if (logRef.current) logRef.current.scrollTop = logRef.current.scrollHeight
   }, [entries, mode])
 
+  const isSplit = mode === "vertical" || mode === "horizontal"
+  const splitOpen = Boolean(workspace?.splitMode && workspace.splitMode !== "dock")
+
   useEffect(() => {
     if (workspace?.shellFocusTick > 0) {
+      if (splitOpen && !isSplit) return
       inputRef.current?.focus()
     }
-  }, [workspace?.shellFocusTick])
+  }, [workspace?.shellFocusTick, splitOpen, isSplit])
 
-  // Global `/` shortcut focuses the prompt
+  // Global `/` shortcut focuses the visible prompt
   useEffect(() => {
     function onGlobalKey(event) {
       if (event.key !== "/" || event.ctrlKey || event.metaKey || event.altKey || event.defaultPrevented) return
       if (isTypingContext(event.target)) return
+      const target = findVisibleShellInput()
+      if (target && target !== inputRef.current) return
       event.preventDefault()
       onActivate?.()
       inputRef.current?.focus()
@@ -267,8 +289,6 @@ export default function TerminalShell({ path = "~", mode = "dock", active = fals
     }
   }
 
-  const isSplit = mode !== "dock"
-
   return (
     <section
       aria-label="Interactive terminal shell"
@@ -368,7 +388,7 @@ export default function TerminalShell({ path = "~", mode = "dock", active = fals
           }
         }}
       >
-        <label htmlFor="terminal-shell-input" className="terminal-shell__prompt">
+        <label htmlFor={inputId} className="terminal-shell__prompt">
           {searchMode ? (
             <span className="terminal-shell__search-label">{`(reverse-i-search)'${searchQuery}': `}</span>
           ) : (
@@ -390,7 +410,9 @@ export default function TerminalShell({ path = "~", mode = "dock", active = fals
 
           <input
             ref={inputRef}
-            id="terminal-shell-input"
+            id={inputId}
+            data-terminal-shell-input=""
+            data-shell-mode={mode}
             type="text"
             value={searchMode ? searchQuery : input}
             onChange={(event) => {
@@ -402,7 +424,7 @@ export default function TerminalShell({ path = "~", mode = "dock", active = fals
               }
             }}
             onKeyDown={onKeyDown}
-            placeholder={searchMode ? "search history…" : isSplit ? "help, ls -la, cat README.md…" : "about, next, help, ls -la, split v…"}
+            placeholder={searchMode ? "search history…" : isSplit ? "help, ls -la, cat README.md…" : "projects, about, help"}
             autoComplete="off"
             autoCorrect="off"
             autoCapitalize="off"

@@ -46,30 +46,16 @@ export default function CommandPalette({ open, onClose, isMac = false }) {
         },
       },
       {
-        id: "nav-about",
-        group: "nav",
-        label: sections.about.nav,
-        meta: "1:about · ~/about",
-        keywords: "about stack github htop btop 1",
-        previewTitle: "cd ~/about && htop",
-        previewBody: "Live GitHub telemetry (htop) and grouped tech stack (tree ~/stack).",
-        hint: "shortcut: 1",
-        run: () => {
-          workspace?.requestSectionScroll?.("about")
-          navigate("/#about")
-        },
-      },
-      {
         id: "nav-projects",
         group: "nav",
         label: sections.projects.nav,
-        meta: "2:projects · ~/projects",
-        keywords: "projects work yazi ranger ls 2",
+        meta: "1:projects · ~/projects",
+        keywords: "projects work yazi ranger ls 1",
         previewTitle: "cd ~/projects && yazi",
         previewBody: projects.length
           ? `${projects.length} project${projects.length === 1 ? "" : "s"} in TUI file browser.`
           : "Project directory (currently empty).",
-        hint: "shortcut: 2",
+        hint: "shortcut: 1",
         run: () => {
           workspace?.requestSectionScroll?.("projects")
           navigate("/#projects")
@@ -78,15 +64,29 @@ export default function CommandPalette({ open, onClose, isMac = false }) {
       {
         id: "nav-activities",
         group: "nav",
-        label: sections.activities.nav,
-        meta: "3:experience · ~/experience",
-        keywords: "experience clubs activities git log timeline 3",
+        label: "Experience",
+        meta: "2:experience · ~/experience",
+        keywords: "experience clubs activities git log timeline 2",
         previewTitle: "git log --graph --decorate",
         previewBody: "Work experience and student club roles rendered as a git graph.",
-        hint: "shortcut: 3",
+        hint: "shortcut: 2",
         run: () => {
           workspace?.requestSectionScroll?.("activities")
           navigate("/#activities")
+        },
+      },
+      {
+        id: "nav-about",
+        group: "nav",
+        label: sections.about.nav,
+        meta: "3:about · ~/about",
+        keywords: "about stack github htop btop whoami 3",
+        previewTitle: "cd ~/about && htop",
+        previewBody: "Live GitHub telemetry (htop) and grouped tech stack (tree ~/stack).",
+        hint: "shortcut: 3",
+        run: () => {
+          workspace?.requestSectionScroll?.("about")
+          navigate("/#about")
         },
       },
     ]

@@ -16,9 +16,9 @@ const destinationMap = {
 
 export const SHELL_SECTIONS = [
   { id: "home", command: "home", path: "~", route: "/" },
-  { id: "about", command: "about", path: "~/about", route: "/#about" },
   { id: "projects", command: "projects", path: "~/projects", route: "/#projects" },
   { id: "activities", command: "experience", path: "~/experience", route: "/#activities" },
+  { id: "about", command: "about", path: "~/about", route: "/#about" },
 ]
 
 export function getAdjacentSection(currentPath = "~", delta = 1) {
@@ -42,9 +42,10 @@ const BASE_COMMANDS = [
   "next",
   "prev",
   "home",
-  "about",
   "projects",
   "experience",
+  "about",
+  "resume",
   "ls",
   "tree",
   "cd",
@@ -446,9 +447,9 @@ function executeSingleStage(tokens, stdinLines, context, fs) {
 
   if (cmd === "help" || cmd === "?") {
     const helpRows = [
-      ["about | projects | experience | home", "jump straight to a section"],
+      ["home | projects | experience | about | resume", "jump to a section or open resume"],
       ["next / prev", "step to the next or previous section"],
-      ["cd <dir>", "navigate (~, about, projects, experience, ..)"],
+      ["cd <dir>", "navigate (~, projects, experience, about, ..)"],
       ["ls [-la] [path]", "list virtual filesystem entries"],
       ["tree [path]", "display directory tree"],
       ["cat / head / tail", "inspect files (README.md, stack.toml, .config/theme.conf)"],
@@ -521,8 +522,18 @@ function executeSingleStage(tokens, stdinLines, context, fs) {
     }
   }
 
+  if (cmd === "resume" && !args.length) {
+    return {
+      openUrl: "/resume.pdf",
+      external: true,
+      lines: [{ tone: "teal", text: "→ opening /resume.pdf" }],
+    }
+  }
+
   if (cmd === "whoami") {
     return {
+      navigate: "/#about",
+      setCwd: "~/about",
       lines: [
         { tone: "accent", text: `${profile.handle} (${profile.name})` },
         { text: `${profile.role} @ ${profile.school}` },
@@ -561,6 +572,8 @@ function executeSingleStage(tokens, stdinLines, context, fs) {
     const accentObj = themeObj.accents.find((item) => item.id === context.accent) || themeObj.accents[0]
     const liveTheme = `${themeObj.label} (${accentObj.label})`
     return {
+      navigate: "/",
+      setCwd: "~",
       lines: [
         { tone: "accent", text: `${profile.handle}@portfolio` },
         { tone: "muted", text: "─".repeat(profile.handle.length + 10) },
@@ -979,7 +992,7 @@ function executeSingleStage(tokens, stdinLines, context, fs) {
 
   return {
     isError: true,
-    lines: [{ tone: "error", text: `zsh: command not found: ${cmdRaw} — type "help" for available commands` }],
+    lines: [{ tone: "error", text: `zsh: command not found: ${cmdRaw} — try: home, projects, experience, about, resume, help` }],
   }
 }
 
@@ -992,6 +1005,21 @@ export function executeShellCommand(rawInput, context = {}) {
 
   const fs = buildVirtualFs(context)
   const stages = splitPipeline(input)
+  if (stages.length === 1) {
+    const normalized = input.toLowerCase().replace(/\s+/g, " ").replace(/\/+$/, "")
+    if (normalized === "ls ~/projects") {
+      const node = getNode(fs, "~/projects")
+      const entries = Object.keys(node?.children || {})
+      return {
+        navigate: "/#projects",
+        setCwd: "~/projects",
+        lines: [
+          { tone: "teal", text: "→ ~/projects" },
+          ...(entries.length ? [{ tone: "teal", text: entries.map((n) => `${n}/`).join("  ") }] : []),
+        ],
+      }
+    }
+  }
   let stdinLines = null
   let merged = { lines: [] }
 

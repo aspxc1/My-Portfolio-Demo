@@ -92,11 +92,11 @@ export function readAppearance() {
 }
 
 const sectionTasks = {
-  about: { index: 1, name: "whoami", path: "~/about" },
-  projects: { index: 2, name: "yazi", path: "~/projects" },
-  activities: { index: 3, name: "git-log", path: "~/experience" },
-  experience: { index: 3, name: "git-log", path: "~/experience" },
-  extracurriculars: { index: 3, name: "git-log", path: "~/experience" },
+  projects: { index: 1, name: "yazi", path: "~/projects" },
+  activities: { index: 2, name: "git-log", path: "~/experience" },
+  experience: { index: 2, name: "git-log", path: "~/experience" },
+  extracurriculars: { index: 2, name: "git-log", path: "~/experience" },
+  about: { index: 3, name: "whoami", path: "~/about" },
 }
 
 export function getSessionTask(location) {
@@ -105,7 +105,7 @@ export function getSessionTask(location) {
 
   if (pathname.startsWith("/projects/")) {
     const slug = pathname.slice("/projects/".length)
-    return { index: 2, name: "man", path: slug ? `~/projects/${slug}` : "~/projects" }
+    return { index: 1, name: "man", path: slug ? `~/projects/${slug}` : "~/projects" }
   }
 
   if (pathname === "/") {

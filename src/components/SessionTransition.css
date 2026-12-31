@@ -2,85 +2,34 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  min-height: 100vh;
-  min-height: 100svh;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  padding-top: calc(8px + env(safe-area-inset-top));
+  padding-right: calc(8px + env(safe-area-inset-right));
+  padding-bottom: calc(8px + env(safe-area-inset-bottom));
+  padding-left: calc(8px + env(safe-area-inset-left));
   background: var(--backdrop);
   isolation: isolate;
-  overflow-x: clip;
 }
-
-.session--booting {
-  background: #000000;
-  padding: 0;
-}
-
-.monitor,
-.monitor__bezel,
-.monitor__screen {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  width: 100%;
-  min-width: 0;
-  min-height: 0;
-}
-
-.monitor__led,
-.monitor__stand {
-  display: none;
-}
-
-.session--desktop-beat {
-  background: var(--backdrop);
-  animation: boot-surface-in 300ms ease-out both;
-}
-
-.session--desktop-beat[data-surface="hybrid"] {
-  background: #000000;
-  animation: none;
-}
-
-.session--desktop-beat .session__backdrop {
-  animation: boot-backdrop-in 300ms ease-out both;
-}
-
-.session__window--from-boot {
-  transform-origin: center 54%;
-  animation: terminal-window-pop 340ms cubic-bezier(0.16, 1, 0.3, 1) both;
-  will-change: transform, opacity;
-}
-
-@keyframes boot-surface-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-@keyframes boot-backdrop-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-@keyframes terminal-window-pop {
-  from {
-    opacity: 0;
-    transform: scale(0.955) translate3d(0, 14px, 0);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1) translate3d(0, 0, 0);
-  }
-}
-
-/* ---------- Terminal window surface (crisp & flat — zero neon glow) ---------- */
 
 .session__window {
   position: relative;
   z-index: 1;
   display: flex;
-  flex: 1;
+  flex: 1 1 0%;
   flex-direction: column;
   width: 100%;
+  height: 100%;
+  max-width: none;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
   background: var(--background);
+  border: 1px solid color-mix(in oklab, var(--border) 48%, var(--border-subtle));
+  border-radius: 6px;
+  box-shadow: 0 10px 28px -12px rgba(0, 0, 0, 0.45);
 }
 
 .session__topbar,
@@ -90,10 +39,11 @@
   z-index: 1;
 }
 
-/* ---------- Razor-thin Waybar / Zellij top chrome ---------- */
+/* ---------- Razor-thin top bar ---------- */
 
 .session__topbar {
   display: flex;
+  flex-shrink: 0;
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
@@ -157,23 +107,51 @@
   color: var(--primary);
 }
 
-/* ---------- tmux Tiling Workspace ---------- */
+/* ---------- Workspace & single scrollable screen ---------- */
 
 .session__workspace {
   display: flex;
-  flex: 1;
+  flex: 1 1 0%;
   flex-direction: column;
+  min-width: 0;
   min-height: 0;
+  overflow: hidden;
 }
 
 .session__screen {
   position: relative;
   display: flex;
-  flex: 1;
+  flex: 1 1 0%;
   flex-direction: column;
   min-width: 0;
   min-height: 0;
-  transform-origin: top;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  contain: layout paint style;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+.session__screen::-webkit-scrollbar {
+  width: 8px;
+}
+
+.session__screen::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.session__screen::-webkit-scrollbar-thumb {
+  background: color-mix(in oklab, var(--border) 75%, transparent);
+  border-radius: 2px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+.session__screen::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in oklab, var(--primary) 70%, var(--border));
+  border: 2px solid transparent;
+  background-clip: content-box;
 }
 
 .terminal-home {
@@ -184,7 +162,6 @@
 /* Active pane hairline accent only when split is open */
 .session__workspace--vertical .session__screen,
 .session__workspace--horizontal .session__screen {
-  overflow-y: auto;
   border: 1px solid transparent;
 }
 
@@ -236,10 +213,97 @@
   flex: 1 1 auto;
 }
 
+/* ---------- Calm outer backdrop (token vignette + static 3% film grain) ---------- */
+
+.session__backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  contain: strict;
+}
+
+.session__backdrop-vignette {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(
+      180deg,
+      color-mix(in oklab, var(--background) 24%, transparent) 0%,
+      transparent 42%,
+      color-mix(in oklab, var(--backdrop) 48%, transparent) 100%
+    ),
+    radial-gradient(
+      95% 80% at 50% 30%,
+      color-mix(in oklab, var(--background) 55%, var(--mantle)) 0%,
+      color-mix(in oklab, var(--mantle) 70%, var(--backdrop)) 56%,
+      var(--backdrop) 100%
+    );
+}
+
+.session__backdrop-grain {
+  position: absolute;
+  inset: 0;
+  opacity: 0.03;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 160px 160px;
+}
+
+/* ---------- CRT & paper surface options (no blur on flat backgrounds) ---------- */
+
+.session[data-surface="crt"] .terminal-command__prompt,
+.session[data-surface="crt"] .hero__accent {
+  text-shadow: 0 0 8px color-mix(in oklab, var(--primary) 38%, transparent);
+}
+
+.session[data-surface="crt"] .session__window::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at center, transparent 62%, color-mix(in oklab, var(--backdrop) 34%, transparent)),
+    repeating-linear-gradient(transparent 0 3px, color-mix(in oklab, var(--backdrop) 18%, transparent) 3px 4px);
+}
+
+.session[data-surface="paper"] .session__screen {
+  background: repeating-linear-gradient(
+    transparent 0 1.65rem,
+    color-mix(in oklab, var(--border) 9%, transparent) 1.65rem calc(1.65rem + 1px)
+  );
+}
+
+/* ---------- Responsive layout ---------- */
+
+@media (min-width: 640px) {
+  .session__topbar {
+    padding: 0.4rem 1.25rem;
+  }
+  .session__topbar-clock {
+    display: inline-flex;
+  }
+}
+
+@media (min-width: 768px) {
+  .session {
+    padding-top: calc(14px + env(safe-area-inset-top));
+    padding-right: calc(14px + env(safe-area-inset-right));
+    padding-bottom: calc(14px + env(safe-area-inset-bottom));
+    padding-left: calc(14px + env(safe-area-inset-left));
+  }
+
+  .session__window {
+    border-radius: 8px;
+  }
+}
+
 @media (min-width: 900px) {
   .session__workspace--vertical {
     flex-direction: row;
-    max-height: calc(100svh - 6.5rem);
   }
 
   .session__workspace--vertical > .session__screen {
@@ -268,387 +332,9 @@
       transparent 4px
     );
   }
-
-  .session__workspace--horizontal {
-    max-height: calc(100svh - 6.5rem);
-  }
 }
 
-/* ---------- Calm atmospheric void backdrop (token vignette + static 3% film grain) ---------- */
-
-.session__backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  overflow: hidden;
-  contain: strict;
-  transform: translateZ(0);
-}
-
-.session__backdrop-vignette {
-  position: absolute;
-  inset: 0;
-  background:
-    linear-gradient(
-      180deg,
-      color-mix(in oklab, var(--background) 24%, transparent) 0%,
-      transparent 42%,
-      color-mix(in oklab, var(--backdrop) 48%, transparent) 100%
-    ),
-    radial-gradient(
-      95% 80% at 50% 30%,
-      color-mix(in oklab, var(--background) 55%, var(--mantle)) 0%,
-      color-mix(in oklab, var(--mantle) 70%, var(--backdrop)) 56%,
-      var(--backdrop) 100%
-    );
-}
-
-.session__backdrop-grain {
-  position: absolute;
-  inset: 0;
-  opacity: 0.03;
-  pointer-events: none;
-  animation: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
-  background-repeat: repeat;
-  background-size: 160px 160px;
-}
-
-/* ---------- Authentic CRT surface physics (strictly for CRT mode/themes) ---------- */
-
-.session[data-surface="crt"] .terminal-command__prompt,
-.session[data-surface="crt"] .hero__accent {
-  text-shadow: 0 0 8px color-mix(in oklab, var(--primary) 38%, transparent);
-}
-
-.session[data-surface="crt"] .session__window::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 4;
-  pointer-events: none;
-  background:
-    radial-gradient(ellipse at center, transparent 62%, color-mix(in oklab, var(--backdrop) 34%, transparent)),
-    repeating-linear-gradient(transparent 0 3px, color-mix(in oklab, var(--backdrop) 18%, transparent) 3px 4px);
-}
-
-.session[data-surface="paper"] .session__screen {
-  background: repeating-linear-gradient(
-    transparent 0 1.65rem,
-    color-mix(in oklab, var(--border) 9%, transparent) 1.65rem calc(1.65rem + 1px)
-  );
-}
-
-/* ---------- Desktop framing — hairline border, calm shadow, zero neon rim ---------- */
-
-@media (min-width: 640px) {
-  .session__topbar {
-    padding: 0.4rem 1.25rem;
-  }
-  .session__topbar-clock {
-    display: inline-flex;
-  }
-}
-
-@media (min-width: 840px) {
-  .session {
-    padding: clamp(0.75rem, 1.5vw, 1.25rem);
-  }
-
-  .session[data-surface="hybrid"] {
-    padding: clamp(0.875rem, 1.8vw, 2rem);
-  }
-
-  .session__window {
-    max-width: 78rem;
-    margin-inline: auto;
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    overflow: hidden;
-  }
-
-  .session[data-surface="hybrid"] .session__window {
-    background: var(--background);
-    background: color-mix(in oklab, var(--background) 62%, transparent);
-    -webkit-backdrop-filter: blur(3.5px) saturate(1.22);
-    backdrop-filter: blur(3.5px) saturate(1.22);
-    box-shadow:
-      0 16px 36px -14px rgb(0 0 0 / 0.48),
-      inset 0 1px 0 rgb(255 255 255 / 0.12);
-  }
-
-  .session[data-theme="paper"][data-surface="hybrid"] .session__window {
-    background: var(--background);
-    background: color-mix(in oklab, var(--background) 70%, transparent);
-    -webkit-backdrop-filter: blur(3.5px) saturate(1.14);
-    backdrop-filter: blur(3.5px) saturate(1.14);
-    box-shadow:
-      0 16px 36px -14px rgb(0 0 0 / 0.18),
-      inset 0 1px 0 rgb(255 255 255 / 0.55);
-  }
-
-  .session[data-surface="hybrid"] .session__topbar,
-  .session[data-surface="hybrid"] .tmux-bar {
-    background: var(--mantle);
-    background: color-mix(in oklab, var(--mantle) 76%, transparent);
-  }
-
-  .session[data-surface="hybrid"] .terminal-shell {
-    background: var(--mantle);
-    background: color-mix(in oklab, var(--mantle) 56%, transparent);
-  }
-
-  .session[data-surface="hybrid"] .terminal-shell__form {
-    background: transparent;
-  }
-
-  .session[data-surface="hybrid"] .tui-frame {
-    background: var(--background);
-    background: color-mix(in oklab, var(--background) 42%, transparent);
-  }
-
-  .session[data-surface="hybrid"] .tui-frame__legend,
-  .session[data-surface="hybrid"] .tui-frame__legend-right {
-    background: var(--background);
-    background: color-mix(in oklab, var(--background) 80%, transparent);
-    border-radius: 2px;
-  }
-
-  .session[data-surface="hybrid"] .htop {
-    background: var(--mantle);
-    background: color-mix(in oklab, var(--mantle) 46%, transparent);
-  }
-
-  .session[data-surface="hybrid"] .htop__pane {
-    background: var(--background);
-    background: color-mix(in oklab, var(--background) 56%, transparent);
-  }
-
-  .session[data-surface="hybrid"] .tmux-bar__settings:not([hidden]) {
-    background: var(--mantle);
-    background: color-mix(in oklab, var(--mantle) 94%, transparent);
-    -webkit-backdrop-filter: blur(12px);
-    backdrop-filter: blur(12px);
-  }
-
-  .session[data-surface="crt"] .session__window {
-    border-radius: 10px / 8px;
-  }
-}
-
-@media (min-width: 960px) {
-  .session,
-  .session[data-surface="hybrid"],
-  .session--booting,
-  .session--desktop-beat,
-  .session--desktop-beat[data-surface="hybrid"] {
-    height: 100vh;
-    height: 100svh;
-    overflow: hidden;
-    align-items: center;
-    justify-content: center;
-    padding: clamp(0.75rem, 2vh, 1.75rem) clamp(1rem, 2.5vw, 2.5rem) clamp(0.6rem, 1.5vh, 1.25rem);
-    background: radial-gradient(
-      120% 90% at 50% 15%,
-      color-mix(in oklab, var(--backdrop) 84%, #09090d),
-      color-mix(in oklab, var(--backdrop) 52%, #040407) 72%,
-      #050508 100%
-    );
-    animation: none;
-  }
-
-  .session[data-theme="paper"],
-  .session[data-theme="paper"].session--booting,
-  .session[data-theme="paper"].session--desktop-beat {
-    background: radial-gradient(
-      120% 90% at 50% 15%,
-      color-mix(in oklab, var(--backdrop) 92%, #efe6d5),
-      color-mix(in oklab, var(--backdrop) 82%, #bfb196) 100%
-    );
-  }
-
-  .monitor {
-    width: min(100%, 83rem);
-    height: 100%;
-    max-height: 56rem;
-    align-items: center;
-  }
-
-  .monitor__bezel {
-    position: relative;
-    flex: 1 1 0%;
-    min-height: 0;
-    width: 100%;
-    padding: 9px 9px 11px;
-    border-radius: 7px;
-    background: linear-gradient(165deg, #22242d 0%, #14161c 54%, #0d0e13 100%);
-    border: 1px solid rgba(255, 255, 255, 0.09);
-    box-shadow:
-      0 20px 44px -18px rgba(0, 0, 0, 0.72),
-      0 4px 10px -4px rgba(0, 0, 0, 0.45),
-      inset 0 1px 0 rgba(255, 255, 255, 0.1),
-      inset 0 -1px 0 rgba(0, 0, 0, 0.65);
-  }
-
-  .monitor__screen {
-    position: relative;
-    flex: 1 1 0%;
-    min-height: 0;
-    width: 100%;
-    overflow: hidden;
-    border-radius: 2px;
-    background: var(--backdrop);
-    padding: 1.5rem 1.25rem;
-  }
-
-  .session--booting .monitor__screen {
-    padding: 0;
-    background: #000000;
-  }
-
-  .session--desktop-beat[data-surface="hybrid"] .monitor__screen {
-    background: #000000;
-  }
-
-  .session[data-surface="crt"] .monitor__screen {
-    border-radius: 6px;
-  }
-
-  .monitor__led {
-    display: block;
-    position: absolute;
-    right: 16px;
-    bottom: 3.5px;
-    width: 4px;
-    height: 4px;
-    border-radius: 999px;
-    background: var(--success);
-    box-shadow: 0 0 6px color-mix(in oklab, var(--success) 65%, transparent);
-  }
-
-  .monitor__led--boot {
-    background: var(--terminal-yellow);
-    box-shadow: 0 0 6px color-mix(in oklab, var(--terminal-yellow) 70%, transparent);
-  }
-
-  .monitor__stand {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    flex-shrink: 0;
-    pointer-events: none;
-    contain: layout style;
-  }
-
-  .monitor__neck {
-    width: 4.5rem;
-    height: 1.15rem;
-    background: linear-gradient(to bottom, #0a0b0f 0%, #1d1f28 45%, #15171e 100%);
-    clip-path: polygon(10% 0%, 90% 0%, 100% 100%, 0% 100%);
-    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.75);
-  }
-
-  .monitor__foot {
-    width: 11.5rem;
-    height: 5px;
-    border-radius: 1px 1px 3px 3px;
-    background: linear-gradient(to bottom, #272a35 0%, #16181f 62%, #0e1015 100%);
-    border-top: 1px solid rgba(255, 255, 255, 0.12);
-    box-shadow:
-      0 8px 18px -2px rgba(0, 0, 0, 0.72),
-      0 2px 4px rgba(0, 0, 0, 0.5);
-  }
-
-  .session__backdrop {
-    position: absolute;
-    inset: 0;
-  }
-
-  .session__window {
-    flex: 1 1 0%;
-    min-height: 0;
-    height: 100%;
-    max-height: 100%;
-    max-width: 78rem;
-    margin-inline: auto;
-  }
-
-  .session__topbar {
-    flex-shrink: 0;
-  }
-
-  .session__workspace {
-    flex: 1 1 0%;
-    min-height: 0;
-    overflow: hidden;
-  }
-
-  .session__workspace--vertical,
-  .session__workspace--horizontal {
-    max-height: 100%;
-  }
-
-  .session__screen {
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    contain: layout paint style;
-    will-change: scroll-position;
-    transform: translateZ(0);
-    scrollbar-width: thin;
-    scrollbar-color: var(--border) transparent;
-  }
-
-  .session__screen::-webkit-scrollbar {
-    width: 8px;
-  }
-
-  .session__screen::-webkit-scrollbar-track {
-    background: transparent;
-  }
-
-  .session__screen::-webkit-scrollbar-thumb {
-    background: color-mix(in oklab, var(--border) 75%, transparent);
-    border-radius: 2px;
-    border: 2px solid transparent;
-    background-clip: content-box;
-  }
-
-  .session__screen::-webkit-scrollbar-thumb:hover {
-    background: color-mix(in oklab, var(--primary) 70%, var(--border));
-    border: 2px solid transparent;
-    background-clip: content-box;
-  }
-}
-
-@media (prefers-reduced-transparency: reduce) {
-  .session[data-surface="hybrid"] .session__window,
-  .session[data-theme="paper"][data-surface="hybrid"] .session__window {
-    background: var(--background);
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
-
-  .session[data-surface="hybrid"] .session__topbar,
-  .session[data-surface="hybrid"] .tmux-bar,
-  .session[data-surface="hybrid"] .terminal-shell,
-  .session[data-surface="hybrid"] .terminal-shell__form,
-  .session[data-surface="hybrid"] .htop,
-  .session[data-surface="hybrid"] .tmux-bar__settings:not([hidden]) {
-    background: var(--mantle);
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
-
-  .session[data-surface="hybrid"] .tui-frame,
-  .session[data-surface="hybrid"] .tui-frame__legend,
-  .session[data-surface="hybrid"] .tui-frame__legend-right,
-  .session[data-surface="hybrid"] .htop__pane {
-    background: var(--background);
-  }
-}
-
-/* ---------- Route focus & crisp transitions ---------- */
+/* ---------- Route focus ---------- */
 
 .session__screen h1[tabindex="-1"]:focus,
 .session__screen h2[tabindex="-1"]:focus,
@@ -656,81 +342,9 @@
   outline: none;
 }
 
-.session__screen--leaving {
-  animation: terminal-clear 140ms ease-in both;
-  will-change: clip-path, opacity;
-}
-
-.session__screen--entering {
-  animation: terminal-reveal 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
-  will-change: clip-path, opacity;
-}
-
-.session__screen--entering::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  border-bottom: 1px solid color-mix(in oklab, var(--primary) 60%, transparent);
-  animation: terminal-scan 260ms ease-out both;
-}
-
-@keyframes terminal-clear {
-  from {
-    -webkit-clip-path: inset(0% 0% 0% 0%);
-    clip-path: inset(0% 0% 0% 0%);
-    opacity: 1;
-  }
-  to {
-    -webkit-clip-path: inset(0% 0% 100% 0%);
-    clip-path: inset(0% 0% 100% 0%);
-    opacity: 0;
-  }
-}
-
-@keyframes terminal-reveal {
-  from {
-    -webkit-clip-path: inset(0% 0% 100% 0%);
-    clip-path: inset(0% 0% 100% 0%);
-    opacity: 0.5;
-  }
-  to {
-    -webkit-clip-path: inset(0% 0% 0% 0%);
-    clip-path: inset(0% 0% 0% 0%);
-    opacity: 1;
-  }
-}
-
-@keyframes terminal-scan {
-  from {
-    transform: translate3d(0, -100%, 0);
-    opacity: 0.7;
-  }
-  to {
-    transform: translate3d(0, 0, 0);
-    opacity: 0;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .session--desktop-beat,
-  .session--desktop-beat .session__backdrop,
-  .session__window--from-boot,
-  .session__screen--leaving,
-  .session__screen--entering,
-  .session__screen--entering::after {
-    animation: none;
+  .session__topbar-btn,
+  .session__divider {
     transition: none;
-    -webkit-clip-path: none;
-    clip-path: none;
-    will-change: auto;
-    opacity: 1;
-  }
-
-  .session__window--from-boot,
-  .session__screen--leaving,
-  .session__screen--entering,
-  .session__screen--entering::after {
-    transform: none;
   }
 }

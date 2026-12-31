@@ -16,6 +16,13 @@
   contain: layout style;
 }
 
+.terminal-shell--inline {
+  flex-shrink: 0;
+  background: transparent;
+  border-top: 1px solid var(--border-subtle);
+  contain: layout style;
+}
+
 .terminal-shell--vertical,
 .terminal-shell--horizontal {
   flex: 1 1 0%;
@@ -26,7 +33,8 @@
   border-color: color-mix(in oklab, var(--primary) 55%, var(--border));
 }
 
-.terminal-shell--dock.terminal-shell--active {
+.terminal-shell--dock.terminal-shell--active,
+.terminal-shell--inline.terminal-shell--active {
   border-color: transparent;
   border-top-color: color-mix(in oklab, var(--primary) 55%, var(--border-subtle));
 }
@@ -102,6 +110,12 @@
   border-bottom: 1px solid var(--border-subtle);
 }
 
+.terminal-shell--inline .terminal-shell__log {
+  max-height: 12rem;
+  padding: 0.65rem 0 0.5rem;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
 .terminal-shell--vertical .terminal-shell__log,
 .terminal-shell--horizontal .terminal-shell__log {
   flex: 1;
@@ -166,10 +180,15 @@
   background: var(--mantle);
 }
 
+.terminal-shell--inline .terminal-shell__form {
+  padding: 0.75rem 0 0.25rem;
+  background: transparent;
+}
+
 .terminal-shell__prompt {
   flex-shrink: 0;
   white-space: nowrap;
-  font-size: 0.8125rem;
+  font-size: inherit;
 }
 
 .terminal-shell__user {
@@ -227,8 +246,10 @@
 
 .terminal-shell__input {
   position: relative;
+  min-width: 0;
   border: 0;
   outline: none;
+  background: transparent;
   color: var(--foreground);
   caret-color: var(--primary);
 }
@@ -258,12 +279,30 @@
   .terminal-shell__form {
     padding: 0.45rem 1.25rem;
   }
+  .terminal-shell--inline .terminal-shell__form {
+    padding: 0.75rem 0 0.25rem;
+  }
   .terminal-shell__key-hints {
     display: inline-flex;
   }
 }
 
+@media (min-width: 768px) {
+  .terminal-shell--inline {
+    font-size: 0.9375rem;
+  }
+}
+
+@media (min-width: 1440px) {
+  .terminal-shell--inline {
+    font-size: 1.0625rem;
+  }
+}
+
 @media (max-width: 639px), (pointer: coarse) {
+  .terminal-shell__form {
+    min-height: 2.5rem;
+  }
   .terminal-shell__pane-btn {
     min-height: 2.25rem;
     min-width: 2.25rem;

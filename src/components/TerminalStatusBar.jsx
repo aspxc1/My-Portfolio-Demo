@@ -6,14 +6,14 @@ import { scrollElementInstant } from "../lib/scrollInstant.js"
 import { TerminalTheme, WorkspaceControl } from "./PortfolioSession.jsx"
 import "./TerminalStatusBar.css"
 
-const tmuxWindows = [
-  { index: 0, sectionId: "home", label: "home", name: "Home", to: "/" },
-  { index: 1, sectionId: "about", label: "about", name: "About", to: "/#about" },
-  { index: 2, sectionId: "projects", label: "projects", name: "Projects", to: "/#projects" },
-  { index: 3, sectionId: "activities", label: "experience", name: "Experience & clubs", to: "/#activities" },
+const navItems = [
+  { index: 0, sectionId: "home", label: "Home", name: "Home", to: "/" },
+  { index: 1, sectionId: "projects", label: "Projects", name: "Projects", to: "/#projects" },
+  { index: 2, sectionId: "activities", label: "Experience", name: "Experience", to: "/#activities" },
+  { index: 3, sectionId: "about", label: "About", name: "About", to: "/#about" },
 ]
 
-const sectionToIndex = { home: 0, about: 1, projects: 2, activities: 3 }
+const sectionToIndex = { home: 0, projects: 1, activities: 2, about: 3 }
 
 function TerminalStatusBar({ location, prefixArmed = false }) {
   const appearance = useContext(TerminalTheme)
@@ -68,21 +68,21 @@ function TerminalStatusBar({ location, prefixArmed = false }) {
           {prefixArmed ? "Tmux prefix mode armed." : ""}
         </p>
         <span className={prefixArmed ? "tmux-bar__session tmux-bar__session--prefix" : "tmux-bar__session"} aria-hidden="true">
-          {prefixArmed ? "PREFIX" : `[0] ${profile.handle}`}
+          {prefixArmed ? "PREFIX" : profile.handle}
         </span>
-        <nav aria-label="Tmux windows" className="tmux-bar__windows">
-          {tmuxWindows.map((win) => {
-            const isActive = win.index === activeIndex
+        <nav aria-label="Primary navigation" className="tmux-bar__windows">
+          {navItems.map((item) => {
+            const isActive = item.index === activeIndex
             return (
               <Link
-                key={win.index}
-                to={win.to}
+                key={item.index}
+                to={item.to}
                 className={isActive ? "tmux-bar__win tmux-bar__win--active" : "tmux-bar__win"}
-                aria-label={win.name}
+                aria-label={item.name}
                 aria-current={isActive ? "page" : undefined}
-                onClick={() => workspace?.requestSectionScroll?.(win.sectionId)}
+                onClick={() => workspace?.requestSectionScroll?.(item.sectionId)}
               >
-                {`${win.index}:${win.label}${isActive ? "*" : ""}`}
+                {item.label}
               </Link>
             )
           })}
@@ -95,6 +95,7 @@ function TerminalStatusBar({ location, prefixArmed = false }) {
             ref={controlRef}
             type="button"
             className="tmux-bar__control"
+            aria-label={`Appearance settings (${appearance.theme})`}
             aria-expanded={open}
             aria-controls={panelId}
             onClick={() => setOpen((value) => !value)}
@@ -103,7 +104,7 @@ function TerminalStatusBar({ location, prefixArmed = false }) {
               <span className="tmux-bar__swatch-a" />
               <span className="tmux-bar__swatch-b" />
             </span>
-            <span>{appearance.theme}</span>
+            <span className="tmux-bar__control-label">{appearance.theme}</span>
           </button>
         ) : null}
 

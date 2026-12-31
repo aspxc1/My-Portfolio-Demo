@@ -46,6 +46,8 @@
 }
 
 html {
+  height: 100%;
+  overflow: hidden;
   scroll-behavior: smooth;
   color: var(--foreground);
   font-family: var(--font-mono);
@@ -58,7 +60,8 @@ html {
 }
 
 body {
-  min-height: 100svh;
+  height: 100%;
+  overflow: hidden;
   background: var(--backdrop);
   color: var(--foreground);
   font: 0.875rem/1.55 var(--font-mono);

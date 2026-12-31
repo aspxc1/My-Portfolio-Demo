@@ -2,12 +2,12 @@
   position: relative;
   display: flex;
   flex-shrink: 0;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.5rem 0.75rem;
+  gap: 0.4rem 0.75rem;
   margin-top: auto;
-  padding: 0.35rem 0.75rem;
+  padding: 0.25rem 0.5rem;
   border-top: 1px solid var(--border);
   background: var(--mantle);
   font: 0.75rem/1.25 var(--font-mono);
@@ -19,11 +19,12 @@
 .tmux-bar__right {
   display: flex;
   align-items: center;
-  gap: 0.45rem;
+  gap: 0.4rem;
   min-width: 0;
 }
 
 .tmux-bar__session {
+  display: none;
   padding: 0.18rem 0.5rem;
   border-radius: 2px;
   background: var(--primary);
@@ -39,7 +40,8 @@
 .tmux-bar__windows {
   display: flex;
   align-items: center;
-  gap: 0.2rem;
+  gap: 0.125rem;
+  min-width: 0;
   overflow-x: auto;
   scrollbar-width: none;
 }
@@ -49,11 +51,17 @@
 }
 
 .tmux-bar__win {
-  padding: 0.2rem 0.48rem;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.25rem;
+  padding: 0.25rem 0.45rem;
   border-radius: 2px;
   color: var(--muted-foreground);
+  font-size: 0.75rem;
   white-space: nowrap;
-  transition: color 120ms ease, background-color 120ms ease;
+  transition: color 120ms ease, background-color 120ms ease, box-shadow 120ms ease;
 }
 
 .tmux-bar__win:hover {
@@ -65,18 +73,22 @@
   background: var(--card);
   color: var(--foreground);
   font-weight: 600;
+  box-shadow: inset 0 -2px 0 var(--primary);
 }
 
 .tmux-bar__control {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 0.4rem;
-  min-height: 1.9rem;
+  min-width: 2.25rem;
+  min-height: 2.25rem;
   padding: 0.125rem 0.45rem;
   border-radius: 2px;
   background: transparent;
   color: var(--foreground);
   cursor: pointer;
+  white-space: nowrap;
   transition: background-color 120ms ease, color 120ms ease;
 }
 
@@ -84,6 +96,10 @@
 .tmux-bar__control[aria-expanded="true"] {
   background: var(--surface);
   color: var(--primary);
+}
+
+.tmux-bar__control-label {
+  display: inline;
 }
 
 .tmux-bar__swatch-pair {
@@ -107,6 +123,7 @@
   padding-left: 0.25rem;
   color: var(--muted-foreground);
   font-size: 0.6875rem;
+  white-space: nowrap;
 }
 
 .tmux-bar__settings:not([hidden]) {
@@ -233,23 +250,41 @@
   border-radius: 1px;
 }
 
+@media (max-width: 479px) {
+  .tmux-bar__control-label {
+    display: none;
+  }
+  .tmux-bar__win {
+    padding: 0.25rem 0.4rem;
+    font-size: 0.6875rem;
+  }
+}
+
 @media (min-width: 640px) {
   .tmux-bar {
     padding: 0.35rem 1.25rem;
+  }
+  .tmux-bar__session {
+    display: inline-flex;
+    align-items: center;
+  }
+  .tmux-bar__windows {
+    gap: 0.2rem;
+  }
+  .tmux-bar__win {
+    min-height: 1.75rem;
+    padding: 0.2rem 0.6rem;
+  }
+  .tmux-bar__control {
+    min-height: 1.9rem;
   }
   .tmux-bar__meta {
     display: inline;
   }
 }
 
-@media (max-width: 639px), (pointer: coarse) {
-  .tmux-bar__win {
-    display: inline-flex;
-    align-items: center;
-    min-height: 2.25rem;
-    padding: 0.25rem 0.5rem;
-    font-size: 0.6875rem;
-  }
+@media (pointer: coarse) {
+  .tmux-bar__win,
   .tmux-bar__control {
     min-height: 2.25rem;
   }
