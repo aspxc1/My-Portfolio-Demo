@@ -37,7 +37,7 @@ export const hero = {
 
 
 export const sections = {
-  about: { id: "about", path: "~/about", command: "htop", nav: "About" },
+  about: { id: "about", path: "~/about", command: "cd ~/about", nav: "About" },
   projects: { id: "projects", path: "~/projects", command: "ls ~/projects", nav: "Projects" },
   activities: {
     id: "activities",

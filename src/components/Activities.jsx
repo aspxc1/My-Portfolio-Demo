@@ -47,6 +47,7 @@ export default function Activities({ enabled = true, onReady }) {
                   <p className="activity__commit">
                     <span className="activity__hash">{hash}</span>
                     {i === 0 && isCurrent ? <span className="activity__ref">(HEAD -&gt; main)</span> : null}
+                    <span aria-hidden="true" className="activity__sep">·</span>
                     <span className="activity__date-inline">{`${item.start} — ${item.end}`}</span>
                   </p>
 

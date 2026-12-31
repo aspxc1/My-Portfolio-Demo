@@ -156,14 +156,6 @@
   transition: color 120ms ease;
 }
 
-.hero__contact-link--primary {
-  color: var(--primary);
-}
-
-.hero__contact-link--primary svg {
-  color: var(--primary);
-}
-
 .hero__contact-link:hover,
 .hero__contact-link:focus-visible {
   color: var(--primary);

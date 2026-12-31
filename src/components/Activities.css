@@ -54,7 +54,7 @@
   display: flex;
   flex-direction: column;
   gap: 0.45rem;
-  max-width: 68rem;
+  max-width: 68ch;
 }
 
 .activity__body--spaced {
@@ -81,10 +81,14 @@
   font-weight: 600;
 }
 
+.activity__sep {
+  color: var(--border);
+  user-select: none;
+}
+
 .activity__date-inline {
-  margin-inline-start: auto;
-  color: var(--foreground);
-  font-weight: 600;
+  color: var(--muted-foreground);
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
 

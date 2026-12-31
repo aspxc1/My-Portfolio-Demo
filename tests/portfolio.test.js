@@ -94,6 +94,7 @@ test("a fresh session renders a frosted inset window over washi wallpaper withou
     assert.doesNotMatch(html, /monitor__bezel|monitor__screen|monitor__led|monitor__stand|monitor__neck|monitor__foot/)
     assert.match(html, /class="session__backdrop"/)
     assert.match(html, /<img[^>]+src="\/wallpapers\/washi\.jpg"[^>]+class="session__backdrop-wallpaper"/)
+    assert.match(html, /class="session__backdrop-tint"/)
     assert.match(html, /class="session__backdrop-vignette"/)
     assert.match(html, /class="session__backdrop-grain"/)
     assert.match(html, /class="tmux-bar__control"[^>]+aria-expanded="false" aria-controls="[^"]+"/)
@@ -104,6 +105,8 @@ test("a fresh session renders a frosted inset window over washi wallpaper withou
   assert.match(transitionCss, /padding-top:\s*calc\(8px \+ env\(safe-area-inset-top\)\)/)
   assert.match(transitionCss, /@media \(min-width: 768px\)[\s\S]*padding-top:\s*calc\(16px \+ env\(safe-area-inset-top\)\)/)
   assert.match(transitionCss, /backdrop-filter:\s*blur\(18px\)/)
+  assert.match(transitionCss, /grayscale\(1\)/)
+  assert.match(transitionCss, /mix-blend-mode:\s*color;/)
   assert.match(transitionCss, /@media \(prefers-reduced-transparency: reduce\)/)
   assert.match(transitionCss, /@supports not \(\(backdrop-filter: blur\(1px\)\)/)
   const globalCss = readFileSync(resolve("src/styles/global.css"), "utf8")
@@ -237,6 +240,7 @@ test("Neofetch right column places Resume, Email, GitHub, and LinkedIn directly 
   assert.match(contacts, /href="mailto:aaserzanaty@gmail.com"/)
   assert.match(contacts, /href="https:\/\/github.com\/aspxc1"/)
   assert.match(contacts, /href="https:\/\/www.linkedin.com\/in\/aaser-mohamed-695611352\/"/)
+  assert.doesNotMatch(contacts, /hero__contact-link--primary/)
   assert.doesNotMatch(contacts, /codeforces/i)
 })
 
@@ -245,14 +249,15 @@ test("Home is marked as the current tmux window at root", () => {
   assert.match(html, /<a[^>]+aria-label="Home"[^>]+aria-current="page"/)
 })
 
-test("About groups whoami, htop, and tree ~/stack under a visible ~/about heading", () => {
+test("About groups cd ~/about, tree ~/stack, and htop under a visible ~/about heading without redundant bio", () => {
   const html = render("/#about")
   assert.match(html, /class="section-heading__path"[^>]*><span>~\/about<\/span>/)
-  assert.match(html, /<h1[^>]+id="about-title"[^>]*>[\s\S]*?>whoami<\/span>/)
-  assert.match(html, /about__command"[^>]*>[\s\S]*?>htop<\/span>/)
+  assert.match(html, /<h1[^>]+id="about-title"[^>]*>[\s\S]*?>cd ~\/about<\/span>/)
+  assert.doesNotMatch(html, /about__bio/)
   assert.match(html, /about__command"[^>]*>[\s\S]*?>tree ~\/stack<\/span>/)
-  assert.ok(html.indexOf('id="about-title"') < html.indexOf('id="htop-title"'))
-  assert.ok(html.indexOf('id="htop-title"') < html.indexOf("about__stack"))
+  assert.match(html, /about__command"[^>]*>[\s\S]*?>htop<\/span>/)
+  assert.ok(html.indexOf('id="about-title"') < html.indexOf("about__stack"))
+  assert.ok(html.indexOf("about__stack") < html.indexOf('id="htop-title"'))
 
   const listing = html.match(/<section class="about__stack[^"]*"[^>]*>([\s\S]*?)<\/section>/)[1]
   assert.deepEqual([...listing.matchAll(/<h2>(.*?)<\/h2>/g)].map((match) => match[1]), ["Languages", "Web", "Databases", "Tools &amp; Testing"])
@@ -472,6 +477,13 @@ test("toggles expose their pressed state", () => {
     assert.equal(html.includes("toggle--active"), pressed)
     assert.ok(html.includes(mark))
   }
+})
+
+test("Activities inline duration stays attached to commit metadata", () => {
+  const activitiesCss = readFileSync(resolve("src/components/Activities.css"), "utf8")
+  const dateRule = activitiesCss.match(/\.activity__date-inline\s*\{[^}]*\}/)?.[0] || ""
+  assert.ok(dateRule, ".activity__date-inline rule exists")
+  assert.doesNotMatch(dateRule, /margin-inline-start:\s*auto/)
 })
 
 test("project rows show how many stack items are hidden", () => {

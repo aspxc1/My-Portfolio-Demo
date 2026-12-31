@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react"
-import { profile, sections, stack } from "../content/site.js"
+import { sections, stack } from "../content/site.js"
 import useTerminalRun from "../lib/useTerminalRun.js"
 import GitHubMonitor from "./GitHubMonitor.jsx"
 import SectionHeading from "./SectionHeading.jsx"
@@ -7,9 +7,9 @@ import TerminalCommand from "./TerminalCommand.jsx"
 import "./About.css"
 
 const section = sections.about
-const introCommand = "whoami"
-const monitorCommand = "htop"
+const introCommand = section.command
 const stackCommand = "tree ~/stack"
+const monitorCommand = "htop"
 
 function AboutCommand({ command, run, children }) {
   return (
@@ -26,8 +26,8 @@ export default function About({ enabled = true, onReady }) {
   const titleRef = useRef(null)
   const skipButton = useRef(null)
   const intro = useTerminalRun(introCommand, { enabled, immediate: skipped })
-  const monitor = useTerminalRun(monitorCommand, { enabled: enabled && intro.finished, immediate: skipped })
-  const listing = useTerminalRun(stackCommand, { enabled: enabled && monitor.finished, immediate: skipped })
+  const listing = useTerminalRun(stackCommand, { enabled: enabled && intro.finished, immediate: skipped })
+  const monitor = useTerminalRun(monitorCommand, { enabled: enabled && listing.finished, immediate: skipped })
 
   const skipPlayback = useCallback(() => {
     if (document.activeElement === skipButton.current) {
@@ -41,7 +41,7 @@ export default function About({ enabled = true, onReady }) {
   }, [])
 
   useEffect(() => {
-    if (listing.finished) {
+    if (monitor.finished) {
       onReady?.()
       return undefined
     }
@@ -60,7 +60,7 @@ export default function About({ enabled = true, onReady }) {
     }
     document.addEventListener("keydown", onKeyDown)
     return () => document.removeEventListener("keydown", onKeyDown)
-  }, [listing.finished, onReady, skipPlayback])
+  }, [monitor.finished, onReady, skipPlayback])
 
   return (
     <section
@@ -73,14 +73,7 @@ export default function About({ enabled = true, onReady }) {
       <div className="container section-inner section-inner--roomy">
         <div ref={intro.ref} className="about__header">
           <SectionHeading path={section.path} command={introCommand} id={`${section.id}-title`} as="h1" />
-          <p className={intro.finished ? "about__bio about__bio--visible" : "about__bio"}>
-            {`${profile.name} — ${profile.role} at ${profile.school} (${profile.location}).`}
-          </p>
         </div>
-
-        <AboutCommand command={monitorCommand} run={monitor}>
-          <GitHubMonitor enabled={monitor.finished} />
-        </AboutCommand>
 
         <AboutCommand command={stackCommand} run={listing}>
           <section className="about__stack tui-frame" aria-label="Tech stack">
@@ -102,7 +95,11 @@ export default function About({ enabled = true, onReady }) {
           </section>
         </AboutCommand>
 
-        {!listing.finished ? (
+        <AboutCommand command={monitorCommand} run={monitor}>
+          <GitHubMonitor enabled={monitor.finished} />
+        </AboutCommand>
+
+        {!monitor.finished ? (
           <button ref={skipButton} type="button" className="about__skip text-link" onClick={skipPlayback}>
             Skip animation
           </button>

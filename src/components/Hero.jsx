@@ -70,11 +70,7 @@ export default function Hero({ onReady }) {
                     href={link.href}
                     target={link.icon === "email" ? undefined : "_blank"}
                     rel={link.icon === "email" ? undefined : "noreferrer"}
-                    className={
-                      link.icon === "resume"
-                        ? "hero__contact-link hero__contact-link--primary"
-                        : "hero__contact-link"
-                    }
+                    className="hero__contact-link"
                   >
                     <ContactIcon name={link.icon} />
                     <span>{link.label}</span>
