@@ -1,7 +1,6 @@
 import { useContext, useEffect, useRef, useState } from "react"
 import useReducedMotion from "./useReducedMotion.js"
-import { PlaybackHistory, WorkspaceControl } from "../components/PortfolioSession.jsx"
-import { getRunTiming } from "./terminalPlayback.js"
+import { WorkspaceControl } from "../components/PortfolioSession.jsx"
 
 function getInitialDesktopMatch() {
   if (typeof window === "undefined" || typeof window.matchMedia !== "function") return false
@@ -18,24 +17,15 @@ function findScrollContainer(element, splitMode, isDesktop) {
   return overflowY === "auto" || overflowY === "scroll" ? screen : null
 }
 
-/** Triggers typing/reveal either immediately on mount or sequentially once enabled and genuinely in view. */
-export default function useTerminalRun(
-  command,
-  { enabled = true, immediate = false, visitKey = command, triggerOnView = false } = {},
-) {
-  const history = useContext(PlaybackHistory)
+/** Immediate non-blocking command state; preserves ref/inView tracking for ambient visuals. */
+export default function useTerminalRun(command = "", { triggerOnView = false } = {}) {
   const workspace = useContext(WorkspaceControl)
   const splitMode = workspace?.splitMode || "dock"
-  const [replay] = useState(() => history?.has(visitKey) || false)
   const ref = useRef(null)
-  const completedCommand = useRef(null)
-  const hasStartedRef = useRef(false)
   const reducedMotion = useReducedMotion()
   const [desktopQuery, setDesktopQuery] = useState(getInitialDesktopMatch)
-  const [stage, setStage] = useState("waiting")
   const [inView, setInView] = useState(!triggerOnView)
   const [pageVisible, setPageVisible] = useState(true)
-  const { start, type: duration, submit } = getRunTiming(command, replay)
 
   useEffect(() => {
     if (typeof window === "undefined" || typeof window.matchMedia !== "function") return undefined
@@ -49,39 +39,6 @@ export default function useTerminalRun(
     mq.addListener?.(onChange)
     return () => mq.removeListener?.(onChange)
   }, [])
-
-  useEffect(() => {
-    if (!enabled) {
-      completedCommand.current = null
-      hasStartedRef.current = false
-      setStage("waiting")
-      return undefined
-    }
-    if (reducedMotion || immediate || completedCommand.current === command) {
-      completedCommand.current = command
-      hasStartedRef.current = true
-      setStage("output")
-      return undefined
-    }
-    if (triggerOnView && !inView && !hasStartedRef.current) {
-      setStage("waiting")
-      return undefined
-    }
-    hasStartedRef.current = true
-    const startTimer = window.setTimeout(() => setStage("typing"), start)
-    const outputTimer = window.setTimeout(
-      () => {
-        completedCommand.current = command
-        if (ref.current?.isConnected && !ref.current.closest("[inert]")) history?.add(visitKey)
-        setStage("output")
-      },
-      start + duration + submit,
-    )
-    return () => {
-      window.clearTimeout(startTimer)
-      window.clearTimeout(outputTimer)
-    }
-  }, [command, enabled, immediate, reducedMotion, triggerOnView, inView, start, duration, submit, history, visitKey])
 
   useEffect(() => {
     const updateVisibility = () => setPageVisible(document.visibilityState !== "hidden")
@@ -104,20 +61,19 @@ export default function useTerminalRun(
       observer.disconnect()
       document.removeEventListener("visibilitychange", updateVisibility)
     }
-  }, [triggerOnView, splitMode, desktopQuery, enabled])
+  }, [triggerOnView, splitMode, desktopQuery])
 
-  const finished = enabled && (immediate || reducedMotion || stage === "output")
   const steps = Math.max(1, command.length)
   return {
     ref,
     inView: inView && pageVisible && !reducedMotion,
     reducedMotion,
-    finished,
-    stage: !enabled ? "queued" : finished ? "output" : stage,
+    finished: true,
+    stage: "output",
     style: {
       "--command-width": `${command.length}ch`,
       "--command-steps": steps,
-      "--type-duration": `${Math.max(1, duration)}ms`,
+      "--type-duration": "1ms",
       "--type-timing": `steps(${steps}, end)`,
     },
   }

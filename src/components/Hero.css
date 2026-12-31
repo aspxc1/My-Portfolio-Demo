@@ -1,26 +1,30 @@
 .hero {
-  container-type: inline-size;
-  padding-top: 1.25rem;
-  padding-bottom: 1rem;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  flex-shrink: 0;
+  width: 100%;
+  min-height: max(100%, calc(100dvh - 5.25rem));
+  padding: 1rem 1.125rem 1.5rem;
+}
+
+.hero__content {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1.125rem;
+  width: 100%;
+  min-width: 0;
 }
 
 .hero__accent { color: var(--primary); font-weight: 700; }
 .hero__teal { color: var(--terminal-teal); }
 .hero__muted { color: var(--muted-foreground); }
 
-.hero__run {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 1.125rem;
-}
-
 .hero__command {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  min-height: 2rem;
-  font: 0.875rem/1.25rem var(--font-mono);
+  font: 0.8125rem/1.3 var(--font-mono);
 }
 
 .hero__neofetch {
@@ -33,21 +37,9 @@
     "contacts"
     "swatches";
   align-items: start;
-  gap: 1rem;
+  gap: 0.95rem;
+  width: 100%;
   font: 0.8125rem/1.55 var(--font-mono);
-}
-
-.hero__neofetch > * {
-  visibility: hidden;
-  opacity: 0;
-  transform: translate3d(0, 4px, 0);
-}
-
-.hero__run.terminal-run--output .hero__neofetch > * {
-  visibility: visible;
-  opacity: 1;
-  transform: none;
-  animation: terminal-fade-rise 180ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .hero__title-group {
@@ -58,14 +50,14 @@
 }
 
 .hero__host {
-  font-size: 0.8125rem;
+  font-size: 0.875em;
   letter-spacing: 0.01em;
 }
 
 .hero__name {
   font-family: var(--font-mono);
-  font-size: clamp(1.65rem, 5.5vw, 2.45rem);
-  line-height: 1.1;
+  font-size: 1.5rem;
+  line-height: 1.12;
   font-weight: 700;
   letter-spacing: -0.025em;
   text-wrap: balance;
@@ -74,7 +66,7 @@
 .hero__divider {
   display: block;
   width: 100%;
-  max-width: 28rem;
+  max-width: 30rem;
   height: 1px;
   margin-top: 0.35rem;
   border-top: 1px solid var(--border);
@@ -83,13 +75,13 @@
 .hero__art {
   grid-area: art;
   min-width: 0;
-  align-self: center;
+  justify-self: center;
 }
 
 .hero__facts {
   grid-area: facts;
   display: grid;
-  gap: 0.35rem;
+  gap: 0.38rem;
   min-width: 0;
 }
 
@@ -117,62 +109,57 @@
   overflow-wrap: anywhere;
 }
 
-.hero__focus {
-  display: grid;
-}
-
-.hero__focus > span {
-  grid-area: 1 / 1;
-  min-width: 0;
-}
-
-/* Reserve the space each phrase needs when it wraps on a narrow screen. */
-.hero__focus-size {
-  visibility: hidden;
-}
-
-.hero__focus > span::after {
-  content: "";
-  margin-inline-start: 0.12em;
-  border-inline-end: 0.14em solid var(--primary);
-}
-
 .hero__contacts {
   grid-area: contacts;
   min-width: 0;
   padding-top: 0.45rem;
-  border-top: 1px solid var(--border-subtle);
 }
 
 .hero__contacts ul {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.25rem 0.5rem;
+  align-items: center;
+  gap: 0.15rem 0.65rem;
 }
 
 .hero__contact-link {
   display: inline-flex;
   align-items: center;
-  gap: 0.425rem;
-  min-height: 2.15rem;
-  padding: 0.2rem 0.45rem;
-  border-radius: var(--radius);
+  gap: 0.35rem;
+  min-height: 2rem;
+  padding: 0.15rem 0.1rem;
   color: var(--foreground);
-  transition: color 120ms ease, background-color 120ms ease;
+  font-size: 0.92em;
+  white-space: nowrap;
+  transition: color 120ms ease;
 }
 
 .hero__contact-link svg {
   flex-shrink: 0;
+  width: 0.95em;
+  height: 0.95em;
   color: var(--muted-foreground);
   transition: color 120ms ease;
 }
 
-.hero__contact-link:hover {
-  background: var(--surface);
+.hero__contact-link--primary {
   color: var(--primary);
 }
 
-.hero__contact-link:hover svg {
+.hero__contact-link--primary svg {
+  color: var(--primary);
+}
+
+.hero__contact-link:hover,
+.hero__contact-link:focus-visible {
+  color: var(--primary);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklab, var(--primary) 55%, transparent);
+  text-underline-offset: 4px;
+}
+
+.hero__contact-link:hover svg,
+.hero__contact-link:focus-visible svg {
   color: var(--primary);
 }
 
@@ -182,7 +169,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 0.75rem;
-  padding-top: 0.125rem;
+  padding-top: 0.25rem;
 }
 
 .hero__palette-blocks {
@@ -223,48 +210,116 @@
 }
 
 .hero__swatch-hint {
-  font-size: 0.75rem;
+  font-size: 0.8em;
   color: var(--muted-foreground);
 }
 
-@container (max-width: 679px) {
-  .hero__art .terminal-art__stage {
-    max-width: 16.5rem;
-    margin-inline: auto;
+.hero__prompt {
+  width: 100%;
+  min-width: 0;
+  margin-top: 0.75rem;
+}
+
+@media (max-width: 479px) {
+  .hero__contacts ul {
+    gap: 0.1rem 0.5rem;
+  }
+
+  .hero__contact-link {
+    gap: 0.28rem;
+    font-size: 0.78rem;
+    min-height: 2.25rem;
   }
 }
 
-@media (min-width: 760px) {
+@media (min-width: 768px) {
   .hero {
-    padding-top: 1.75rem;
-    padding-bottom: 1.25rem;
+    min-height: max(100%, calc(100dvh - 6rem));
+    padding: 1.75rem 3.25rem 2rem;
   }
-}
 
-@container (min-width: 680px) {
+  .hero__content {
+    width: fit-content;
+    max-width: 100%;
+    gap: 1.5rem;
+  }
+
+  .hero__command {
+    font-size: 0.9375rem;
+  }
+
   .hero__neofetch {
-    grid-template-columns: minmax(17.5rem, 23rem) minmax(0, 1fr);
+    grid-template-columns: auto minmax(0, max-content);
+    grid-template-rows: auto auto auto auto 1fr;
     grid-template-areas:
       "art identity"
       "art facts"
       "art contacts"
-      "art swatches";
-    column-gap: 2.5rem;
-    row-gap: 0.8rem;
-    font-size: 0.875rem;
+      "art swatches"
+      "art .";
+    column-gap: clamp(2.25rem, 3.5vw, 4rem);
+    row-gap: 0.75rem;
+    width: auto;
+    font-size: 0.9375rem;
+  }
+
+  .hero__art {
+    justify-self: start;
+    align-self: start;
+  }
+
+  .hero__name {
+    font-size: 2rem;
+  }
+
+  .hero__contacts {
+    padding-top: 0.65rem;
+  }
+
+  .hero__contacts ul {
+    gap: 0.2rem 1rem;
+  }
+
+  .hero__swatches {
+    padding-top: 0.45rem;
+  }
+
+  .hero__prompt {
+    margin-top: 1.25rem;
+  }
+}
+
+@media (min-width: 1440px) {
+  .hero {
+    padding: 3.5rem 5.5rem 2.5rem;
+  }
+
+  .hero__content {
+    gap: 1.75rem;
+  }
+
+  .hero__command {
+    font-size: 1.0625rem;
+  }
+
+  .hero__neofetch {
+    font-size: 1rem;
+    row-gap: 0.9rem;
+  }
+
+  .hero__name {
+    font-size: 2.625rem;
+  }
+
+  .hero__prompt {
+    margin-top: 1.75rem;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hero__neofetch > *,
-  .hero__run.terminal-run--output .hero__neofetch > *,
   .hero__contact-link,
   .hero__contact-link svg,
   .hero__swatch {
-    visibility: visible;
-    opacity: 1;
-    transform: none;
-    animation: none;
     transition: none;
   }
 }

@@ -2,7 +2,77 @@ import { useEffect, useRef, useState } from "react"
 import useReducedMotion from "../lib/useReducedMotion.js"
 import "./TerminalArt.css"
 
-// Character-cell Braille grid: 2x4 subpixels per cell -> 72x72 virtual canvas
+const T_SAMPLES = 900
+const V_SAMPLES = 70
+const TWO_PI = Math.PI * 2
+const KNOT_RAMP = ".,:;=+*xX%#@"
+const KNOT_TILT = 0.37
+const KNOT_COS_TILT = Math.cos(KNOT_TILT)
+const KNOT_SIN_TILT = Math.sin(KNOT_TILT)
+const KNOT_INITIAL_ANGLE = 0.3
+const KNOT_ROT_SPEED = 0.16
+const CELL_RATIO = 13 / 8.4
+
+export function trefoilSample(t, v, angle) {
+  const u = 2 * t + angle
+  const r = 1.45 + 0.56 * Math.cos(3 * t)
+  const z = 0.82 * Math.sin(3 * t)
+  const R = r + 0.49 * Math.cos(v)
+  const x = R * Math.cos(u)
+  const y = R * Math.sin(u)
+  const h = z + 0.49 * Math.sin(v)
+  const Y = y * KNOT_COS_TILT - h * KNOT_SIN_TILT
+  const Z = h * KNOT_COS_TILT + y * KNOT_SIN_TILT
+  const light = 0.42 + 0.33 * Math.sin(v) - 0.35 * Math.cos(v) * Math.sin(u) - 0.24 * Math.cos(v) * Math.cos(u) + 0.11 * Z
+  const shade = Math.max(0, Math.min(1, light))
+  const glyph = KNOT_RAMP[Math.floor(shade * 11)]
+  const opacity = 0.45 + 0.55 * shade
+  return { x, y: Y, z: Z, glyph, opacity }
+}
+
+function getKnotMetrics() {
+  if (typeof window === "undefined") {
+    return { cols: 60, rows: 38, fontSize: 9.6 }
+  }
+  const w = window.innerWidth
+  const h = window.innerHeight
+  if (w >= 1440 && h >= 860) {
+    return { cols: 70, rows: 44, fontSize: 11.2 }
+  }
+  if (w >= 768) {
+    return { cols: 60, rows: 38, fontSize: 9.6 }
+  }
+  return { cols: 48, rows: 30, fontSize: 7.4 }
+}
+
+function computeKnot(angle, cols, rows, zBuf, glyphIdxBuf, opacityBuf) {
+  zBuf.fill(-999)
+  glyphIdxBuf.fill(-1)
+
+  const centerCol = (cols - 1) / 2
+  const centerRow = (rows - 1) / 2
+  const scaleCol = cols * (13 / 70)
+  const scaleRow = rows * (8.4 / 44)
+
+  for (let ti = 0; ti < T_SAMPLES; ti++) {
+    const t = (ti / T_SAMPLES) * TWO_PI
+    for (let vi = 0; vi < V_SAMPLES; vi++) {
+      const v = (vi / V_SAMPLES) * TWO_PI
+      const s = trefoilSample(t, v, angle)
+      const col = Math.round(centerCol + scaleCol * s.x)
+      const row = Math.round(centerRow + scaleRow * s.y)
+      if (col < 0 || col >= cols || row < 0 || row >= rows) continue
+      const idx = row * cols + col
+      if (s.z > zBuf[idx]) {
+        zBuf[idx] = s.z
+        glyphIdxBuf[idx] = KNOT_RAMP.indexOf(s.glyph)
+        opacityBuf[idx] = s.opacity
+      }
+    }
+  }
+}
+
+// Character-cell Braille grid for --donut and --lattice: 2x4 subpixels per cell -> 72x72 virtual canvas
 const COLS = 36
 const ROWS = 18
 const DOT_COLS = COLS * 2
@@ -14,7 +84,6 @@ const DOT_BITS = [
   [0x40, 0x80],
 ]
 
-// Precomputed trig lookup tables for the torus so the hot loop stays allocation-free
 const TORUS_J_STEPS = []
 for (let j = 0; j < 6.28; j += 0.12) {
   const cosJ = Math.cos(j)
@@ -25,7 +94,6 @@ for (let i = 0; i < 6.28; i += 0.05) {
   TORUS_I_STEPS.push({ cosI: Math.cos(i), sinI: Math.sin(i) })
 }
 
-// Icosahedron + core node for 3D neural/attention lattice
 const PHI = (1 + Math.sqrt(5)) / 2
 const LATTICE_NODES = [
   [-1, PHI, 0], [1, PHI, 0], [-1, -PHI, 0], [1, -PHI, 0],
@@ -89,8 +157,8 @@ function computeLattice(A, B, tick, bits, tones, zBuf) {
     const z2 = ny * sinA + z1 * cosA
     const scale = 1 / (5.0 + z2)
     const p = LATTICE_PROJ[k]
-    p.x = halfW + x1 * 56 * scale
-    p.y = halfH - y2 * 80 * scale
+    p.x = halfW + x1 * 72 * scale
+    p.y = halfH - y2 * 72 * scale
     p.z = -z2
   }
 
@@ -143,8 +211,8 @@ function computeTorus(A, B, bits, tones, zBuf) {
       const D = 1 / (sinIH * sinA + baseD)
       const t = sinIH * cosA - sinJSinA
       const cosIH = cosI * h
-      const px = halfW + 39 * D * (cosIH * cosB - t * sinB)
-      const py = halfH + 56 * D * (cosIH * sinB + t * cosB)
+      const px = halfW + 46 * D * (cosIH * cosB - t * sinB)
+      const py = halfH + 46 * D * (cosIH * sinB + t * cosB)
       const lum = 8 * ((sinJSinA - sinI * cosJCosA) * cosB - sinI * cosJSinA - sinJCosA - cosI * cosJ * sinB)
       if (lum < -2) continue
       const shadeIdx = Math.max(0, Math.min(11, Math.floor(lum)))
@@ -155,23 +223,24 @@ function computeTorus(A, B, bits, tones, zBuf) {
 }
 
 const MODES = [
-  { id: "neural", label: "--lattice" },
+  { id: "knot", label: "--knot" },
   { id: "torus", label: "--donut" },
+  { id: "neural", label: "--lattice" },
 ]
 
-/**
- * High-resolution 2x4 Unicode Braille 3D <canvas> renderer with drag inertia.
- * Pre-bakes a 32x32 HiDPI dot-pattern sprite atlas (256 Braille masks x 4 theme tones)
- * and caches dimensions via ResizeObserver so animation runs with zero layout reads or allocations.
- */
-export default function TerminalArt({ active }) {
+export default function TerminalArt({ active = true }) {
   const reducedMotion = useReducedMotion()
-  const [mode, setMode] = useState("neural")
+  const [mode, setMode] = useState("knot")
   const [paused, setPaused] = useState(false)
-  const shouldAnimate = Boolean(active) && !reducedMotion && !paused
+  const [inView, setInView] = useState(true)
+  const [pageVisible, setPageVisible] = useState(true)
+  const shouldAnimate = Boolean(active) && !reducedMotion && !paused && inView && pageVisible
+  const stageRef = useRef(null)
   const canvasRef = useRef(null)
   const drawRef = useRef(null)
   const stateRef = useRef({
+    knotAngle: KNOT_INITIAL_ANGLE,
+    velKnot: 0,
     a: 0.72,
     b: 0.42,
     velA: 0,
@@ -183,34 +252,93 @@ export default function TerminalArt({ active }) {
   })
 
   useEffect(() => {
+    const updateVisibility = () => setPageVisible(document.visibilityState !== "hidden")
+    updateVisibility()
+    document.addEventListener("visibilitychange", updateVisibility)
+
+    const stage = stageRef.current
+    let observer = null
+    if (stage && typeof IntersectionObserver === "function") {
+      observer = new IntersectionObserver(
+        (entries) => {
+          const last = entries[entries.length - 1]
+          setInView(Boolean(last?.isIntersecting))
+        },
+        { threshold: 0.01 },
+      )
+      observer.observe(stage)
+    }
+
+    return () => {
+      observer?.disconnect()
+      document.removeEventListener("visibilitychange", updateVisibility)
+    }
+  }, [])
+
+  useEffect(() => {
     const canvas = canvasRef.current
-    if (!canvas) return
+    const stage = stageRef.current
+    if (!canvas || !stage) return undefined
     const ctx = canvas.getContext("2d")
-    if (!ctx) return
+    if (!ctx) return undefined
 
     const bits = new Uint8Array(COLS * ROWS)
     const tones = new Uint8Array(COLS * ROWS)
-    const zBuf = new Float32Array(COLS * ROWS)
+    const brailleZBuf = new Float32Array(COLS * ROWS)
+
+    let knotCols = 60
+    let knotRows = 38
+    let knotZBuf = new Float32Array(knotCols * knotRows)
+    let knotGlyphIdxBuf = new Int8Array(knotCols * knotRows)
+    let knotOpacityBuf = new Float32Array(knotCols * knotRows)
 
     let palette = ["#7a7a8c", "#7e9cd8", "#7aa89f", "#e6c384"]
-    const size = { width: 0, height: 0, dpr: 1, cellW: 0, cellH: 0 }
+    let accentColor = "#e6c384"
+    let fontSpec = '400 9.6px "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace'
+    const size = { width: 0, height: 0, dpr: 1, knotCellW: 5.76, knotCellH: 5.76 * CELL_RATIO, cellW: 0, cellH: 0 }
 
     const atlasCanvas = typeof document !== "undefined" ? document.createElement("canvas") : null
     const atlasCtx = atlasCanvas ? atlasCanvas.getContext("2d") : null
     const atlasMeta = { spriteW: 0, spriteH: 0, ready: false }
     let atlasDirty = true
 
-    function syncSize(nextWidth, nextHeight) {
-      if (!nextWidth || !nextHeight) return false
+    function syncMetrics() {
+      const m = getKnotMetrics()
+      if (m.cols !== knotCols || m.rows !== knotRows) {
+        knotCols = m.cols
+        knotRows = m.rows
+        knotZBuf = new Float32Array(knotCols * knotRows)
+        knotGlyphIdxBuf = new Int8Array(knotCols * knotRows)
+        knotOpacityBuf = new Float32Array(knotCols * knotRows)
+      }
+
+      fontSpec = `400 ${m.fontSize}px "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace`
+      ctx.font = fontSpec
+      const measuredW = ctx.measureText("M").width || m.fontSize * 0.6
+      const knotCellH = measuredW * CELL_RATIO
+      const displayW = Math.ceil(knotCols * measuredW)
+      const displayH = Math.ceil(knotRows * knotCellH)
       const dpr = Math.min(window.devicePixelRatio || 1, 2)
-      const targetW = Math.round(nextWidth * dpr)
-      const targetH = Math.round(nextHeight * dpr)
-      const changed = size.width !== nextWidth || size.height !== nextHeight || size.dpr !== dpr
-      size.width = nextWidth
-      size.height = nextHeight
+      const targetW = Math.round(displayW * dpr)
+      const targetH = Math.round(displayH * dpr)
+
+      const changed =
+        size.width !== displayW ||
+        size.height !== displayH ||
+        size.dpr !== dpr ||
+        size.knotCellW !== measuredW
+
+      size.width = displayW
+      size.height = displayH
       size.dpr = dpr
-      size.cellW = nextWidth / COLS
-      size.cellH = nextHeight / ROWS
+      size.knotCellW = measuredW
+      size.knotCellH = knotCellH
+      size.cellW = displayW / COLS
+      size.cellH = displayH / ROWS
+
+      stage.style.width = `${displayW}px`
+      stage.style.height = `${displayH}px`
+
       if (canvas.width !== targetW || canvas.height !== targetH) {
         canvas.width = targetW
         canvas.height = targetH
@@ -230,7 +358,6 @@ export default function TerminalArt({ active }) {
       const spriteW = Math.max(2, Math.round(tileW * size.dpr))
       const spriteH = Math.max(4, Math.round(tileH * size.dpr))
 
-      // 32x32 grid of 1024 tiles (4 tones x 256 Braille masks) stays comfortably under mobile GPU limits
       atlasCanvas.width = 32 * spriteW
       atlasCanvas.height = 32 * spriteH
       atlasCtx.setTransform(size.dpr, 0, 0, size.dpr, 0, 0)
@@ -245,7 +372,7 @@ export default function TerminalArt({ active }) {
         padY + size.cellH * 0.62,
         padY + size.cellH * 0.86,
       ]
-      const radius = Math.max(0.85, Math.min(size.cellW * 0.145, size.cellH * 0.088))
+      const radius = Math.max(0.95, Math.min(size.cellW * 0.16, size.cellH * 0.095))
 
       for (let tone = 0; tone < 4; tone++) {
         atlasCtx.fillStyle = palette[tone] || palette[0]
@@ -276,22 +403,48 @@ export default function TerminalArt({ active }) {
 
     function readPalette() {
       const style = getComputedStyle(document.documentElement)
+      accentColor = style.getPropertyValue("--primary").trim() || "#e6c384"
       palette = [
         style.getPropertyValue("--muted-foreground").trim() || "#7a7a8c",
         style.getPropertyValue("--terminal-blue").trim() || "#7e9cd8",
         style.getPropertyValue("--terminal-teal").trim() || "#7aa89f",
-        style.getPropertyValue("--primary").trim() || "#e6c384",
+        accentColor,
       ]
       atlasDirty = true
     }
 
     function drawFrame() {
       if (!size.width || !size.height) return
-      if (atlasDirty) rebuildAtlas()
-
       const s = stateRef.current
-      if (mode === "neural") computeLattice(s.a, s.b, s.tick, bits, tones, zBuf)
-      else computeTorus(s.a, s.b, bits, tones, zBuf)
+
+      if (mode === "knot") {
+        computeKnot(s.knotAngle, knotCols, knotRows, knotZBuf, knotGlyphIdxBuf, knotOpacityBuf)
+        ctx.setTransform(size.dpr, 0, 0, size.dpr, 0, 0)
+        ctx.clearRect(0, 0, size.width, size.height)
+        ctx.font = fontSpec
+        ctx.textAlign = "center"
+        ctx.textBaseline = "middle"
+        ctx.fillStyle = accentColor
+        const cw = size.knotCellW
+        const ch = size.knotCellH
+        for (let row = 0; row < knotRows; row++) {
+          const py = (row + 0.5) * ch
+          const rowOff = row * knotCols
+          for (let col = 0; col < knotCols; col++) {
+            const idx = rowOff + col
+            const gIdx = knotGlyphIdxBuf[idx]
+            if (gIdx < 0) continue
+            ctx.globalAlpha = knotOpacityBuf[idx]
+            ctx.fillText(KNOT_RAMP[gIdx], (col + 0.5) * cw, py)
+          }
+        }
+        ctx.globalAlpha = 1
+        return
+      }
+
+      if (atlasDirty) rebuildAtlas()
+      if (mode === "neural") computeLattice(s.a, s.b, s.tick, bits, tones, brailleZBuf)
+      else computeTorus(s.a, s.b, bits, tones, brailleZBuf)
 
       if (atlasMeta.ready && atlasCanvas) {
         ctx.setTransform(1, 0, 0, 1, 0, 0)
@@ -327,10 +480,9 @@ export default function TerminalArt({ active }) {
         return
       }
 
-      // Direct dot fallback when offscreen canvas context is unavailable
       ctx.setTransform(size.dpr, 0, 0, size.dpr, 0, 0)
       ctx.clearRect(0, 0, size.width, size.height)
-      const radius = Math.max(0.85, Math.min(size.cellW * 0.145, size.cellH * 0.088))
+      const radius = Math.max(0.95, Math.min(size.cellW * 0.16, size.cellH * 0.095))
       for (let y = 0; y < ROWS; y++) {
         for (let x = 0; x < COLS; x++) {
           const idx = x + y * COLS
@@ -357,7 +509,17 @@ export default function TerminalArt({ active }) {
 
     drawRef.current = drawFrame
     readPalette()
-    syncSize(canvas.clientWidth, canvas.clientHeight)
+    syncMetrics()
+    drawFrame()
+
+    let cancelled = false
+    if (typeof document !== "undefined" && document.fonts?.ready) {
+      document.fonts.ready.then(() => {
+        if (cancelled) return
+        syncMetrics()
+        drawFrame()
+      })
+    }
 
     const themeObserver = new MutationObserver(() => {
       readPalette()
@@ -365,36 +527,23 @@ export default function TerminalArt({ active }) {
     })
     themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "data-accent"] })
 
-    let resizeObserver = null
     let resizeRafId = 0
-    const onWindowResize = () => {
-      if (syncSize(canvas.clientWidth, canvas.clientHeight)) drawFrame()
-    }
-    if (typeof ResizeObserver === "function") {
-      resizeObserver = new ResizeObserver((entries) => {
-        const entry = entries[entries.length - 1]
-        if (!entry) return
-        const { width, height } = entry.contentRect
-        if (resizeRafId) window.cancelAnimationFrame(resizeRafId)
-        resizeRafId = window.requestAnimationFrame(() => {
-          resizeRafId = 0
-          if (syncSize(width, height)) drawFrame()
-        })
+    const onResize = () => {
+      if (resizeRafId) return
+      resizeRafId = window.requestAnimationFrame(() => {
+        resizeRafId = 0
+        if (syncMetrics()) drawFrame()
       })
-      resizeObserver.observe(canvas)
-    } else {
-      window.addEventListener("resize", onWindowResize)
     }
-
-    drawFrame()
+    window.addEventListener("resize", onResize)
 
     if (!shouldAnimate) {
       return () => {
+        cancelled = true
         drawRef.current = null
         if (resizeRafId) window.cancelAnimationFrame(resizeRafId)
         themeObserver.disconnect()
-        if (resizeObserver) resizeObserver.disconnect()
-        else window.removeEventListener("resize", onWindowResize)
+        window.removeEventListener("resize", onResize)
       }
     }
 
@@ -414,26 +563,31 @@ export default function TerminalArt({ active }) {
       lastDraw = now
 
       if (!s.dragging) {
-        const autoA = mode === "torus" ? 0.85 : 0.42
-        const autoB = mode === "torus" ? 0.52 : 0.65
-        s.a += (autoA + s.velA) * dt
-        s.b += (autoB + s.velB) * dt
         const damping = Math.pow(0.94, dt * 60)
-        s.velA *= damping
-        s.velB *= damping
+        if (mode === "knot") {
+          s.knotAngle += (KNOT_ROT_SPEED + s.velKnot) * dt
+          s.velKnot *= damping
+        } else {
+          const autoA = mode === "torus" ? 0.85 : 0.42
+          const autoB = mode === "torus" ? 0.52 : 0.65
+          s.a += (autoA + s.velA) * dt
+          s.b += (autoB + s.velB) * dt
+          s.velA *= damping
+          s.velB *= damping
+          s.tick += dt * 36
+        }
       }
-      s.tick += dt * 36
       drawFrame()
     }
 
     rafId = window.requestAnimationFrame(step)
     return () => {
+      cancelled = true
       drawRef.current = null
       if (resizeRafId) window.cancelAnimationFrame(resizeRafId)
       window.cancelAnimationFrame(rafId)
       themeObserver.disconnect()
-      if (resizeObserver) resizeObserver.disconnect()
-      else window.removeEventListener("resize", onWindowResize)
+      window.removeEventListener("resize", onResize)
     }
   }, [shouldAnimate, mode])
 
@@ -452,10 +606,15 @@ export default function TerminalArt({ active }) {
     const dy = event.clientY - s.lastY
     s.lastX = event.clientX
     s.lastY = event.clientY
-    s.b += dx * 0.012
-    s.a += dy * 0.012
-    s.velB = dx * 0.28
-    s.velA = dy * 0.28
+    if (mode === "knot") {
+      s.knotAngle += dx * 0.012
+      s.velKnot = dx * 0.18
+    } else {
+      s.b += dx * 0.012
+      s.a += dy * 0.012
+      s.velB = dx * 0.28
+      s.velA = dy * 0.28
+    }
     if (!shouldAnimate) drawRef.current?.()
   }
 
@@ -466,6 +625,7 @@ export default function TerminalArt({ active }) {
   return (
     <div className="terminal-art">
       <div
+        ref={stageRef}
         className="terminal-art__stage"
         aria-hidden="true"
         onPointerDown={onPointerDown}

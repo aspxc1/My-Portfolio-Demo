@@ -1,7 +1,6 @@
 import { useCallback, useContext, useEffect, useRef, useState } from "react"
 import { useLocation } from "react-router"
 import { site } from "../content/site.js"
-import useReducedMotion from "../lib/useReducedMotion.js"
 import About from "../components/About.jsx"
 import Activities from "../components/Activities.jsx"
 import Hero from "../components/Hero.jsx"
@@ -9,7 +8,8 @@ import { WorkspaceControl } from "../components/PortfolioSession.jsx"
 import Projects from "../components/Projects.jsx"
 import SessionNavigation from "../components/SessionNavigation.jsx"
 
-const SECTION_IDS = ["home", "about", "projects", "activities"]
+const SECTION_IDS = ["home", "projects", "activities", "about"]
+const LAST_SECTION_ID = SECTION_IDS[SECTION_IDS.length - 1]
 const LEGACY_SECTIONS = { experience: "activities", extracurriculars: "activities" }
 
 function resolveSectionId(raw) {
@@ -30,7 +30,6 @@ function findScrollContainer(element, splitMode, isDesktop) {
 
 export default function HomePage() {
   const { hash } = useLocation()
-  const reducedMotion = useReducedMotion()
   const workspace = useContext(WorkspaceControl)
   const splitMode = workspace?.splitMode || "dock"
   const setActiveSection = workspace?.setActiveSection
@@ -43,19 +42,6 @@ export default function HomePage() {
   const prevHashRef = useRef(hash)
   const lastActiveRef = useRef("home")
   const [desktopQuery, setDesktopQuery] = useState(false)
-  const [homeReady, setHomeReady] = useState(false)
-  const [aboutReady, setAboutReady] = useState(false)
-  const [projectsReady, setProjectsReady] = useState(false)
-  const [unlockedIndex, setUnlockedIndex] = useState(0)
-
-  const markHomeReady = useCallback(() => setHomeReady(true), [])
-  const markAboutReady = useCallback(() => setAboutReady(true), [])
-  const markProjectsReady = useCallback(() => setProjectsReady(true), [])
-
-  const unlockUpTo = useCallback((sectionId) => {
-    const idx = SECTION_IDS.indexOf(sectionId)
-    if (idx > 0) setUnlockedIndex((current) => (idx > current ? idx : current))
-  }, [])
 
   useEffect(() => {
     if (typeof window === "undefined" || typeof window.matchMedia !== "function") return undefined
@@ -72,19 +58,15 @@ export default function HomePage() {
 
   const scrollToSection = useCallback((rawId) => {
     const targetId = resolveSectionId(rawId)
-    unlockUpTo(targetId)
-    suppressSpyUntilRef.current = Date.now() + 650
+    suppressSpyUntilRef.current = Date.now() + 250
     lastActiveRef.current = targetId
     setActiveSection?.(targetId)
     if (typeof document === "undefined") return
     const targetEl = document.getElementById(targetId)
     if (targetEl) {
-      targetEl.scrollIntoView({
-        behavior: reducedMotion ? "auto" : "smooth",
-        block: "start",
-      })
+      targetEl.scrollIntoView({ behavior: "auto", block: "start" })
     }
-  }, [reducedMotion, setActiveSection, unlockUpTo])
+  }, [setActiveSection])
 
   useEffect(() => {
     const isInitial = initialMountRef.current
@@ -105,7 +87,7 @@ export default function HomePage() {
       lastActiveRef.current = targetId
       setActiveSection?.(targetId)
       if (hash) {
-        suppressSpyUntilRef.current = Date.now() + 650
+        suppressSpyUntilRef.current = Date.now() + 250
         const raf = window.requestAnimationFrame(() => {
           initialMountRef.current = false
           prevHashRef.current = hash
@@ -141,18 +123,18 @@ export default function HomePage() {
 
       if (rootEl) {
         if (rootEl.scrollHeight > rootEl.clientHeight && rootEl.scrollTop + rootEl.clientHeight >= rootEl.scrollHeight - 4) {
-          if (lastActiveRef.current !== "activities") {
-            lastActiveRef.current = "activities"
-            setActiveSection?.("activities")
+          if (lastActiveRef.current !== LAST_SECTION_ID) {
+            lastActiveRef.current = LAST_SECTION_ID
+            setActiveSection?.(LAST_SECTION_ID)
           }
           return
         }
       } else {
         const docEl = document.documentElement
         if (docEl.scrollHeight > window.innerHeight && window.innerHeight + window.scrollY >= docEl.scrollHeight - 4) {
-          if (lastActiveRef.current !== "activities") {
-            lastActiveRef.current = "activities"
-            setActiveSection?.("activities")
+          if (lastActiveRef.current !== LAST_SECTION_ID) {
+            lastActiveRef.current = LAST_SECTION_ID
+            setActiveSection?.(LAST_SECTION_ID)
           }
           return
         }
@@ -175,15 +157,6 @@ export default function HomePage() {
       if (nextSection !== lastActiveRef.current) {
         lastActiveRef.current = nextSection
         setActiveSection?.(nextSection)
-      }
-      const nextIdx = SECTION_IDS.indexOf(nextSection)
-      if (nextIdx > 0) {
-        // Unlock earlier sections if the user scrolled straight past them.
-        const prevEl = document.getElementById(SECTION_IDS[nextIdx - 1])
-        const prevBottom = prevEl?.getBoundingClientRect().bottom
-        if (typeof prevBottom === "number" && prevBottom <= rootTop + 8) {
-          setUnlockedIndex((current) => (nextIdx > current ? nextIdx : current))
-        }
       }
     }
 
@@ -221,10 +194,10 @@ export default function HomePage() {
       <title>{site.title}</title>
       <meta name="description" content={site.description} />
 
-      <Hero onReady={markHomeReady} />
-      <About enabled={reducedMotion || homeReady || unlockedIndex >= 1} onReady={markAboutReady} />
-      <Projects enabled={reducedMotion || aboutReady || unlockedIndex >= 2} onReady={markProjectsReady} />
-      <Activities enabled={reducedMotion || projectsReady || unlockedIndex >= 3} />
+      <Hero />
+      <Projects />
+      <Activities />
+      <About />
       <SessionNavigation />
     </main>
   )

@@ -1,18 +1,24 @@
 import { useContext, useEffect } from "react"
-import useTerminalRun from "../lib/useTerminalRun.js"
 import { getTheme } from "../lib/terminalTheme.js"
 import { hero, profile } from "../content/site.js"
-import { TerminalTheme } from "./PortfolioSession.jsx"
+import { TerminalTheme, WorkspaceControl } from "./PortfolioSession.jsx"
 import TerminalArt from "./TerminalArt.jsx"
 import TerminalCommand from "./TerminalCommand.jsx"
+import TerminalShell from "./TerminalShell.jsx"
 import ContactIcon from "./ContactIcon.jsx"
 import "./Hero.css"
 
-const contacts = [{ label: "Email", icon: "email", href: `mailto:${profile.email}` }, ...profile.links]
+const resumeLink = profile.links.find((item) => item.icon === "resume")
+const otherLinks = profile.links.filter((item) => item.icon !== "resume")
+const contacts = [
+  ...(resumeLink ? [resumeLink] : []),
+  { label: "Email", icon: "email", href: `mailto:${profile.email}` },
+  ...otherLinks,
+]
 
 export default function Hero({ onReady }) {
-  const run = useTerminalRun("neofetch")
   const theme = useContext(TerminalTheme)
+  const workspace = useContext(WorkspaceControl)
   const activeTheme = getTheme(theme?.theme)
   const accents = theme?.accents || activeTheme.accents
   const activeAccent = theme?.accent || accents[0].id
@@ -20,12 +26,12 @@ export default function Hero({ onReady }) {
   const liveThemeValue = `${activeTheme.label} (${activeAccentLabel})`
 
   useEffect(() => {
-    if (run.finished) onReady?.()
-  }, [run.finished, onReady])
+    onReady?.()
+  }, [onReady])
 
   return (
-    <section id="home" aria-labelledby="hero-title" className="container hero">
-      <div ref={run.ref} className={`hero__run terminal-run terminal-run--${run.stage}`} style={run.style}>
+    <section id="home" aria-labelledby="hero-title" className="hero">
+      <div className="hero__content terminal-run terminal-run--output">
         <p className="hero__command">
           <TerminalCommand command="neofetch" />
         </p>
@@ -42,16 +48,14 @@ export default function Hero({ onReady }) {
           </div>
 
           <div className="hero__art">
-            <TerminalArt active={run.inView && run.finished} />
+            <TerminalArt active />
           </div>
 
           <dl className="hero__facts">
             {hero.neofetch.map((row) => (
               <div key={row.key} className="hero__fact">
                 <dt>{row.key}</dt>
-                <dd>
-                  {row.key === "Theme" ? liveThemeValue : row.value}
-                </dd>
+                <dd>{row.key === "Theme" ? liveThemeValue : row.value}</dd>
               </div>
             ))}
           </dl>
@@ -64,7 +68,11 @@ export default function Hero({ onReady }) {
                     href={link.href}
                     target={link.icon === "email" ? undefined : "_blank"}
                     rel={link.icon === "email" ? undefined : "noreferrer"}
-                    className="hero__contact-link"
+                    className={
+                      link.icon === "resume"
+                        ? "hero__contact-link hero__contact-link--primary"
+                        : "hero__contact-link"
+                    }
                   >
                     <ContactIcon name={link.icon} />
                     <span>{link.label}</span>
@@ -94,6 +102,16 @@ export default function Hero({ onReady }) {
             </span>
           </div>
         </div>
+
+        {!workspace || workspace.splitMode === "dock" ? (
+          <div className="hero__prompt">
+            <TerminalShell
+              path={workspace?.shellCwd || "~"}
+              mode="inline"
+              onActivate={() => workspace?.setActivePane("shell")}
+            />
+          </div>
+        ) : null}
       </div>
     </section>
   )

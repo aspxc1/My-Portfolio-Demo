@@ -1,25 +1,21 @@
-import useTerminalRun from "../lib/useTerminalRun.js"
 import { useEffect } from "react"
 import SectionHeading from "./SectionHeading.jsx"
 import "./TerminalSection.css"
 
-export default function TerminalSection({ section, roomy = false, enabled = true, onReady, children }) {
-  const run = useTerminalRun(section.command, { enabled, triggerOnView: true })
+export default function TerminalSection({ section, roomy = false, onReady, children }) {
   useEffect(() => {
-    if (run.finished) onReady?.()
-  }, [run.finished, onReady])
+    onReady?.()
+  }, [onReady])
 
   return (
     <section
-      ref={run.ref}
       aria-labelledby={`${section.id}-title`}
       id={section.id}
-      className={`terminal-section terminal-run terminal-run--${run.stage}`}
-      style={run.style}
+      className="terminal-section terminal-run terminal-run--output"
     >
       <div className={`container section-inner${roomy ? " section-inner--roomy" : ""}`}>
         <SectionHeading path={section.path} command={section.command} id={`${section.id}-title`} as="h2" />
-        <div className="terminal-section__output" inert={!run.finished}>
+        <div className="terminal-section__output">
           {children}
         </div>
       </div>
