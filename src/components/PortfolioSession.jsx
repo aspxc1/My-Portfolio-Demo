@@ -39,10 +39,6 @@ export default function PortfolioSession({ children }) {
   const consumedDeepCmdRef = useRef("")
 
   const theme = getTheme(appearance.theme)
-  const resolvedSurface = appearance.surface === "auto" ? theme.surface : appearance.surface
-  const resolvedWallpaper = (resolvedSurface === "hybrid" && appearance.theme !== "paper")
-    ? appearance.wallpaper
-    : "none"
 
   useLayoutEffect(() => {
     const root = document.documentElement
@@ -78,16 +74,12 @@ export default function PortfolioSession({ children }) {
   const appearanceContext = useMemo(() => ({
     ...appearance,
     accents: theme.accents,
-    defaultSurface: theme.surface,
-    resolvedSurface,
-    resolvedWallpaper,
     setTheme: (nextTheme) => setAppearance((previous) => normalizeAppearance({ ...previous, theme: nextTheme })),
     setAccent: (accent) => setAppearance((previous) => normalizeAppearance({ ...previous, accent })),
-    setSurface: (surface) => setAppearance((previous) => normalizeAppearance({ ...previous, surface })),
     setWallpaper: (wallpaper) => setAppearance((previous) => normalizeAppearance({ ...previous, wallpaper })),
     setAudio: (audio) => setAppearance((previous) => normalizeAppearance({ ...previous, audio })),
     toggleAudio: () => setAppearance((previous) => normalizeAppearance({ ...previous, audio: !previous.audio })),
-  }), [appearance, theme, resolvedSurface, resolvedWallpaper])
+  }), [appearance, theme])
 
   const openPalette = useCallback(() => setPaletteOpen(true), [])
   const closePalette = useCallback(() => setPaletteOpen(false), [])

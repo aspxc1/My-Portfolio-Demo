@@ -137,7 +137,6 @@ export default function TerminalShell({ path = "~", mode = "dock", active = fals
       theme: appearance?.theme,
       accent: appearance?.accent,
       accents: appearance?.accents,
-      surface: appearance?.surface,
       wallpaper: appearance?.wallpaper,
       audio: appearance?.audio,
       history: nextHistory,
@@ -175,7 +174,6 @@ export default function TerminalShell({ path = "~", mode = "dock", active = fals
     if (result.setCwd) workspace?.setShellCwd(result.setCwd)
     if (result.setTheme) appearance?.setTheme(result.setTheme)
     if (result.setAccent) appearance?.setAccent(result.setAccent)
-    if (result.setSurface) appearance?.setSurface(result.setSurface)
     if (result.setWallpaper) appearance?.setWallpaper(result.setWallpaper)
     if (typeof result.setAudio === "boolean") appearance?.setAudio(result.setAudio)
     if (result.setSplit) workspace?.toggleSplit(result.setSplit)

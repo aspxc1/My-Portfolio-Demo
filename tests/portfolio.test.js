@@ -89,7 +89,8 @@ test("normal-motion arrival boots Home inside the inset shell and skips on deep 
 test("a fresh session renders a frosted inset window over washi wallpaper without monitor chrome, with fallbacks", () => {
   for (const path of ["/", "/#projects", "/#about", "/projects/with-images"]) {
     const html = render(path)
-    assert.match(html, /class="session"[^>]+data-theme="kanagawa"[^>]+data-surface="hybrid"[^>]+data-wallpaper="washi"/)
+    assert.match(html, /class="session"[^>]+data-theme="kanagawa"[^>]+data-wallpaper="washi"/)
+    assert.doesNotMatch(html, /data-surface=|Display surface|Amber VT220|Green Phosphor|Paper Teletype/)
     assert.match(html, /class="session__window"/)
     assert.doesNotMatch(html, /monitor__bezel|monitor__screen|monitor__led|monitor__stand|monitor__neck|monitor__foot/)
     assert.match(html, /class="session__backdrop"/)
@@ -107,6 +108,7 @@ test("a fresh session renders a frosted inset window over washi wallpaper withou
   assert.match(transitionCss, /backdrop-filter:\s*blur\(18px\)/)
   assert.match(transitionCss, /grayscale\(1\)/)
   assert.match(transitionCss, /mix-blend-mode:\s*color;/)
+  assert.doesNotMatch(transitionCss, /data-surface/)
   assert.match(transitionCss, /@media \(prefers-reduced-transparency: reduce\)/)
   assert.match(transitionCss, /@supports not \(\(backdrop-filter: blur\(1px\)\)/)
   const globalCss = readFileSync(resolve("src/styles/global.css"), "utf8")
@@ -400,9 +402,18 @@ test("Projects preview renders AsciiImageReveal canvas + img for valid images, o
   }
 })
 
-test("Projects index omits years and uses Case study / View project / Source CTAs while ProjectPage preserves dates", () => {
+test("ProjectGallery hugs natural image proportions without pillarbox backgrounds", () => {
+  const galleryCss = readFileSync(resolve("src/components/ProjectGallery.css"), "utf8")
+  const imgRule = galleryCss.match(/\.project-gallery img\s*\{[^}]*\}/)?.[0] || ""
+  assert.match(imgRule, /width:\s*auto;/)
+  assert.match(imgRule, /max-width:\s*100%;/)
+  assert.match(imgRule, /height:\s*auto;/)
+  assert.doesNotMatch(imgRule, /object-fit:\s*contain|background:\s*var\(--card\)/)
+})
+
+test("Projects index omits years and uses Case study / Source CTAs while ProjectPage preserves dates", () => {
   const projectsHtml = render("/#projects")
-  assert.doesNotMatch(projectsHtml, /project-row__year|>year<\/span>|2026 ·|man with-images/)
+  assert.doesNotMatch(projectsHtml, /project-row__year|>year<\/span>|2026 ·|man with-images|View project/)
   assert.match(projectsHtml, /class="projects__preview-open"[^>]*>Case study →/)
   assert.match(projectsHtml, /class="projects__preview-source"[^>]*>Source/)
 
@@ -418,7 +429,7 @@ test("Projects index omits years and uses Case study / View project / Source CTA
     [
       ["solis", "Case study", "2026"],
       ["common", "Case study", "2026"],
-      ["mips-cpu", "View project", "2026"],
+      ["mips-cpu", "Case study", "2026"],
     ],
   )
 })

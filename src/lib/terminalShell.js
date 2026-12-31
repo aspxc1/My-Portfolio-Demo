@@ -1,5 +1,5 @@
 import { hero, profile, sections, stack } from "../content/site.js"
-import { SURFACES, THEMES, WALLPAPERS, getTheme } from "./terminalTheme.js"
+import { THEMES, WALLPAPERS, getTheme } from "./terminalTheme.js"
 
 const destinationMap = {
   "~": "/",
@@ -64,9 +64,7 @@ const BASE_COMMANDS = [
   "git",
   "theme",
   "accent",
-  "surface",
   "wallpaper",
-  "bg",
   "split",
   "zoom",
   "audio",
@@ -91,7 +89,6 @@ function buildVirtualFs(context = {}) {
   const activities = context.activities || []
   const activeTheme = context.theme || THEMES[0].id
   const activeAccent = context.accent || THEMES[0].accents[0].id
-  const activeSurface = context.surface || "auto"
   const activeWallpaper = context.wallpaper || "washi"
   const activeAudio = Boolean(context.audio)
 
@@ -190,7 +187,6 @@ function buildVirtualFs(context = {}) {
               "# ~/.config/theme.conf",
               `theme = "${activeTheme}"`,
               `accent = "${activeAccent}"`,
-              `surface = "${activeSurface}"`,
               `wallpaper = "${activeWallpaper}"`,
               `audio = ${activeAudio}`,
             ],
@@ -380,11 +376,6 @@ export function getShellSuggestion(input, context = {}) {
     return match ? match.slice(rest.length) : ""
   }
 
-  if (cmd === "surface" || cmd === "bg" || cmd === "background") {
-    const match = SURFACES.map((s) => s.id).find((id) => id.startsWith(restLower) && id !== restLower)
-    return match ? match.slice(rest.length) : ""
-  }
-
   if (cmd === "wallpaper" || cmd === "wp") {
     const match = WALLPAPERS.map((w) => w.id).find((id) => id.startsWith(restLower) && id !== restLower)
     return match ? match.slice(rest.length) : ""
@@ -466,9 +457,8 @@ function executeSingleStage(tokens, stdinLines, context, fs) {
       ["wc [-l|-w]", "count lines/words from file or stdin"],
       ["man [aaser|slug]", "display manual page"],
       ["git log | status", "inspect experience history"],
-      ["theme [name]", "switch theme (kanagawa, noir, gruvbox, mocha, amber, phosphor, dracula, paper)"],
+      ["theme [name]", "switch theme (kanagawa, noir, gruvbox, mocha, dracula)"],
       ["accent [name]", "switch active theme accent"],
-      ["surface [mode]", "set surface physics (auto | hybrid | flat | crt)"],
       ["wallpaper [name]", "set backdrop wallpaper (washi | wave | none)"],
       ["split [v|h|off]", "toggle real tmux split pane (or Ctrl+B % / \")"],
       ["zoom", "toggle active pane zoom (or Ctrl+B z)"],
@@ -889,25 +879,6 @@ function executeSingleStage(tokens, stdinLines, context, fs) {
       setAccent: found.id,
       lines: [{ tone: "success", text: `✓ accent set to ${found.label}` }],
     }
-  }
-
-  if (cmd === "surface" || cmd === "scanlines" || cmd === "bg" || cmd === "background") {
-    if (!argLower) {
-      return {
-        lines: [
-          { tone: "accent", text: `Current surface: ${context.surface || "auto"}` },
-          { text: `Available: ${SURFACES.map((s) => s.id).join(" · ")}` },
-        ],
-      }
-    }
-    const mapped = argLower === "minimal" || argLower === "off" ? "flat" : argLower === "on" ? "crt" : argLower
-    if (SURFACES.some((s) => s.id === mapped)) {
-      return {
-        setSurface: mapped,
-        lines: [{ tone: "success", text: `✓ surface set to ${mapped}` }],
-      }
-    }
-    return { lines: [{ tone: "error", text: `Unknown surface "${argStr}". Try: auto, hybrid, flat, crt` }] }
   }
 
   if (cmd === "wallpaper" || cmd === "wp") {

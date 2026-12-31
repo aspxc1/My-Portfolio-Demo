@@ -62,9 +62,11 @@ test("shell navigation aliases, indices, tmux split, and theme commands return s
     assert.match(res.lines[0].text, /home, projects, experience, about, resume, help/)
   }
 
-  assert.equal(executeShellCommand("surface hybrid").setSurface, "hybrid")
-  assert.equal(executeShellCommand("bg hybrid").setSurface, "hybrid")
-  assert.equal(executeShellCommand("bg flat").setSurface, "flat")
+  for (const invalidTheme of ["theme paper", "theme amber", "theme phosphor"]) {
+    const res = executeShellCommand(invalidTheme)
+    assert.equal(res.lines[0].tone, "error", `${invalidTheme} should error`)
+  }
+  assert.equal(executeShellCommand("surface crt").isError, true)
   assert.equal(executeShellCommand("wallpaper washi").setWallpaper, "washi")
   assert.equal(executeShellCommand("wallpaper wave").setWallpaper, "wave")
   assert.equal(executeShellCommand("wallpaper none").setWallpaper, "none")
@@ -137,8 +139,6 @@ test("zsh-style autosuggestion completes commands, themes, accents, and VFS path
   assert.equal(getShellSuggestion("accent cr", { accents: [{ id: "carp" }, { id: "crystal" }] }), "ystal")
   assert.equal(getShellSuggestion("cat READ"), "ME.md")
   assert.equal(getShellSuggestion("split v"), "ertical")
-  assert.equal(getShellSuggestion("bg h"), "ybrid")
-  assert.equal(getShellSuggestion("surface f"), "lat")
   assert.equal(getShellSuggestion("wallp"), "aper")
   assert.equal(getShellSuggestion("wallpaper wa"), "shi")
   assert.equal(getShellSuggestion("wallpaper n"), "one")

@@ -2,7 +2,7 @@ import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
 import { test } from "node:test"
 import { runInNewContext } from "node:vm"
-import { APPEARANCE_KEY, SURFACES, THEMES, WALLPAPERS, getSessionTask, normalizeAppearance, readAppearance } from "../src/lib/terminalTheme.js"
+import { APPEARANCE_KEY, THEMES, WALLPAPERS, getSessionTask, normalizeAppearance, readAppearance } from "../src/lib/terminalTheme.js"
 
 test("session task resolves active tmux window metadata for home, sections, and project pages", () => {
   const cases = [
@@ -24,13 +24,16 @@ test("unknown or inherited object keys fall back to the home session task", () =
   }
 })
 
-test("themes, their accents, surfaces, and wallpapers expose unique valid identifiers", () => {
-  assert.equal(THEMES[0].surface, "hybrid")
+test("curated themes, accents, and wallpapers expose unique valid identifiers without surface options", () => {
+  assert.deepEqual(THEMES.map((item) => item.id), ["kanagawa", "noir", "gruvbox", "mocha", "dracula"])
+  for (const theme of THEMES) {
+    assert.equal("surface" in theme, false)
+  }
   assert.equal(new Set(THEMES.map((item) => item.id)).size, THEMES.length)
-  assert.equal(new Set(SURFACES.map((item) => item.id)).size, SURFACES.length)
   assert.equal(new Set(WALLPAPERS.map((item) => item.id)).size, WALLPAPERS.length)
   assert.deepEqual(WALLPAPERS.map((item) => item.id), ["washi", "wave", "none"])
   const css = readFileSync(new URL("../src/styles/terminalThemes.css", import.meta.url), "utf8")
+  assert.doesNotMatch(css, /data-theme="(amber|phosphor|paper)"/)
   for (const theme of THEMES) {
     assert.equal(new Set(theme.accents.map((item) => item.id)).size, theme.accents.length)
     for (const accent of theme.accents) {
@@ -39,29 +42,40 @@ test("themes, their accents, surfaces, and wallpapers expose unique valid identi
   }
 })
 
-test("appearance validates stored choices, defaults to Kanagawa Wave with washi wallpaper, and migrates legacy backgrounds", () => {
-  const defaults = { theme: "kanagawa", accent: "carp", surface: "auto", wallpaper: "washi", audio: false }
+test("appearance validates stored choices, defaults to Kanagawa Wave with washi wallpaper, and migrates legacy settings", () => {
+  const defaults = { theme: "kanagawa", accent: "carp", wallpaper: "washi", audio: false }
   assert.deepEqual(readAppearance(), defaults)
-  assert.deepEqual(normalizeAppearance({ theme: "unknown", accent: "unknown", surface: "unknown", wallpaper: "unknown" }), defaults)
-  assert.deepEqual(normalizeAppearance({ theme: "dracula", accent: "carp", background: "crt", audio: true }), {
-    theme: "dracula", accent: "cyan", surface: "crt", wallpaper: "washi", audio: true,
+  assert.deepEqual(normalizeAppearance({ theme: "unknown", accent: "unknown", wallpaper: "unknown" }), defaults)
+  for (const removed of ["amber", "phosphor", "paper"]) {
+    assert.deepEqual(normalizeAppearance({ theme: removed, accent: "rust" }), defaults)
+  }
+  assert.deepEqual(normalizeAppearance({ theme: "dracula", accent: "carp", surface: "flat", audio: true }), {
+    theme: "dracula", accent: "cyan", wallpaper: "none", audio: true,
   })
-  assert.deepEqual(normalizeAppearance({ theme: "paper", accent: "rust", surface: "hybrid", wallpaper: "wave" }), {
-    theme: "paper", accent: "rust", surface: "hybrid", wallpaper: "wave", audio: false,
+  assert.deepEqual(normalizeAppearance({ theme: "mocha", accent: "mauve", background: "minimal" }), {
+    theme: "mocha", accent: "mauve", wallpaper: "none", audio: false,
   })
-  assert.deepEqual(normalizeAppearance({ theme: "paper", accent: "rust", surface: "flat", wallpaper: "none" }), {
-    theme: "paper", accent: "rust", surface: "flat", wallpaper: "none", audio: false,
+  assert.deepEqual(normalizeAppearance({ theme: "dracula", accent: "pink", wallpaper: "wave" }), {
+    theme: "dracula", accent: "pink", wallpaper: "wave", audio: false,
   })
 })
 
-test("saved color settings apply before the app loads and unavailable storage leaves defaults alone", () => {
+test("saved color settings apply before the app loads and removed or unavailable themes fall back to defaults", () => {
   const html = readFileSync(new URL("../index.html", import.meta.url), "utf8")
   const initializer = html.match(/<script>([\s\S]*?)<\/script>/)[1]
   const dataset = {}
   const document = { documentElement: { dataset } }
-  const localStorage = { getItem: (key) => key === APPEARANCE_KEY && '{"theme":"paper","accent":"rust","surface":"flat"}' }
+  const localStorage = { getItem: (key) => key === APPEARANCE_KEY && '{"theme":"dracula","accent":"pink"}' }
   runInNewContext(initializer, { document, localStorage })
-  assert.deepEqual(dataset, { theme: "paper", accent: "rust" })
+  assert.deepEqual(dataset, { theme: "dracula", accent: "pink" })
+
+  const removedDataset = {}
+  runInNewContext(initializer, {
+    document: { documentElement: { dataset: removedDataset } },
+    localStorage: { getItem: () => '{"theme":"paper","accent":"rust"}' },
+  })
+  assert.deepEqual(removedDataset, {})
+
   const blocked = { documentElement: { dataset: {} } }
   runInNewContext(initializer, { document: blocked })
   assert.deepEqual(blocked.documentElement.dataset, {})

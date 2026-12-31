@@ -89,8 +89,7 @@ export default function SessionTransition({ children }) {
   const isBooting = bootPhase === "booting" && !reducedMotion
   const isDesktopBeat = bootPhase === "desktop" && !reducedMotion
   const isOpening = bootPhase === "opening" && !reducedMotion
-  const surface = theme?.resolvedSurface || DEFAULT_THEME.surface
-  const wallpaper = theme?.resolvedWallpaper || "none"
+  const wallpaper = theme?.wallpaper || "washi"
   const task = getSessionTask(requested)
   const splitMode = workspace?.splitMode || "dock"
   const splitRatio = workspace?.splitRatio ?? 0.62
@@ -316,16 +315,14 @@ export default function SessionTransition({ children }) {
   const splitStyle = isSplit ? { "--split-primary": `${(splitRatio * 100).toFixed(2)}%` } : undefined
   const hideMain = zoomed && isSplit && activePane === "shell"
   const hideSplitShell = !isSplit || (zoomed && activePane === "main")
-  const showBackdrop = surface !== "flat" || wallpaper !== "none"
 
   return (
     <div
       className={`session${isBooting ? " session--booting" : ""}${isDesktopBeat ? " session--desktop-beat" : ""}${isOpening ? " session--from-boot" : ""}`}
       data-theme={theme?.theme || DEFAULT_THEME.id}
-      data-surface={surface}
       data-wallpaper={wallpaper}
     >
-      {showBackdrop && !isBooting ? (
+      {!isBooting ? (
         <SessionBackdrop
           themeId={theme?.theme || DEFAULT_THEME.id}
           accentId={theme?.accent || DEFAULT_THEME.accents[0].id}

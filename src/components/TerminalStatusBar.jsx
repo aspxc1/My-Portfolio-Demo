@@ -1,7 +1,7 @@
 import { memo, useContext, useEffect, useId, useLayoutEffect, useRef, useState } from "react"
 import { Link } from "react-router"
 import { profile } from "../content/site.js"
-import { SURFACES, THEMES, WALLPAPERS, getSessionTask } from "../lib/terminalTheme.js"
+import { THEMES, WALLPAPERS, getSessionTask } from "../lib/terminalTheme.js"
 import { scrollElementInstant } from "../lib/scrollInstant.js"
 import { TerminalTheme, WorkspaceControl } from "./PortfolioSession.jsx"
 import "./TerminalStatusBar.css"
@@ -150,23 +150,6 @@ function TerminalStatusBar({ location, prefixArmed = false }) {
                       style={{ background: `var(--accent-${accent.id})` }}
                     />
                     {accent.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className="tmux-bar__group" role="group" aria-label="Display surface">
-              <span className="tmux-bar__group-label">surface</span>
-              <div className="tmux-bar__chips">
-                {SURFACES.map((item) => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    className="tmux-bar__chip"
-                    aria-pressed={appearance.surface === item.id}
-                    onClick={() => appearance.setSurface(item.id)}
-                  >
-                    {item.label}
                   </button>
                 ))}
               </div>

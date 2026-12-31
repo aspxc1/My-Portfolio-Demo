@@ -149,7 +149,7 @@
 .palette__tag--nav { color: var(--terminal-teal); }
 .palette__tag--tmux { color: var(--terminal-yellow); }
 .palette__tag--theme { color: var(--primary); }
-.palette__tag--surface { color: var(--terminal-blue); }
+.palette__tag--backdrop { color: var(--terminal-blue); }
 .palette__tag--project { color: var(--success); }
 .palette__tag--action { color: var(--terminal-blue); }
 .palette__tag--link { color: var(--muted-foreground); }

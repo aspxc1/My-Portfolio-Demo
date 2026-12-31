@@ -3,7 +3,7 @@ import { useNavigate } from "react-router"
 import { profile, sections } from "../content/site.js"
 import { rankFuzzyItems } from "../lib/fuzzyMatch.js"
 import { projects } from "../lib/projects.js"
-import { SURFACES, THEMES, WALLPAPERS } from "../lib/terminalTheme.js"
+import { THEMES, WALLPAPERS } from "../lib/terminalTheme.js"
 import { TerminalTheme, WorkspaceControl } from "./PortfolioSession.jsx"
 import "./CommandPalette.css"
 
@@ -152,29 +152,14 @@ export default function CommandPalette({ open, onClose, isMac = false }) {
       meta: theme.id === appearance?.theme ? `${theme.id} · active` : theme.id,
       keywords: `theme color palette ${theme.id} ${theme.label}`,
       previewTitle: `theme ${theme.id}`,
-      previewBody: `Switch palette to ${theme.label} (${theme.surface} surface).`,
+      previewBody: `Switch palette to ${theme.label}.`,
       swatches: theme.preview,
       run: () => appearance?.setTheme(theme.id),
     }))
 
-    const surfaceItems = SURFACES.map((surface) => ({
-      id: `surface-${surface.id}`,
-      group: "surface",
-      label: `Surface: ${surface.label}`,
-      meta: surface.id === appearance?.surface ? "active" : "display",
-      keywords: `surface scanlines crt flat display ${surface.label}`,
-      previewTitle: `surface ${surface.id}`,
-      previewBody: surface.id === "crt"
-        ? "Enable CRT scanlines and subtle phosphor bloom."
-        : surface.id === "flat"
-          ? "Force crisp, razor-flat modern terminal surface."
-          : "Follow the active theme's native display physics.",
-      run: () => appearance?.setSurface(surface.id),
-    }))
-
     const wallpaperItems = WALLPAPERS.map((wp) => ({
       id: `wallpaper-${wp.id}`,
-      group: "surface",
+      group: "backdrop",
       label: `Wallpaper: ${wp.label}`,
       meta: wp.id === appearance?.wallpaper ? "active" : "backdrop",
       keywords: `wallpaper backdrop glass frosted ${wp.label}`,
@@ -224,7 +209,7 @@ export default function CommandPalette({ open, onClose, isMac = false }) {
       })),
     ]
 
-    return [...navItems, ...projectItems, ...workspaceItems, ...themeItems, ...surfaceItems, ...wallpaperItems, ...actionItems]
+    return [...navItems, ...projectItems, ...workspaceItems, ...themeItems, ...wallpaperItems, ...actionItems]
   }, [appearance, workspace, navigate])
 
   const results = useMemo(() => rankFuzzyItems(items, query, (item) => item.label), [items, query])
