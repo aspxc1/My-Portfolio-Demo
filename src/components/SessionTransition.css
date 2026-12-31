@@ -249,6 +249,8 @@
   pointer-events: none;
   overflow: hidden;
   contain: strict;
+  isolation: isolate;
+  background: var(--backdrop);
 }
 
 .session__backdrop-wallpaper {
@@ -259,6 +261,39 @@
   object-fit: cover;
   object-position: center;
   filter: brightness(0.68) contrast(1.2) saturate(1.2);
+}
+
+.session[data-wallpaper="washi"] .session__backdrop-wallpaper {
+  filter: grayscale(1) brightness(0.66) contrast(1.28);
+}
+
+.session__backdrop-tint {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(
+      78% 72% at 18% 22%,
+      color-mix(in oklab, var(--primary) 52%, var(--surface)) 0%,
+      transparent 68%
+    ),
+    radial-gradient(
+      82% 76% at 84% 78%,
+      color-mix(in oklab, var(--terminal-teal) 56%, var(--surface)) 0%,
+      transparent 72%
+    ),
+    radial-gradient(
+      70% 65% at 78% 18%,
+      color-mix(in oklab, var(--terminal-blue) 42%, var(--background)) 0%,
+      transparent 66%
+    ),
+    linear-gradient(
+      155deg,
+      color-mix(in oklab, var(--surface) 64%, var(--primary)) 0%,
+      color-mix(in oklab, var(--background) 74%, var(--terminal-teal)) 52%,
+      color-mix(in oklab, var(--backdrop) 70%, var(--terminal-blue)) 100%
+    );
+  mix-blend-mode: color;
+  opacity: 0.9;
 }
 
 .session__backdrop-vignette {

@@ -21,6 +21,7 @@ function SessionBackdrop({ themeId, accentId, wallpaperId = "none" }) {
           decoding="async"
         />
       ) : null}
+      {wp?.id === "washi" ? <div className="session__backdrop-tint" /> : null}
       <div className="session__backdrop-vignette" />
       <div className="session__backdrop-grain" />
     </div>
