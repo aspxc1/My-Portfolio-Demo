@@ -168,6 +168,7 @@ test("HomePage renders only the active single view with exactly one inline promp
     }
     const promptCount = (html.match(/data-terminal-shell-input/g) || []).length
     assert.equal(promptCount, 1, `${path} must render exactly 1 prompt`)
+    assert.match(html, /placeholder="projects, experience, about, help"/)
   }
 })
 

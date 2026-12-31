@@ -424,7 +424,7 @@ export default function TerminalShell({ path = "~", mode = "dock", active = fals
               }
             }}
             onKeyDown={onKeyDown}
-            placeholder={searchMode ? "search history…" : isSplit ? "help, ls -la, cat README.md…" : "projects, about, help"}
+            placeholder={searchMode ? "search history…" : isSplit ? "help, ls -la, cat README.md…" : "projects, experience, about, help"}
             autoComplete="off"
             autoCorrect="off"
             autoCapitalize="off"

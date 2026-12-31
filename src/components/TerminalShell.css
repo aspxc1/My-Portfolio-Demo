@@ -299,6 +299,12 @@
   }
 }
 
+@media (max-width: 519px) {
+  .terminal-shell__prompt .terminal-shell__user {
+    display: none;
+  }
+}
+
 @media (max-width: 639px), (pointer: coarse) {
   .terminal-shell__form {
     min-height: 2.5rem;
