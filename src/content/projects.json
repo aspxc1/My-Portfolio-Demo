@@ -73,7 +73,7 @@
   {
     "slug": "mips-cpu",
     "name": "32-Bit Single-Cycle MIPS Processor",
-    "ctaLabel": "View project",
+    "ctaLabel": "Case study",
     "tagline": "Modular VHDL single-cycle 32-bit MIPS CPU supporting 12 instructions plus a custom zero-overhead register-indexed load (lwr).",
     "year": "2026",
     "category": "hardware",
