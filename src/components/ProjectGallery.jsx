@@ -19,7 +19,6 @@ export default function ProjectGallery({ images = [], name }) {
             alt={image.alt || `${name}, screenshot ${index + 1}`}
             width={image.width}
             height={image.height}
-            loading="lazy"
             decoding="async"
             onError={() => setFailed((previous) => [...previous, image.src])}
           />
