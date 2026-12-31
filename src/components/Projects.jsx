@@ -158,7 +158,7 @@ export default function Projects({ enabled = true, onReady }) {
 
                     <div className="projects__preview-actions">
                       <Link to={`/projects/${activeProject.slug}`} className="projects__preview-open">
-                        {`${activeProject.ctaLabel || "Case study"} →`}
+                        {`${activeProject.ctaLabel || "View Project"} →`}
                       </Link>
                       {sourceHref ? (
                         <a

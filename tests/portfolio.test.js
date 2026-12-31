@@ -14,7 +14,7 @@ const baseProject = {
   description: ["Project overview."], highlights: [], links: [],
 }
 const fixtureProjects = [
-  { ...baseProject, ctaLabel: "Case study", problem: "The problem to solve.", contribution: "My specific contribution.", outcome: "The measured outcome.", images: [{ src: "/images/project.webp", alt: "Project dashboard", caption: "The main view" }], links: [{ label: "Source", href: "https://github.com/example/media" }] },
+  { ...baseProject, ctaLabel: "View Project", problem: "The problem to solve.", contribution: "My specific contribution.", outcome: "The measured outcome.", images: [{ src: "/images/project.webp", alt: "Project dashboard", caption: "The main view" }], links: [{ label: "Source", href: "https://github.com/example/media" }] },
   { ...baseProject, slug: "without-images" },
   { ...baseProject, slug: "empty-images", images: [] },
   { ...baseProject, slug: "null-images", images: null },
@@ -412,10 +412,10 @@ test("ProjectGallery hugs natural image proportions without pillarbox background
   assert.doesNotMatch(imgRule, /object-fit:\s*contain|background:\s*var\(--card\)/)
 })
 
-test("Projects index omits years and uses Case study / Source CTAs while ProjectPage preserves dates", () => {
+test("Projects index omits years and uses View Project / Source CTAs while ProjectPage preserves dates", () => {
   const projectsHtml = render("/#projects")
-  assert.doesNotMatch(projectsHtml, /project-row__year|>year<\/span>|2026 ·|man with-images|View project/)
-  assert.match(projectsHtml, /class="projects__preview-open"[^>]*>Case study →/)
+  assert.doesNotMatch(projectsHtml, /project-row__year|>year<\/span>|2026 ·|man with-images|Case study/)
+  assert.match(projectsHtml, /class="projects__preview-open"[^>]*>View Project →/)
   assert.match(projectsHtml, /class="projects__preview-source"[^>]*>Source/)
 
   const cardHtml = renderToStaticMarkup(createElement(MemoryRouter, null, createElement(ProjectCard, { project: fixtureProjects[0] })))
@@ -428,9 +428,9 @@ test("Projects index omits years and uses Case study / Source CTAs while Project
   assert.deepEqual(
     realProjects.map((item) => [item.slug, item.ctaLabel, item.year]),
     [
-      ["solis", "Case study", "2026"],
-      ["common", "Case study", "2026"],
-      ["mips-cpu", "Case study", "2026"],
+      ["solis", "View Project", "2026"],
+      ["common", "View Project", "2026"],
+      ["mips-cpu", "View Project", "2026"],
     ],
   )
 })

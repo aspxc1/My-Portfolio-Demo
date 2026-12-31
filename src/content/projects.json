@@ -2,7 +2,7 @@
   {
     "slug": "solis",
     "name": "Solis",
-    "ctaLabel": "Case study",
+    "ctaLabel": "View Project",
     "tagline": "Framework-free sandboxed interactive coding agent CLI with offline Docker isolation and host-mediated safety gates.",
     "year": "2026",
     "category": "ai-systems",
@@ -40,7 +40,7 @@
   {
     "slug": "common",
     "name": "Common",
-    "ctaLabel": "Case study",
+    "ctaLabel": "View Project",
     "tagline": "Modular monolith e-commerce REST API with deadlock-free inventory locking, HMAC webhooks, and safe refund workflows.",
     "year": "2026",
     "category": "fullstack",
@@ -73,7 +73,7 @@
   {
     "slug": "mips-cpu",
     "name": "32-Bit Single-Cycle MIPS Processor",
-    "ctaLabel": "Case study",
+    "ctaLabel": "View Project",
     "tagline": "Modular VHDL single-cycle 32-bit MIPS CPU supporting 12 instructions plus a custom zero-overhead register-indexed load (lwr).",
     "year": "2026",
     "category": "hardware",
