@@ -14,7 +14,7 @@ const baseProject = {
   description: ["Project overview."], highlights: [], links: [],
 }
 const fixtureProjects = [
-  { ...baseProject, problem: "The problem to solve.", contribution: "My specific contribution.", outcome: "The measured outcome.", images: [{ src: "/images/project.webp", alt: "Project dashboard", caption: "The main view" }] },
+  { ...baseProject, ctaLabel: "Case study", problem: "The problem to solve.", contribution: "My specific contribution.", outcome: "The measured outcome.", images: [{ src: "/images/project.webp", alt: "Project dashboard", caption: "The main view" }], links: [{ label: "Source", href: "https://github.com/example/media" }] },
   { ...baseProject, slug: "without-images" },
   { ...baseProject, slug: "empty-images", images: [] },
   { ...baseProject, slug: "null-images", images: null },
@@ -27,6 +27,7 @@ let GitHubProcesses
 let GitHubHeatmap
 let Toggle
 let ProjectRow
+let ProjectCard
 let AsciiImageReveal
 before(async () => {
   server = await createServer({
@@ -48,6 +49,7 @@ before(async () => {
   GitHubHeatmap = (await server.ssrLoadModule("/src/components/GitHubHeatmap.jsx")).default
   Toggle = (await server.ssrLoadModule("/src/components/Toggle.jsx")).default
   ProjectRow = (await server.ssrLoadModule("/src/components/ProjectRow.jsx")).default
+  ProjectCard = (await server.ssrLoadModule("/src/components/ProjectCard.jsx")).default
   AsciiImageReveal = (await server.ssrLoadModule("/src/components/AsciiImageReveal.jsx")).default
   // Route pages are lazy; resolve them once so the synchronous render() helper sees real markup.
   for (const path of ["/projects/with-images", "/missing"]) {
@@ -60,46 +62,47 @@ function render(path) {
   return renderToStaticMarkup(createElement(MemoryRouter, { initialEntries: [path] }, createElement(App)))
 }
 
-test("normal-motion arrival boots only Home with 3 boot lines and skips on sub-routes and reduced motion", () => {
+test("all routes render immediately without a boot gate or queued inert locks", () => {
   globalThis.window = { matchMedia: () => ({ matches: false }) }
   try {
-    for (const path of ["/", "/#home"]) {
+    for (const path of ["/", "/#home", "/#projects", "/#activities", "/#about", "/projects/with-images", "/missing"]) {
       const html = render(path)
-      assert.match(html, /class="session session--booting"/)
-      assert.match(html, /aria-label="Terminal startup"/)
-      assert.equal((html.match(/class="terminal-startup__ok"/g) || []).length, 3)
-      assert.match(html, /--startup-duration:1720ms/)
-      assert.match(html, /Skip startup/)
-      assert.match(html, /<title>Aaser Mohamed \| CE Student<\/title>/)
-      assert.doesNotMatch(html, /session__window|session__backdrop-canvas|tmux-bar|id="hero-title"|terminal-run--typing|\.\/menu\.sh|aria-label="Interactive terminal shell"/)
+      assert.doesNotMatch(html, /aria-label="Terminal startup"|session--booting|Skip startup|terminal-run--queued|terminal-run--waiting|terminal-run--typing| inert=""/)
+      assert.match(html, /class="session__window"/)
     }
-    for (const path of ["/#about", "/#projects", "/#activities", "/projects/with-images", "/missing"]) {
-      assert.doesNotMatch(render(path), /aria-label="Terminal startup"/)
-    }
-
-    globalThis.window = { matchMedia: () => ({ matches: true }) }
-    assert.doesNotMatch(render("/"), /aria-label="Terminal startup"/)
+    const homeHtml = render("/")
+    assert.match(homeHtml, /<title>Aaser Mohamed \| CE Student<\/title>/)
+    assert.match(homeHtml, /id="hero-title"/)
+    assert.match(homeHtml, /terminal-run--output/)
   } finally {
     delete globalThis.window
   }
 })
 
-test("a fresh session starts with Kanagawa Wave, hybrid surface, calm vignette+grain backdrop, and collapsed drawer", () => {
-  for (const path of ["/", "/#about", "/projects/with-images"]) {
+test("a fresh session renders an opaque inset window without monitor chrome, with calm backdrop and collapsed drawer", () => {
+  for (const path of ["/", "/#projects", "/#about", "/projects/with-images"]) {
     const html = render(path)
     assert.match(html, /class="session"[^>]+data-theme="kanagawa"[^>]+data-surface="hybrid"/)
-    assert.match(html, /monitor__bezel[\s\S]*monitor__screen[\s\S]*monitor__stand/)
+    assert.match(html, /class="session__window"/)
+    assert.doesNotMatch(html, /monitor__bezel|monitor__screen|monitor__led|monitor__stand|monitor__neck|monitor__foot/)
     assert.match(html, /class="session__backdrop"/)
     assert.match(html, /class="session__backdrop-vignette"/)
     assert.match(html, /class="session__backdrop-grain"/)
     assert.doesNotMatch(html, /session__backdrop-canvas|30°02'40"N|ELEV 142M|terminal-starfield/)
-    assert.match(html, /class="tmux-bar__control" aria-expanded="false" aria-controls="[^"]+"/)
+    assert.match(html, /class="tmux-bar__control"[^>]+aria-expanded="false" aria-controls="[^"]+"/)
     assert.match(html, /class="tmux-bar__settings"[^>]+hidden=""/)
     assert.doesNotMatch(html, /<select\b/)
   }
   const transitionCss = readFileSync(resolve("src/components/SessionTransition.css"), "utf8")
-  assert.match(transitionCss, /\.session__backdrop-vignette[\s\S]*var\(--backdrop\)[\s\S]*var\(--mantle\)[\s\S]*var\(--background\)/)
-  assert.match(transitionCss, /\.session__backdrop-grain[\s\S]*opacity:\s*0\.03;[\s\S]*animation:\s*none;/)
+  assert.match(transitionCss, /padding-top:\s*calc\(8px \+ env\(safe-area-inset-top\)\)/)
+  assert.match(transitionCss, /@media \(min-width: 768px\)[\s\S]*padding-top:\s*calc\(14px \+ env\(safe-area-inset-top\)\)/)
+  assert.match(transitionCss, /\.session__window\s*\{[^}]*background:\s*var\(--background\)/)
+  assert.doesNotMatch(transitionCss, /backdrop-filter:/)
+  assert.match(transitionCss, /\.session__backdrop-vignette[\s\S]*var\(--background\)[\s\S]*var\(--mantle\)[\s\S]*var\(--backdrop\)/)
+  assert.match(transitionCss, /\.session__backdrop-grain[\s\S]*opacity:\s*0\.03;/)
+  const globalCss = readFileSync(resolve("src/styles/global.css"), "utf8")
+  assert.match(globalCss, /html\s*\{[^}]*height:\s*100%;[^}]*overflow:\s*hidden;/)
+  assert.match(globalCss, /body\s*\{[^}]*height:\s*100%;[^}]*overflow:\s*hidden;/)
 })
 
 test("project details display supplied images with alt text and an optional caption", () => {
@@ -134,37 +137,42 @@ test("projects without images have no gallery, gallery heading or reserved image
   }
 })
 
-test("HomePage renders the continuous vertical session in order with full-width shell dock and zero menu.sh", () => {
+test("HomePage renders sections in Home, Projects, Experience, About order with inline prompt and unique shell IDs", () => {
   const html = render("/")
   const homeIdx = html.indexOf('id="home"')
-  const aboutIdx = html.indexOf('id="about"')
   const projectsIdx = html.indexOf('id="projects"')
   const activitiesIdx = html.indexOf('id="activities"')
-  assert.ok(homeIdx >= 0 && homeIdx < aboutIdx && aboutIdx < projectsIdx && projectsIdx < activitiesIdx)
+  const aboutIdx = html.indexOf('id="about"')
+  assert.ok(homeIdx >= 0 && homeIdx < projectsIdx && projectsIdx < activitiesIdx && activitiesIdx < aboutIdx)
 
   assert.equal((html.match(/<h1\b/g) || []).length, 1)
   assert.match(html, /<h1 id="hero-title"/)
-  for (const id of ["about-title", "projects-title", "activities-title"]) {
+  for (const id of ["projects-title", "activities-title", "about-title"]) {
     assert.match(html, new RegExp(`<h2[^>]+id="${id}"`))
   }
 
-  assert.match(html, /class="container session-navigation"[\s\S]*aria-label="Interactive terminal shell"/)
+  assert.match(html, /class="hero__prompt"[\s\S]*terminal-shell--inline/)
+  const shellIds = [...html.matchAll(/id="([^"]+)"[^>]*data-terminal-shell-input/g)].map(([, id]) => id)
+  assert.ok(shellIds.length >= 2)
+  assert.equal(new Set(shellIds).size, shellIds.length)
+
+  assert.match(html, /class="container session-navigation"[\s\S]*terminal-shell--dock/)
   assert.doesNotMatch(html, /\.\/menu\.sh|aria-label="Portfolio navigation"|navigation-jump|site-header|hero__block-caret|class="hero__accent cursor"|Open to internships|contributions in the last year/)
 
   const navCss = readFileSync(resolve("src/components/SessionNavigation.css"), "utf8")
   assert.match(navCss, /\.session-navigation__split[\s\S]*grid-template-columns:\s*minmax\(0,\s*1fr\);/)
 })
 
-test("section deep links and legacy aliases render the continuous session with matching active tmux window", () => {
+test("section deep links and legacy aliases render the continuous session with matching active nav destination", () => {
   for (const [path, label, cwd] of [
-    ["/#about", "About", "~/about"],
     ["/#projects", "Projects", "~/projects"],
-    ["/#activities", "Experience &amp; clubs", "~/experience"],
-    ["/#experience", "Experience &amp; clubs", "~/experience"],
-    ["/#extracurriculars", "Experience &amp; clubs", "~/experience"],
+    ["/#activities", "Experience", "~/experience"],
+    ["/#experience", "Experience", "~/experience"],
+    ["/#extracurriculars", "Experience", "~/experience"],
+    ["/#about", "About", "~/about"],
   ]) {
     const html = render(path)
-    for (const id of ["home", "about", "projects", "activities"]) {
+    for (const id of ["home", "projects", "activities", "about"]) {
       assert.match(html, new RegExp(`id="${id}"`))
     }
     assert.match(html, new RegExp(`<a[^>]+aria-label="${label}"[^>]+aria-current="page"`))
@@ -181,22 +189,19 @@ test("unknown fragments, including inherited object keys, safely return to the h
   }
 })
 
-test("scroll-in sections wait in SSR normal motion and render output immediately under reduced motion", () => {
-  const normalHtml = render("/")
-  assert.match(normalHtml, /id="projects" class="terminal-section terminal-run terminal-run--queued"/)
-  assert.match(normalHtml, /class="terminal-section__output" inert=""/)
-  assert.match(normalHtml, /about__run terminal-run terminal-run--queued/)
-
-  globalThis.window = { matchMedia: () => ({ matches: true }) }
-  try {
-    for (const path of ["/", "/#about", "/#projects", "/#activities"]) {
-      const html = render(path)
-      assert.doesNotMatch(html, /terminal-run--waiting|terminal-run--typing|terminal-run--queued| inert=""/)
-      assert.doesNotMatch(html, /aria-label="Terminal startup"/)
-      assert.match(html, /terminal-run--output/)
+test("sections render output immediately in both normal and reduced motion without inert locks", () => {
+  for (const reduced of [false, true]) {
+    globalThis.window = { matchMedia: () => ({ matches: reduced }) }
+    try {
+      for (const path of ["/", "/#projects", "/#activities", "/#about"]) {
+        const html = render(path)
+        assert.doesNotMatch(html, /terminal-run--waiting|terminal-run--typing|terminal-run--queued| inert=""/)
+        assert.doesNotMatch(html, /aria-label="Terminal startup"|Skip animation/)
+        assert.match(html, /terminal-run--output/)
+      }
+    } finally {
+      delete globalThis.window
     }
-  } finally {
-    delete globalThis.window
   }
 })
 
@@ -207,23 +212,30 @@ test("404 renders the actual requested pathname with a fuzzy route suggestion", 
   assert.match(html, /~\/projects/)
 })
 
-test("tmux windows name destinations clearly across routes without shell commands or portfolio menu", () => {
-  for (const path of ["/", "/#about", "/#projects", "/#activities"]) {
+test("status bar navigation lists plain-language destinations in approved order", () => {
+  for (const path of ["/", "/#projects", "/#activities", "/#about"]) {
     const html = render(path)
     assert.doesNotMatch(html, /aria-label="Portfolio navigation"|\.\/menu\.sh/)
-    const windows = html.match(/<nav[^>]+aria-label="Tmux windows"[\s\S]*?<\/nav>/)?.[0]
-    assert.ok(windows, `Tmux windows navigation is present at ${path}`)
-    for (const label of ["Home", "About", "Projects", "Experience &amp; clubs"]) {
-      assert.match(windows, new RegExp(`aria-label="${label}"`))
-    }
-    assert.doesNotMatch(windows, /Contact|ls -la|whoami|git log|ping aaser|cd ~|drwx|lrwx/)
+    const nav = html.match(/<nav[^>]+aria-label="Primary navigation"[\s\S]*?<\/nav>/)?.[0]
+    assert.ok(nav, `Primary navigation is present at ${path}`)
+    const labels = [...nav.matchAll(/<a[^>]+aria-label="([^"]+)"/g)].map(([, label]) => label)
+    assert.deepEqual(labels, ["Home", "Projects", "Experience", "About"])
+    assert.doesNotMatch(nav, /Contact|ls -la|whoami|git log|ping aaser|cd ~|drwx|lrwx/)
   }
 })
 
-test("the opening profile offers direct email and personal links", () => {
+test("Neofetch right column places Resume, Email, GitHub, and LinkedIn directly above accent swatches", () => {
   const html = render("/")
-  const contacts = html.match(/<nav[^>]+aria-label="Quick contact links"[\s\S]*?<\/nav>/)?.[0]
-  assert.ok(contacts, "Direct contact links are present on the opening profile")
+  const neofetch = html.match(/<div class="hero__neofetch">[\s\S]*?<\/div>\s*<div class="hero__prompt">/)?.[0] || ""
+  assert.ok(neofetch, "Neofetch container is present on Home")
+  const contactsIdx = neofetch.indexOf('aria-label="Quick contact links"')
+  const swatchesIdx = neofetch.indexOf('aria-label="Terminal accent colors"')
+  assert.ok(contactsIdx >= 0 && swatchesIdx > contactsIdx)
+
+  const contacts = neofetch.match(/<nav[^>]+aria-label="Quick contact links"[\s\S]*?<\/nav>/)?.[0] || ""
+  const labels = [...contacts.matchAll(/<span>([^<]+)<\/span>/g)].map(([, text]) => text)
+  assert.deepEqual(labels, ["Resume", "Email", "GitHub", "LinkedIn"])
+  assert.match(contacts, /href="\/resume\.pdf"/)
   assert.match(contacts, /href="mailto:aaserzanaty@gmail.com"/)
   assert.match(contacts, /href="https:\/\/github.com\/aspxc1"/)
   assert.match(contacts, /href="https:\/\/www.linkedin.com\/in\/aaser-mohamed-695611352\/"/)
@@ -237,7 +249,7 @@ test("Home is marked as the current tmux window at root", () => {
 
 test("About opens directly on htop above tree ~/stack without whoami or a Codeforces widget", () => {
   const html = render("/#about")
-  const aboutHtml = html.slice(html.indexOf('id="about"'), html.indexOf('id="projects"'))
+  const aboutHtml = html.slice(html.indexOf('id="about"'), html.indexOf("session-navigation"))
   assert.match(aboutHtml, /<h2[^>]+id="about-title"[^>]*>About<\/h2>/)
   assert.doesNotMatch(aboutHtml, /whoami|about__whoami/)
   assert.match(aboutHtml, /about__command"[^>]*>[\s\S]*?>htop<\/span>/)
@@ -309,12 +321,16 @@ test("neofetch shows all profile facts together without a disclosure or Learning
   assert.doesNotMatch(html, /<dt>Learning<\/dt>|Backend Development/)
 })
 
-test("TerminalArt lists the selected lattice first, followed by donut", () => {
+test("TerminalArt defaults to --knot followed by --donut and --lattice with centered controls", () => {
   const modes = render("/").matchAll(/class="terminal-art__mode" aria-pressed="(true|false)">([^<]+)<\/button>/g)
   assert.deepEqual(Array.from(modes, ([, pressed, label]) => [label, pressed]), [
-    ["--lattice", "true"],
+    ["--knot", "true"],
     ["--donut", "false"],
+    ["--lattice", "false"],
   ])
+  const artCss = readFileSync(resolve("src/components/TerminalArt.css"), "utf8")
+  assert.match(artCss, /\.terminal-art\s*\{[^}]*align-items:\s*center;/)
+  assert.match(artCss, /\.terminal-art__controls\s*\{[^}]*justify-content:\s*center;/)
 })
 
 test("project overview precedes the optional gallery without a problem/contribution/outcome synopsis", () => {
@@ -382,13 +398,38 @@ test("Projects preview renders AsciiImageReveal canvas + img for valid images, o
   }
 })
 
+test("Projects index omits years and uses Case study / View project / Source CTAs while ProjectPage preserves dates", () => {
+  const html = render("/#projects")
+  const projectsHtml = html.slice(html.indexOf('id="projects"'), html.indexOf('id="activities"'))
+  assert.doesNotMatch(projectsHtml, /project-row__year|>year<\/span>|2026 ·|man with-images/)
+  assert.match(projectsHtml, /class="projects__preview-open"[^>]*>Case study →/)
+  assert.match(projectsHtml, /class="projects__preview-source"[^>]*>Source/)
+
+  const cardHtml = renderToStaticMarkup(createElement(MemoryRouter, null, createElement(ProjectCard, { project: fixtureProjects[0] })))
+  assert.doesNotMatch(cardHtml, /\/\/|2026/)
+
+  const detailHtml = render("/projects/with-images")
+  assert.match(detailHtml, /<dt>Year<\/dt><dd>2026<\/dd>/)
+
+  const realProjects = JSON.parse(readFileSync(resolve("src/content/projects.json"), "utf8"))
+  assert.deepEqual(
+    realProjects.map((item) => [item.slug, item.ctaLabel, item.year]),
+    [
+      ["solis", "Case study", "2026"],
+      ["common", "Case study", "2026"],
+      ["mips-cpu", "View project", "2026"],
+    ],
+  )
+})
+
 test("Projects preview wraps body for scrolling while keeping outer frame overflow visible, and global.css disables ligatures", () => {
   const html = render("/#projects")
   assert.match(html, /class="projects__preview tui-frame"[^>]*>[\s\S]*?<div class="projects__preview-body">/)
 
   const projectsCss = readFileSync(resolve("src/components/Projects.css"), "utf8")
-  const desktopBlock = projectsCss.match(/@media \(min-width: 1200px\) \{([\s\S]*)\}\s*$/)?.[1] || ""
-  assert.match(desktopBlock, /\.projects__preview\s*\{[^}]*overflow:\s*visible;/)
+  const desktopBlock = projectsCss.match(/@media \(min-width: 1024px\) \{([\s\S]*?)\n\}/)?.[1] || ""
+  assert.match(projectsCss, /\.projects__preview\.tui-frame\s*\{[^}]*overflow:\s*visible;/)
+  assert.match(desktopBlock, /\.projects__preview\.tui-frame\s*\{[^}]*position:\s*sticky;/)
   assert.match(desktopBlock, /\.projects__preview-body\s*\{[^}]*overflow-y:\s*auto;/)
 
   const mainJsx = readFileSync(resolve("src/main.jsx"), "utf8")
@@ -415,19 +456,15 @@ test("project neighbours never link to the same project or duplicate the only ot
   assert.deepEqual(getProjectNeighbours([a, b, c], "missing"), { prev: null, next: null })
 })
 
-test("terminal command typing and startup expose resolved CSS timing properties", () => {
+test("Hero applies Study A typography scale and renders static neofetch heading immediately", () => {
   const heroHtml = render("/")
-  assert.match(heroHtml, /--type-timing:steps\(8, end\)/)
-  assert.match(heroHtml, /terminal-command__caret-track/)
+  assert.match(heroHtml, /class="hero__content terminal-run terminal-run--output"/)
+  assert.match(heroHtml, /class="hero__command"[\s\S]*?>neofetch<\/span>/)
 
-  globalThis.window = { matchMedia: () => ({ matches: false }), innerWidth: 1280 }
-  try {
-    const startupHtml = render("/")
-    assert.match(startupHtml, /--startup-duration:1720ms/)
-    assert.match(startupHtml, /--startup-clear-delay:1540ms/)
-  } finally {
-    delete globalThis.window
-  }
+  const heroCss = readFileSync(resolve("src/components/Hero.css"), "utf8")
+  assert.match(heroCss, /@media \(min-width: 1440px\)[\s\S]*font-size:\s*2\.625rem;/)
+  assert.match(heroCss, /@media \(min-width: 1440px\)[\s\S]*font-size:\s*1rem;/)
+  assert.doesNotMatch(heroCss, /min-height:\s*max\(100%/)
 })
 
 test("toggles expose their pressed state", () => {

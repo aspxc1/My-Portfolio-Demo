@@ -2,10 +2,33 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 import { executeShellCommand, getShellSuggestion, normalizeVfsPath } from "../src/lib/terminalShell.js"
 
-test("shell navigation, tmux split, and theme commands return structured side-effect intents", () => {
-  const nav = executeShellCommand("cd projects")
-  assert.equal(nav.navigate, "/#projects")
-  assert.equal(nav.setCwd, "~/projects")
+test("shell navigation aliases, indices, tmux split, and theme commands return structured side-effect intents", () => {
+  const navCases = [
+    ["home", "/", "~"],
+    ["neofetch", "/", "~"],
+    ["fastfetch", "/", "~"],
+    ["0", "/", "~"],
+    ["projects", "/#projects", "~/projects"],
+    ["ls ~/projects", "/#projects", "~/projects"],
+    ["cd projects", "/#projects", "~/projects"],
+    ["1", "/#projects", "~/projects"],
+    ["experience", "/#activities", "~/experience"],
+    ["activities", "/#activities", "~/experience"],
+    ["clubs", "/#activities", "~/experience"],
+    ["2", "/#activities", "~/experience"],
+    ["about", "/#about", "~/about"],
+    ["whoami", "/#about", "~/about"],
+    ["3", "/#about", "~/about"],
+  ]
+  for (const [cmd, expectedRoute, expectedCwd] of navCases) {
+    const res = executeShellCommand(cmd)
+    assert.equal(res.navigate, expectedRoute, `${cmd} navigate`)
+    assert.equal(res.setCwd, expectedCwd, `${cmd} setCwd`)
+  }
+
+  const resume = executeShellCommand("resume")
+  assert.equal(resume.openUrl, "/resume.pdf")
+  assert.equal(resume.external, true)
 
   const themed = executeShellCommand("theme noir")
   assert.equal(themed.setTheme, "noir")
@@ -22,28 +45,22 @@ test("shell navigation, tmux split, and theme commands return structured side-ef
   const cleared = executeShellCommand("clear")
   assert.equal(cleared.clear, true)
 
-  const direct = executeShellCommand("about")
-  assert.equal(direct.navigate, "/#about")
-  assert.equal(direct.setCwd, "~/about")
-
   const nextFromHome = executeShellCommand("next", { currentPath: "~" })
-  assert.equal(nextFromHome.navigate, "/#about")
-  assert.equal(nextFromHome.setCwd, "~/about")
+  assert.equal(nextFromHome.navigate, "/#projects")
+  assert.equal(nextFromHome.setCwd, "~/projects")
 
-  const nextFromAbout = executeShellCommand("next", { currentPath: "~/about" })
-  assert.equal(nextFromAbout.navigate, "/#projects")
+  const nextFromProjects = executeShellCommand("next", { currentPath: "~/projects" })
+  assert.equal(nextFromProjects.navigate, "/#activities")
 
-  const prevFromAbout = executeShellCommand("prev", { currentPath: "~/about" })
-  assert.equal(prevFromAbout.navigate, "/")
-  assert.equal(prevFromAbout.setCwd, "~")
+  const prevFromProjects = executeShellCommand("prev", { currentPath: "~/projects" })
+  assert.equal(prevFromProjects.navigate, "/")
+  assert.equal(prevFromProjects.setCwd, "~")
 
-  const byIndex = executeShellCommand("3")
-  assert.equal(byIndex.navigate, "/#activities")
-  assert.equal(byIndex.setCwd, "~/experience")
-
-  assert.equal(executeShellCommand("contact").isError, true)
-  assert.equal(executeShellCommand("ping").isError, true)
-  assert.equal(executeShellCommand("4").isError, true)
+  for (const invalid of ["contact", "ping", "4"]) {
+    const res = executeShellCommand(invalid)
+    assert.equal(res.isError, true, `${invalid} should error`)
+    assert.match(res.lines[0].text, /home, projects, experience, about, resume, help/)
+  }
 
   assert.equal(executeShellCommand("surface hybrid").setSurface, "hybrid")
   assert.equal(executeShellCommand("bg hybrid").setSurface, "hybrid")

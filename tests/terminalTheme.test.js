@@ -5,12 +5,17 @@ import { runInNewContext } from "node:vm"
 import { APPEARANCE_KEY, SURFACES, THEMES, getSessionTask, normalizeAppearance, readAppearance } from "../src/lib/terminalTheme.js"
 
 test("session task resolves active tmux window metadata for home, sections, and project pages", () => {
-  assert.deepEqual(getSessionTask({ pathname: "/", hash: "" }), { index: 0, name: "fastfetch", path: "~" })
-  assert.deepEqual(getSessionTask({ pathname: "/", hash: "#about" }), { index: 1, name: "whoami", path: "~/about" })
-  assert.deepEqual(getSessionTask({ pathname: "/", hash: "#projects" }), { index: 2, name: "yazi", path: "~/projects" })
-  assert.deepEqual(getSessionTask({ pathname: "/", hash: "#activities" }), { index: 3, name: "git-log", path: "~/experience" })
-  assert.deepEqual(getSessionTask({ pathname: "/", hash: "#experience" }), { index: 3, name: "git-log", path: "~/experience" })
-  assert.deepEqual(getSessionTask({ pathname: "/projects/lecture-rag", hash: "" }), { index: 2, name: "man", path: "~/projects/lecture-rag" })
+  const cases = [
+    [{ pathname: "/", hash: "" }, { index: 0, name: "fastfetch", path: "~" }],
+    [{ pathname: "/", hash: "#projects" }, { index: 1, name: "yazi", path: "~/projects" }],
+    [{ pathname: "/projects/lecture-rag", hash: "" }, { index: 1, name: "man", path: "~/projects/lecture-rag" }],
+    [{ pathname: "/", hash: "#activities" }, { index: 2, name: "git-log", path: "~/experience" }],
+    [{ pathname: "/", hash: "#experience" }, { index: 2, name: "git-log", path: "~/experience" }],
+    [{ pathname: "/", hash: "#about" }, { index: 3, name: "whoami", path: "~/about" }],
+  ]
+  for (const [location, expected] of cases) {
+    assert.deepEqual(getSessionTask(location), expected)
+  }
 })
 
 test("unknown or inherited object keys fall back to the home session task", () => {
