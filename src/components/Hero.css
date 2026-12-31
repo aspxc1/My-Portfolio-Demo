@@ -4,7 +4,8 @@
   align-items: flex-start;
   flex-shrink: 0;
   width: 100%;
-  min-height: max(100%, calc(100dvh - 5.25rem));
+  min-height: calc(100vh - 6.125rem);
+  min-height: calc(100dvh - 6.125rem);
   padding: 1rem 1.125rem 1.5rem;
 }
 
@@ -234,7 +235,8 @@
 
 @media (min-width: 768px) {
   .hero {
-    min-height: max(100%, calc(100dvh - 6rem));
+    min-height: calc(100vh - 6.8125rem);
+    min-height: calc(100dvh - 6.8125rem);
     padding: 1.75rem 3.25rem 2rem;
   }
 
