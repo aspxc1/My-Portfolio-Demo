@@ -2,32 +2,115 @@ import { useEffect, useRef, useState } from "react"
 import useReducedMotion from "../lib/useReducedMotion.js"
 import "./TerminalArt.css"
 
-const T_SAMPLES = 900
-const V_SAMPLES = 70
 const TWO_PI = Math.PI * 2
-const KNOT_RAMP = ".,:;=+*xX%#@"
-const KNOT_TILT = 0.37
-const KNOT_COS_TILT = Math.cos(KNOT_TILT)
-const KNOT_SIN_TILT = Math.sin(KNOT_TILT)
-const KNOT_INITIAL_ANGLE = 0.3
-const KNOT_ROT_SPEED = 0.16
+const KNOT_U_STEPS = 320
+const KNOT_V_STEPS = 36
+const KNOT_VERTEX_COUNT = KNOT_U_STEPS * KNOT_V_STEPS
+const KNOT_TUBE_RADIUS = 0.56
+const KNOT_CAM_DIST = 9.2
+const KNOT_RAMP = ".,-~:;=!*#$%@"
+const KNOT_INIT_A = 0.48
+const KNOT_INIT_B = 0.35
 const CELL_RATIO = 13 / 8.4
 
-export function trefoilSample(t, v, angle) {
-  const u = 2 * t + angle
-  const r = 1.45 + 0.56 * Math.cos(3 * t)
-  const z = 0.82 * Math.sin(3 * t)
-  const R = r + 0.49 * Math.cos(v)
-  const x = R * Math.cos(u)
-  const y = R * Math.sin(u)
-  const h = z + 0.49 * Math.sin(v)
-  const Y = y * KNOT_COS_TILT - h * KNOT_SIN_TILT
-  const Z = h * KNOT_COS_TILT + y * KNOT_SIN_TILT
-  const light = 0.42 + 0.33 * Math.sin(v) - 0.35 * Math.cos(v) * Math.sin(u) - 0.24 * Math.cos(v) * Math.cos(u) + 0.11 * Z
-  const shade = Math.max(0, Math.min(1, light))
-  const glyph = KNOT_RAMP[Math.floor(shade * 11)]
-  const opacity = 0.45 + 0.55 * shade
-  return { x, y: Y, z: Z, glyph, opacity }
+function normalize3(x, y, z) {
+  const len = Math.hypot(x, y, z) || 1
+  return [x / len, y / len, z / len]
+}
+
+const [L1X, L1Y, L1Z] = normalize3(-0.46, 0.56, 0.69)
+const [HX, HY, HZ] = normalize3(L1X, L1Y, L1Z + 1)
+const [L2X, L2Y, L2Z] = normalize3(0.65, -0.45, 0.25)
+
+function evalTrefoilFrenet(t) {
+  const ct = Math.cos(t)
+  const st = Math.sin(t)
+  const c2 = Math.cos(2 * t)
+  const s2 = Math.sin(2 * t)
+  const c3 = Math.cos(3 * t)
+  const s3 = Math.sin(3 * t)
+
+  const cx = st + 2 * s2
+  const cy = ct - 2 * c2
+  const cz = -1.18 * s3
+
+  const tx0 = ct + 4 * c2
+  const ty0 = -st + 4 * s2
+  const tz0 = -3.54 * c3
+  const [tx, ty, tz] = normalize3(tx0, ty0, tz0)
+
+  const ax = -st - 8 * s2
+  const ay = -ct + 8 * c2
+  const az = 10.62 * s3
+
+  const [bx, by, bz] = normalize3(
+    ty * az - tz * ay,
+    tz * ax - tx * az,
+    tx * ay - ty * ax,
+  )
+
+  const nx = by * tz - bz * ty
+  const ny = bz * tx - bx * tz
+  const nz = bx * ty - by * tx
+
+  return { cx, cy, cz, nx, ny, nz, bx, by, bz }
+}
+
+const KNOT_PX = new Float32Array(KNOT_VERTEX_COUNT)
+const KNOT_PY = new Float32Array(KNOT_VERTEX_COUNT)
+const KNOT_PZ = new Float32Array(KNOT_VERTEX_COUNT)
+const KNOT_NX = new Float32Array(KNOT_VERTEX_COUNT)
+const KNOT_NY = new Float32Array(KNOT_VERTEX_COUNT)
+const KNOT_NZ = new Float32Array(KNOT_VERTEX_COUNT)
+const KNOT_PHASE = new Float32Array(KNOT_VERTEX_COUNT)
+const KNOT_WEAVE = new Float32Array(KNOT_VERTEX_COUNT)
+
+for (let ti = 0; ti < KNOT_U_STEPS; ti++) {
+  const phase = ti / KNOT_U_STEPS
+  const t = phase * TWO_PI
+  const f = evalTrefoilFrenet(t)
+  const baseIdx = ti * KNOT_V_STEPS
+  for (let vi = 0; vi < KNOT_V_STEPS; vi++) {
+    const v = (vi / KNOT_V_STEPS) * TWO_PI
+    const cv = Math.cos(v)
+    const sv = Math.sin(v)
+    const nx = cv * f.nx + sv * f.bx
+    const ny = cv * f.ny + sv * f.by
+    const nz = cv * f.nz + sv * f.bz
+    const idx = baseIdx + vi
+    KNOT_PX[idx] = f.cx + KNOT_TUBE_RADIUS * nx
+    KNOT_PY[idx] = f.cy + KNOT_TUBE_RADIUS * ny
+    KNOT_PZ[idx] = f.cz + KNOT_TUBE_RADIUS * nz
+    KNOT_NX[idx] = nx
+    KNOT_NY[idx] = ny
+    KNOT_NZ[idx] = nz
+    KNOT_PHASE[idx] = phase
+    KNOT_WEAVE[idx] = Math.sin(3 * v + 12 * t)
+  }
+}
+
+export function trefoilSample(t, v, angle = 0) {
+  const f = evalTrefoilFrenet(t)
+  const cv = Math.cos(v)
+  const sv = Math.sin(v)
+  const nx0 = cv * f.nx + sv * f.bx
+  const ny0 = cv * f.ny + sv * f.by
+  const nz0 = cv * f.nz + sv * f.bz
+  const x0 = f.cx + KNOT_TUBE_RADIUS * nx0
+  const y0 = f.cy + KNOT_TUBE_RADIUS * ny0
+  const z0 = f.cz + KNOT_TUBE_RADIUS * nz0
+  const ca = Math.cos(angle)
+  const sa = Math.sin(angle)
+  const x = x0 * ca + z0 * sa
+  const y = y0
+  const z = -x0 * sa + z0 * ca
+  const rnx = nx0 * ca + nz0 * sa
+  const rnz = -nx0 * sa + nz0 * ca
+  const diff = Math.max(0, rnx * L1X + ny0 * L1Y + rnz * L1Z)
+  const shade = Math.max(0, Math.min(1, 0.16 + 0.84 * diff))
+  const glyph = KNOT_RAMP[Math.min(KNOT_RAMP.length - 1, Math.floor(shade * KNOT_RAMP.length))]
+  const opacity = 0.52 + 0.48 * shade
+  return { x, y, z, glyph, opacity }
 }
 
 function getKnotMetrics() {
@@ -45,29 +128,103 @@ function getKnotMetrics() {
   return { cols: 48, rows: 30, fontSize: 7.4 }
 }
 
-function computeKnot(angle, cols, rows, zBuf, glyphIdxBuf, opacityBuf) {
+function computeKnot(rotX, rotY, tick, cols, rows, zBuf, glyphIdxBuf, opacityBuf, toneBuf) {
   zBuf.fill(-999)
   glyphIdxBuf.fill(-1)
 
-  const centerCol = (cols - 1) / 2
-  const centerRow = (rows - 1) / 2
-  const scaleCol = cols * (13 / 70)
-  const scaleRow = rows * (8.4 / 44)
+  const rotZ = 0.22 * Math.sin(tick * 0.016)
+  const cx = Math.cos(rotX)
+  const sx = Math.sin(rotX)
+  const cy = Math.cos(rotY)
+  const sy = Math.sin(rotY)
+  const cz = Math.cos(rotZ)
+  const sz = Math.sin(rotZ)
 
-  for (let ti = 0; ti < T_SAMPLES; ti++) {
-    const t = (ti / T_SAMPLES) * TWO_PI
-    for (let vi = 0; vi < V_SAMPLES; vi++) {
-      const v = (vi / V_SAMPLES) * TWO_PI
-      const s = trefoilSample(t, v, angle)
-      const col = Math.round(centerCol + scaleCol * s.x)
-      const row = Math.round(centerRow + scaleRow * s.y)
-      if (col < 0 || col >= cols || row < 0 || row >= rows) continue
-      const idx = row * cols + col
-      if (s.z > zBuf[idx]) {
-        zBuf[idx] = s.z
-        glyphIdxBuf[idx] = KNOT_RAMP.indexOf(s.glyph)
-        opacityBuf[idx] = s.opacity
-      }
+  // Rotation matrix R = Rz(rotZ) * Rx(rotX) * Ry(rotY)
+  const m00 = cz * cy + sz * sx * sy
+  const m01 = -sz * cx
+  const m02 = cz * sy - sz * sx * cy
+  const m10 = sz * cy - cz * sx * sy
+  const m11 = cz * cx
+  const m12 = sz * sy + cz * sx * cy
+  const m20 = -cx * sy
+  const m21 = sx
+  const m22 = cx * cy
+
+  const centerCol = (cols - 1) * 0.5
+  const centerRow = (rows - 1) * 0.5
+  const scaleX = cols * 1.06
+  const scaleY = scaleX / CELL_RATIO
+  const p1 = (tick * 0.0042) % 1
+  const p2 = (p1 + 0.5) % 1
+  const pulseWidth = 0.085
+  const rampMax = KNOT_RAMP.length - 1
+
+  for (let i = 0; i < KNOT_VERTEX_COUNT; i++) {
+    const nx0 = KNOT_NX[i]
+    const ny0 = KNOT_NY[i]
+    const nz0 = KNOT_NZ[i]
+    const rnz = m20 * nx0 + m21 * ny0 + m22 * nz0
+    if (rnz < -0.18) continue
+
+    const px0 = KNOT_PX[i]
+    const py0 = KNOT_PY[i]
+    const pz0 = KNOT_PZ[i]
+    const rx = m00 * px0 + m01 * py0 + m02 * pz0
+    const ry = m10 * px0 + m11 * py0 + m12 * pz0
+    const rz = m20 * px0 + m21 * py0 + m22 * pz0
+
+    const invZ = 1 / (KNOT_CAM_DIST - rz)
+    const col = Math.round(centerCol + scaleX * rx * invZ)
+    const row = Math.round(centerRow - scaleY * ry * invZ)
+    if (col < 0 || col >= cols || row < 0 || row >= rows) continue
+
+    const bufIdx = row * cols + col
+    if (rz <= zBuf[bufIdx]) continue
+
+    const rnx = m00 * nx0 + m01 * ny0 + m02 * nz0
+    const rny = m10 * nx0 + m11 * ny0 + m12 * nz0
+
+    const ndl1 = rnx * L1X + rny * L1Y + rnz * L1Z
+    const diffuse = ndl1 > 0 ? ndl1 : 0
+    const ndh = rnx * HX + rny * HY + rnz * HZ
+    const spec = ndh > 0 ? Math.pow(ndh, 12) : 0
+    const ndl2 = rnx * L2X + rny * L2Y + rnz * L2Z
+    const fresnelBase = 1 - (rnz > 0 ? rnz : 0)
+    const rim = Math.pow(fresnelBase, 2.4) * Math.max(0, 0.35 + 0.65 * ndl2)
+    const depth = Math.max(0, Math.min(1, (rz + 3.4) / 6.8))
+
+    const phase = KNOT_PHASE[i]
+    let d1 = Math.abs(phase - p1)
+    if (d1 > 0.5) d1 = 1 - d1
+    let d2 = Math.abs(phase - p2)
+    if (d2 > 0.5) d2 = 1 - d2
+    const pulse1 = d1 < pulseWidth ? 0.5 + 0.5 * Math.cos((d1 / pulseWidth) * Math.PI) : 0
+    const pulse2 = d2 < pulseWidth ? 0.72 * (0.5 + 0.5 * Math.cos((d2 / pulseWidth) * Math.PI)) : 0
+    const pulse = pulse1 > pulse2 ? pulse1 : pulse2
+
+    const rawShade =
+      0.08 +
+      0.56 * diffuse +
+      0.42 * spec +
+      0.24 * rim +
+      0.18 * depth +
+      0.26 * pulse +
+      0.055 * KNOT_WEAVE[i]
+    const shade = rawShade < 0 ? 0 : rawShade > 1 ? 1 : rawShade
+
+    zBuf[bufIdx] = rz
+    glyphIdxBuf[bufIdx] = Math.min(rampMax, Math.floor(shade * KNOT_RAMP.length))
+    opacityBuf[bufIdx] = Math.min(1, 0.52 + 0.48 * shade + 0.14 * (spec + pulse))
+
+    if (spec > 0.26 || (pulse > 0.48 && depth > 0.38) || (shade > 0.78 && depth > 0.45)) {
+      toneBuf[bufIdx] = 3
+    } else if (shade > 0.48 || (depth > 0.55 && shade > 0.34)) {
+      toneBuf[bufIdx] = 2
+    } else if (shade > 0.22 || rim > 0.28) {
+      toneBuf[bufIdx] = 1
+    } else {
+      toneBuf[bufIdx] = 0
     }
   }
 }
@@ -239,8 +396,11 @@ export default function TerminalArt({ active = true }) {
   const canvasRef = useRef(null)
   const drawRef = useRef(null)
   const stateRef = useRef({
-    knotAngle: KNOT_INITIAL_ANGLE,
-    velKnot: 0,
+    knotA: KNOT_INIT_A,
+    knotB: KNOT_INIT_B,
+    velKnotA: 0,
+    velKnotB: 0,
+    knotTick: 0,
     a: 0.72,
     b: 0.42,
     velA: 0,
@@ -291,10 +451,12 @@ export default function TerminalArt({ active = true }) {
     let knotZBuf = new Float32Array(knotCols * knotRows)
     let knotGlyphIdxBuf = new Int8Array(knotCols * knotRows)
     let knotOpacityBuf = new Float32Array(knotCols * knotRows)
+    let knotToneBuf = new Uint8Array(knotCols * knotRows)
 
     let palette = ["#7a7a8c", "#7e9cd8", "#7aa89f", "#e6c384"]
     let accentColor = "#e6c384"
     let fontSpec = '400 9.6px "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace'
+    let knotFontBold = '600 9.6px "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace'
     const size = { width: 0, height: 0, dpr: 1, knotCellW: 5.76, knotCellH: 5.76 * CELL_RATIO, cellW: 0, cellH: 0 }
 
     const atlasCanvas = typeof document !== "undefined" ? document.createElement("canvas") : null
@@ -310,9 +472,11 @@ export default function TerminalArt({ active = true }) {
         knotZBuf = new Float32Array(knotCols * knotRows)
         knotGlyphIdxBuf = new Int8Array(knotCols * knotRows)
         knotOpacityBuf = new Float32Array(knotCols * knotRows)
+        knotToneBuf = new Uint8Array(knotCols * knotRows)
       }
 
       fontSpec = `400 ${m.fontSize}px "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace`
+      knotFontBold = `600 ${m.fontSize}px "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace`
       ctx.font = fontSpec
       const measuredW = ctx.measureText("M").width || m.fontSize * 0.6
       const knotCellH = measuredW * CELL_RATIO
@@ -418,26 +582,29 @@ export default function TerminalArt({ active = true }) {
       const s = stateRef.current
 
       if (mode === "knot") {
-        computeKnot(s.knotAngle, knotCols, knotRows, knotZBuf, knotGlyphIdxBuf, knotOpacityBuf)
+        computeKnot(s.knotA, s.knotB, s.knotTick, knotCols, knotRows, knotZBuf, knotGlyphIdxBuf, knotOpacityBuf, knotToneBuf)
         ctx.setTransform(size.dpr, 0, 0, size.dpr, 0, 0)
         ctx.clearRect(0, 0, size.width, size.height)
-        ctx.font = fontSpec
         ctx.textAlign = "center"
         ctx.textBaseline = "middle"
-        ctx.fillStyle = accentColor
         const cw = size.knotCellW
         const ch = size.knotCellH
-        for (let row = 0; row < knotRows; row++) {
-          const py = (row + 0.5) * ch
-          const rowOff = row * knotCols
-          for (let col = 0; col < knotCols; col++) {
-            const idx = rowOff + col
-            const gIdx = knotGlyphIdxBuf[idx]
-            if (gIdx < 0) continue
-            ctx.globalAlpha = knotOpacityBuf[idx]
-            ctx.fillText(KNOT_RAMP[gIdx], (col + 0.5) * cw, py)
+        for (let tone = 0; tone < 4; tone++) {
+          ctx.font = tone === 3 ? knotFontBold : fontSpec
+          ctx.fillStyle = palette[tone] || accentColor
+          for (let row = 0; row < knotRows; row++) {
+            const py = (row + 0.5) * ch
+            const rowOff = row * knotCols
+            for (let col = 0; col < knotCols; col++) {
+              const idx = rowOff + col
+              const gIdx = knotGlyphIdxBuf[idx]
+              if (gIdx < 0 || knotToneBuf[idx] !== tone) continue
+              ctx.globalAlpha = knotOpacityBuf[idx]
+              ctx.fillText(KNOT_RAMP[gIdx], (col + 0.5) * cw, py)
+            }
           }
         }
+        ctx.font = fontSpec
         ctx.globalAlpha = 1
         return
       }
@@ -565,8 +732,11 @@ export default function TerminalArt({ active = true }) {
       if (!s.dragging) {
         const damping = Math.pow(0.94, dt * 60)
         if (mode === "knot") {
-          s.knotAngle += (KNOT_ROT_SPEED + s.velKnot) * dt
-          s.velKnot *= damping
+          s.knotB += (0.56 + s.velKnotB) * dt
+          s.knotA += (0.34 + s.velKnotA) * dt
+          s.velKnotB *= damping
+          s.velKnotA *= damping
+          s.knotTick += dt * 36
         } else {
           const autoA = mode === "torus" ? 0.85 : 0.42
           const autoB = mode === "torus" ? 0.52 : 0.65
@@ -607,8 +777,10 @@ export default function TerminalArt({ active = true }) {
     s.lastX = event.clientX
     s.lastY = event.clientY
     if (mode === "knot") {
-      s.knotAngle += dx * 0.012
-      s.velKnot = dx * 0.18
+      s.knotB += dx * 0.012
+      s.knotA += dy * 0.012
+      s.velKnotB = dx * 0.24
+      s.velKnotA = dy * 0.24
     } else {
       s.b += dx * 0.012
       s.a += dy * 0.012
