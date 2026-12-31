@@ -498,6 +498,19 @@ test("Activities inline duration stays attached to commit metadata", () => {
   assert.doesNotMatch(dateRule, /margin-inline-start:\s*auto/)
 })
 
+test("index.html wires Open Graph and Twitter large-card metadata for 1200x627 og-preview.png", () => {
+  const html = readFileSync(resolve("index.html"), "utf8")
+  assert.match(html, /property="og:url" content="https:\/\/aaser\.pages\.dev\/"/)
+  assert.match(html, /property="og:image" content="https:\/\/aaser\.pages\.dev\/og-preview\.png"/)
+  assert.match(html, /property="og:image:width" content="1200"/)
+  assert.match(html, /property="og:image:height" content="627"/)
+  assert.match(html, /name="twitter:card" content="summary_large_image"/)
+  assert.match(html, /name="twitter:image" content="https:\/\/aaser\.pages\.dev\/og-preview\.png"/)
+  const png = readFileSync(resolve("public/og-preview.png"))
+  assert.equal(png.readUInt32BE(16), 1200)
+  assert.equal(png.readUInt32BE(20), 627)
+})
+
 test("project rows show how many stack items are hidden", () => {
   for (const [stack, shown] of [[["A", "B", "C"], "A, B, C"], [["A", "B", "C", "D", "E"], "A, B, C +2"]]) {
     const project = { ...fixtureProjects[0], stack }
