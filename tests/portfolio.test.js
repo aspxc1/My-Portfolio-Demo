@@ -103,6 +103,7 @@ test("a fresh session renders an opaque inset window without monitor chrome, wit
   const globalCss = readFileSync(resolve("src/styles/global.css"), "utf8")
   assert.match(globalCss, /html\s*\{[^}]*height:\s*100%;[^}]*overflow:\s*hidden;/)
   assert.match(globalCss, /body\s*\{[^}]*height:\s*100%;[^}]*overflow:\s*hidden;/)
+  assert.match(globalCss, /\.container\s*\{[^}]*max-width:\s*100%;[^}]*margin-inline:\s*0;[^}]*padding-inline:\s*var\(--terminal-pad-x\);/)
 })
 
 test("project details display supplied images with alt text and an optional caption", () => {

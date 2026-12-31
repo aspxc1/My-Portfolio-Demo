@@ -95,6 +95,20 @@
   }
 }
 
+@media (min-width: 1440px) {
+  .about__command {
+    font-size: 1rem;
+  }
+  .about__stack {
+    padding: 1.35rem 1.35rem 1.1rem;
+    font-size: 0.9375rem;
+  }
+  .about__stack-group h2 {
+    font-size: 0.9375rem;
+    margin-bottom: 0.5rem;
+  }
+}
+
 .about__skip {
   align-self: flex-start;
   min-height: 2.25rem;

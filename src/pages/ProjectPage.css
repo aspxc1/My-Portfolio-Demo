@@ -234,6 +234,32 @@
 
 @media (min-width: 1024px) {
   .project-page__columns {
-    grid-template-columns: minmax(0, 1.55fr) minmax(16rem, 0.9fr);
+    grid-template-columns: minmax(0, 68ch) minmax(18rem, 25rem);
+    gap: clamp(2.5rem, 4vw, 5rem);
+  }
+}
+
+@media (min-width: 1440px) {
+  .project-page {
+    gap: 2.25rem;
+    padding-block: 2rem 3rem;
+  }
+  .project-page__manbar,
+  .project-page__breadcrumb ol {
+    font-size: 0.8125rem;
+  }
+  .project-page__tagline {
+    font-size: 1.0625rem;
+  }
+  .project-page__description,
+  .project-page__features li {
+    font-size: 1rem;
+  }
+  .project-page__button {
+    font-size: 0.875rem;
+    padding: 0.5rem 1rem;
+  }
+  .project-page__chips li {
+    font-size: 0.8125rem;
   }
 }

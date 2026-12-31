@@ -27,13 +27,18 @@
   /* Tight 2px radius for razor-clean TUI surfaces */
   --radius: 2px;
 
-  --page-max: 74rem;
-  --page-gutter: 1.125rem;
+  --terminal-pad-x: 1.125rem;
 }
 
-@media (min-width: 720px) {
+@media (min-width: 768px) {
   :root {
-    --page-gutter: 1.75rem;
+    --terminal-pad-x: 3.25rem;
+  }
+}
+
+@media (min-width: 1440px) {
+  :root {
+    --terminal-pad-x: 5.5rem;
   }
 }
 
@@ -96,13 +101,13 @@ img, svg {
 
 .container {
   width: 100%;
-  max-width: var(--page-max);
-  margin-inline: auto;
-  padding-inline: var(--page-gutter);
+  max-width: 100%;
+  margin-inline: 0;
+  padding-inline: var(--terminal-pad-x);
 }
 
 .terminal-section {
-  padding-block: 1.25rem 2rem;
+  padding-block: 1.5rem 2.25rem;
 }
 
 .section-inner {
@@ -113,6 +118,29 @@ img, svg {
 
 .section-inner--roomy {
   gap: 1.75rem;
+}
+
+@media (min-width: 1440px) {
+  .terminal-section {
+    padding-block: 2.25rem 3rem;
+  }
+  .section-inner {
+    gap: 1.75rem;
+  }
+  .section-inner--roomy {
+    gap: 2rem;
+  }
+  .label {
+    font-size: 0.8125rem;
+  }
+  .kv-list {
+    font-size: 0.9375rem;
+    gap: 0.65rem;
+  }
+  .tui-frame__legend,
+  .tui-frame__legend-right {
+    font-size: 0.8125rem;
+  }
 }
 
 /* ---------- Authentic TUI titled box-frame (btop / lazygit / zellij style) ---------- */

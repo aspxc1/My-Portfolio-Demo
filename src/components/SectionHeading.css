@@ -40,3 +40,12 @@
     font-size: 1.5rem;
   }
 }
+
+@media (min-width: 1440px) {
+  .section-heading__path {
+    font-size: 0.8125rem;
+  }
+  .section-heading__title {
+    font-size: 1.625rem;
+  }
+}
