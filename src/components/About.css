@@ -1,3 +1,30 @@
+.about__header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.about__bio {
+  max-width: 65ch;
+  color: var(--foreground);
+  font-size: 0.875rem;
+  line-height: 1.6;
+  visibility: hidden;
+  opacity: 0;
+}
+
+.about__bio--visible {
+  visibility: visible;
+  opacity: 1;
+  animation: terminal-fade-in 160ms ease-out both;
+}
+
+@media (min-width: 1440px) {
+  .about__bio {
+    font-size: 1rem;
+  }
+}
+
 .about__run {
   font-family: var(--font-mono);
   min-width: 0;
@@ -118,6 +145,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .about__bio,
+  .about__bio--visible,
   .about__run.terminal-run--output > .about__output,
   .about__stack-group li {
     visibility: visible;

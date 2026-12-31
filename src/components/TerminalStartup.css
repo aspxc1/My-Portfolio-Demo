@@ -5,9 +5,9 @@
   align-items: flex-start;
   flex: 1;
   width: 100%;
-  min-height: 100vh;
-  min-height: 100svh;
+  min-height: 0;
   padding: clamp(1.25rem, 3vw, 2.5rem);
+  border-radius: inherit;
   background: #000000;
   color: #d4d4d8;
   font: 0.8125rem/1.8 var(--font-mono);
@@ -79,7 +79,7 @@
 
 @media (min-width: 960px) {
   .terminal-startup {
-    min-height: 100%;
+    min-height: 0;
     height: 100%;
   }
 }

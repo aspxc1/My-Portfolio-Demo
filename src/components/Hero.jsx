@@ -1,4 +1,5 @@
 import { useContext, useEffect } from "react"
+import useTerminalRun from "../lib/useTerminalRun.js"
 import { getTheme } from "../lib/terminalTheme.js"
 import { hero, profile } from "../content/site.js"
 import { TerminalTheme, WorkspaceControl } from "./PortfolioSession.jsx"
@@ -17,6 +18,7 @@ const contacts = [
 ]
 
 export default function Hero({ onReady }) {
+  const run = useTerminalRun("neofetch")
   const theme = useContext(TerminalTheme)
   const workspace = useContext(WorkspaceControl)
   const activeTheme = getTheme(theme?.theme)
@@ -26,12 +28,12 @@ export default function Hero({ onReady }) {
   const liveThemeValue = `${activeTheme.label} (${activeAccentLabel})`
 
   useEffect(() => {
-    onReady?.()
-  }, [onReady])
+    if (run.finished) onReady?.()
+  }, [run.finished, onReady])
 
   return (
     <section id="home" aria-labelledby="hero-title" className="hero">
-      <div className="hero__content terminal-run terminal-run--output">
+      <div ref={run.ref} className={`hero__content terminal-run terminal-run--${run.stage}`} style={run.style}>
         <p className="hero__command">
           <TerminalCommand command="neofetch" />
         </p>
@@ -48,7 +50,7 @@ export default function Hero({ onReady }) {
           </div>
 
           <div className="hero__art">
-            <TerminalArt active />
+            <TerminalArt active={run.inView && run.finished} />
           </div>
 
           <dl className="hero__facts">

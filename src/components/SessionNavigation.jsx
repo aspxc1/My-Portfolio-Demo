@@ -5,27 +5,24 @@ import TerminalShell from "./TerminalShell.jsx"
 import "./SessionNavigation.css"
 
 /**
- * Full-width interactive shell dock directly below the continuous session.
- * When a tmux vertical/horizontal split pane is open, TerminalShell promotes cleanly
- * into the resizable tmux split pane while keeping full persistent history & scrollback.
+ * Single inline interactive shell prompt directly below non-Home views.
+ * Promoted cleanly into the resizable split pane when tmux split mode is active.
  */
-export default function SessionNavigation() {
+export default function SessionNavigation({ path }) {
   const workspace = useContext(WorkspaceControl)
   const splitOpen = Boolean(workspace?.splitMode && workspace.splitMode !== "dock")
   if (splitOpen) return null
 
   const activeSection = workspace?.activeSection || "home"
-  const path = sections[activeSection]?.path || "~"
+  const fallbackPath = sections[activeSection]?.path || "~"
 
   return (
     <div className="container session-navigation">
-      <div className="session-navigation__split">
-        <TerminalShell
-          path={workspace?.shellCwd || path}
-          mode="dock"
-          onActivate={() => workspace?.setActivePane("shell")}
-        />
-      </div>
+      <TerminalShell
+        path={workspace?.shellCwd || path || fallbackPath}
+        mode="inline"
+        onActivate={() => workspace?.setActivePane("shell")}
+      />
     </div>
   )
 }

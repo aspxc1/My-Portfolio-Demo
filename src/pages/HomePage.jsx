@@ -1,4 +1,4 @@
-import { useCallback, useContext, useEffect, useRef, useState } from "react"
+import { useContext, useEffect, useRef } from "react"
 import { useLocation } from "react-router"
 import { site } from "../content/site.js"
 import About from "../components/About.jsx"
@@ -9,7 +9,6 @@ import Projects from "../components/Projects.jsx"
 import SessionNavigation from "../components/SessionNavigation.jsx"
 
 const SECTION_IDS = ["home", "projects", "activities", "about"]
-const LAST_SECTION_ID = SECTION_IDS[SECTION_IDS.length - 1]
 const LEGACY_SECTIONS = { experience: "activities", extracurriculars: "activities" }
 
 function resolveSectionId(raw) {
@@ -18,187 +17,43 @@ function resolveSectionId(raw) {
   return SECTION_IDS.includes(cleaned) ? cleaned : "home"
 }
 
-function findScrollContainer(element, splitMode, isDesktop) {
-  if (!element) return null
-  const screen = element.closest?.(".session__screen")
-  if (!screen) return null
-  if (isDesktop || splitMode !== "dock") return screen
-  if (typeof window === "undefined") return null
-  const overflowY = window.getComputedStyle(screen).overflowY
-  return overflowY === "auto" || overflowY === "scroll" ? screen : null
-}
-
 export default function HomePage() {
   const { hash } = useLocation()
   const workspace = useContext(WorkspaceControl)
-  const splitMode = workspace?.splitMode || "dock"
   const setActiveSection = workspace?.setActiveSection
-  const scrollRequest = workspace?.scrollRequest
-
   const mainRef = useRef(null)
-  const suppressSpyUntilRef = useRef(0)
-  const lastHandledSeqRef = useRef(scrollRequest?.seq || 0)
-  const initialMountRef = useRef(true)
-  const prevHashRef = useRef(hash)
-  const lastActiveRef = useRef("home")
-  const [desktopQuery, setDesktopQuery] = useState(false)
+  const activeSection = resolveSectionId(hash)
 
   useEffect(() => {
-    if (typeof window === "undefined" || typeof window.matchMedia !== "function") return undefined
-    const mq = window.matchMedia("(min-width: 960px)")
-    setDesktopQuery(mq.matches)
-    const onChange = (event) => setDesktopQuery(event.matches)
-    if (typeof mq.addEventListener === "function") {
-      mq.addEventListener("change", onChange)
-      return () => mq.removeEventListener("change", onChange)
-    }
-    mq.addListener?.(onChange)
-    return () => mq.removeListener?.(onChange)
-  }, [])
-
-  const scrollToSection = useCallback((rawId) => {
-    const targetId = resolveSectionId(rawId)
-    suppressSpyUntilRef.current = Date.now() + 250
-    lastActiveRef.current = targetId
-    setActiveSection?.(targetId)
-    if (typeof document === "undefined") return
-    const targetEl = document.getElementById(targetId)
-    if (targetEl) {
-      targetEl.scrollIntoView({ behavior: "auto", block: "start" })
-    }
-  }, [setActiveSection])
-
-  useEffect(() => {
-    const isInitial = initialMountRef.current
-    const hashChanged = hash !== prevHashRef.current
-    const seq = scrollRequest?.seq || 0
-    const hasNewRequest = seq !== lastHandledSeqRef.current
-
-    if (hasNewRequest) {
-      initialMountRef.current = false
-      prevHashRef.current = hash
-      lastHandledSeqRef.current = seq
-      scrollToSection(scrollRequest.id)
-      return undefined
-    }
-
-    if (isInitial && !hashChanged) {
-      const targetId = resolveSectionId(hash)
-      lastActiveRef.current = targetId
-      setActiveSection?.(targetId)
-      if (hash) {
-        suppressSpyUntilRef.current = Date.now() + 250
-        const raf = window.requestAnimationFrame(() => {
-          initialMountRef.current = false
-          prevHashRef.current = hash
-          lastHandledSeqRef.current = seq
-          scrollToSection(targetId)
-        })
-        return () => window.cancelAnimationFrame(raf)
-      }
-      initialMountRef.current = false
-      prevHashRef.current = hash
-      lastHandledSeqRef.current = seq
-      return undefined
-    }
-
-    initialMountRef.current = false
-    prevHashRef.current = hash
-    lastHandledSeqRef.current = seq
-
-    if (hashChanged) {
-      scrollToSection(hash)
-    }
-    return undefined
-  }, [hash, scrollRequest, scrollToSection, setActiveSection])
-
-  useEffect(() => {
-    if (typeof window === "undefined" || typeof document === "undefined") return undefined
-    const rootEl = findScrollContainer(mainRef.current, splitMode, desktopQuery)
-    const scrollTarget = rootEl || window
-    let rafId = 0
-
-    const computeActiveSection = () => {
-      if (Date.now() < suppressSpyUntilRef.current) return
-
-      if (rootEl) {
-        if (rootEl.scrollHeight > rootEl.clientHeight && rootEl.scrollTop + rootEl.clientHeight >= rootEl.scrollHeight - 4) {
-          if (lastActiveRef.current !== LAST_SECTION_ID) {
-            lastActiveRef.current = LAST_SECTION_ID
-            setActiveSection?.(LAST_SECTION_ID)
-          }
-          return
-        }
-      } else {
-        const docEl = document.documentElement
-        if (docEl.scrollHeight > window.innerHeight && window.innerHeight + window.scrollY >= docEl.scrollHeight - 4) {
-          if (lastActiveRef.current !== LAST_SECTION_ID) {
-            lastActiveRef.current = LAST_SECTION_ID
-            setActiveSection?.(LAST_SECTION_ID)
-          }
-          return
-        }
-      }
-
-      const rootTop = rootEl ? rootEl.getBoundingClientRect().top : 0
-      const rootHeight = rootEl ? rootEl.clientHeight : window.innerHeight
-      const probeY = rootTop + Math.min(rootHeight * 0.35, 220)
-
-      let nextSection = "home"
-      for (const id of SECTION_IDS) {
-        const el = document.getElementById(id)
-        if (!el) continue
-        const rect = el.getBoundingClientRect()
-        if (rect.top <= probeY && rect.bottom > rootTop) {
-          nextSection = id
-        }
-      }
-
-      if (nextSection !== lastActiveRef.current) {
-        lastActiveRef.current = nextSection
-        setActiveSection?.(nextSection)
-      }
-    }
-
-    const scheduleUpdate = () => {
-      if (rafId) return
-      rafId = window.requestAnimationFrame(() => {
-        rafId = 0
-        computeActiveSection()
-      })
-    }
-
-    let observer = null
-    if (typeof IntersectionObserver !== "undefined") {
-      observer = new IntersectionObserver(scheduleUpdate, {
-        root: rootEl,
-        threshold: [0, 0.25, 0.5],
-      })
-      for (const id of SECTION_IDS) {
-        const el = document.getElementById(id)
-        if (el) observer.observe(el)
-      }
-    }
-
-    scrollTarget.addEventListener("scroll", scheduleUpdate, { passive: true })
-    return () => {
-      observer?.disconnect()
-      scrollTarget.removeEventListener("scroll", scheduleUpdate)
-      if (rafId) window.cancelAnimationFrame(rafId)
-    }
-  }, [splitMode, desktopQuery, setActiveSection])
+    setActiveSection?.(activeSection)
+    const screen = mainRef.current?.closest?.(".session__screen")
+    if (screen) screen.scrollTop = 0
+  }, [activeSection, setActiveSection])
 
   return (
     <main ref={mainRef} className="terminal-home">
-      {/* React moves <title> and <meta> tags into the page <head> automatically. */}
       <title>{site.title}</title>
       <meta name="description" content={site.description} />
 
-      <Hero />
-      <Projects />
-      <Activities />
-      <About />
-      <SessionNavigation />
+      {activeSection === "home" ? <Hero /> : null}
+      {activeSection === "projects" ? (
+        <>
+          <Projects />
+          <SessionNavigation path="~/projects" />
+        </>
+      ) : null}
+      {activeSection === "activities" ? (
+        <>
+          <Activities />
+          <SessionNavigation path="~/experience" />
+        </>
+      ) : null}
+      {activeSection === "about" ? (
+        <>
+          <About />
+          <SessionNavigation path="~/about" />
+        </>
+      ) : null}
     </main>
   )
 }

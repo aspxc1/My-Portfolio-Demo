@@ -1,21 +1,11 @@
 .session-navigation {
-  margin-top: 0.75rem;
-  padding-top: 1.5rem;
-  padding-bottom: 1.75rem;
-  border-top: 1px solid var(--border-subtle);
-  font-family: var(--font-mono);
-  font-size: 0.8125rem;
-  line-height: 1.5;
+  padding-top: 0.25rem;
+  padding-bottom: 2.25rem;
 }
 
-.session-navigation__split {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 1.5rem;
-  align-items: start;
-}
-
-.session-navigation .terminal-shell--dock {
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius);
+@media (min-width: 1440px) {
+  .session-navigation {
+    padding-top: 0.5rem;
+    padding-bottom: 3rem;
+  }
 }
