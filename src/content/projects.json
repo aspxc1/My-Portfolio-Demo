@@ -26,9 +26,9 @@
     ],
     "highlights": [
       "Framework-free interactive coding agent CLI built from scratch with a declarative Pydantic tool registry, layered AGENTS.md instructions, circuit breakers, and a hardened OpenAI-compatible client (explicit retries, jittered backoff, and monotonic deadlines).",
-      "Offline Docker sandbox (network_mode=\"none\", read_only rootfs) with streamed bounded output and two-tier timeout enforcement through workspace bind mounts layered with read-only overmount masking.",
-      "Human-in-the-loop ALLOW/DENY/ASK policy gate covering Tavily web_search wrapped in randomized Spotlighting delimiters against prompt injection; request_package (pip/apt validation) using ephemeral Docker image builds and spawn-first container swaps; and host-side Git tools (git_read, git_commit, git_branch, git_push) that hide .git/ from the container.",
-      "Two-stage context compaction (old tool-output clearing + LLM turn summarization on token threshold or context overflow) backed by a SQLite WAL trace store (BEGIN IMMEDIATE serialized writes), verified by 157 unit tests, 8 live Docker isolation tests, mypy --strict, and GitHub Actions CI."
+      "Offline Docker sandbox (network_mode=\"none\", read_only rootfs) with streamed bounded output, two-tier timeout enforcement, and workspace volume mounts with a two-way hash-diffed host sync.",
+      "Human-in-the-loop ALLOW/DENY/ASK policy gate covering Tavily web_search wrapped in randomized Spotlighting delimiters against prompt injection; request_package (pip/apt validation) using ephemeral Docker image builds and spawn-first container swaps; and host-side Git tools (git_read, git_commit, git_branch, git_push) that keep .git/ off the container.",
+      "Two-stage context compaction (old tool-output clearing + LLM turn summarization on token threshold or context overflow) backed by a SQLite WAL trace store (BEGIN IMMEDIATE serialized writes), verified by 164 unit tests, 8 live Docker isolation tests, mypy --strict, and GitHub Actions CI."
     ],
     "images": [
       {
